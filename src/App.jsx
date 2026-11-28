@@ -473,17 +473,18 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         };
         log(`[ARC] Adventure start — antagonist rolled: ${arcAntagonist}`);
       }
+      const promptCharacter = connectedOpening?.promptCharacter || charWithArc;
       const system = selectedModel === 'haiku'
-        ? buildSystemPrompt(charWithArc)
+        ? buildSystemPrompt(promptCharacter)
         : selectedModel === 'sonnet'
-        ? buildSystemPromptSonnet(charWithArc)
+        ? buildSystemPromptSonnet(promptCharacter)
         : selectedModel === 'terra'
-        ? buildSystemPromptTerra(charWithArc)
+        ? buildSystemPromptTerra(promptCharacter)
         : selectedModel === 'grok'
-        ? buildSystemPromptGrok43(charWithArc)
+        ? buildSystemPromptGrok43(promptCharacter)
         : (selectedModel === 'grok46' || selectedModel === 'grok47')
-        ? buildSystemPromptGrok46(charWithArc)
-        : buildSystemPromptSol(charWithArc);
+        ? buildSystemPromptGrok46(promptCharacter)
+        : buildSystemPromptSol(promptCharacter);
       const { text, usage } = await callDM(
         [{ role:'user', content: seedPrompt }],
         system,
@@ -491,7 +492,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         null,
         log,
         null,
-        charWithArc
+        promptCharacter
       );
       if (usage) appendTokenCostEntry('campaign opening', usage, { includeCacheChanges:true });
       armCacheTimer();

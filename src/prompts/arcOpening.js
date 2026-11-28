@@ -60,5 +60,8 @@ export function prepareConnectedOpening(char, definition, model, opening = '', l
   const scene = opening?.trim()
     ? `Begin with the opening the player supplied. Introduce the arc when its activities reach that scene.\nPLAYER'S OPENING:\n${opening.trim()}`
     : definition.opening || 'Show one observable event arising from a member’s work. Give the character an opportunity they can act on or decline. Reveal only what they could see or learn here.';
-  return { character, prompt: `[CONNECTED ARC OPENING]\n${scene}\n${arcLocation ? 'Use the geographic anchor in CURRENT STATE.' : 'Establish a fitting local starting area.'} Record the actual place with [LOCATION: ...]. Leave the first action to the player. ${menu}` };
+  // The authored brief is sufficient to narrate the offer. Keep the full arc in
+  // the save while omitting its answers from every provider's opening request.
+  const promptCharacter = definition.opening ? { ...character, arc: { ...arc, openingBriefOnly: true } } : character;
+  return { character, promptCharacter, prompt: `[CONNECTED ARC OPENING]\n${scene}\n${arcLocation ? 'Use the geographic anchor in CURRENT STATE.' : 'Establish a fitting local starting area.'} Record the actual place with [LOCATION: ...]. Leave the first action to the player. ${menu}` };
 }

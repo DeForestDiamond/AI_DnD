@@ -121,3 +121,31 @@ test('Empty Cages commissions survive shortcuts, completion and reload, and pay 
   assert.equal(applyEffects('[COMMISSION PAID: 4]', paid).coins, paid.coins);
   assert.equal(applyEffects('[COMMISSION PAID: 4]', { ...character, storyMode: 'continuous' }).coins, character.coins);
 });
+
+test('every provider receives only the public Empty Cages opening and source limits on resumed play', async t => {
+  let wire;
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    wire = options.body;
+    return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'Scene.' }], output: [{ type: 'message', content: [{ type: 'output_text', text: 'Scene.' }] }] }) };
+  });
+  const definition = CONNECTED_ARCS.find(arc => arc.title === 'Empty Cages');
+  for (const [model, build] of Object.entries(builders)) {
+    const { character, promptCharacter, prompt } = prepareConnectedOpening(previous, definition, model);
+    const charRef = { current: previous };
+    const { callDM } = useGame({ charRef, apiKey: 'test', openAiApiKey: 'test', xAiApiKey: 'test' });
+    await callDM([{ role: 'user', content: prompt }], build(promptCharacter), MODEL_CONFIGS[model], null, null, null, promptCharacter);
+    assert.match(wire, /offering 250 gp/);
+    assert.match(wire, /sealed stacks/);
+    for (const secret of ['The sheriff and deputies', 'old mill', 'merchant’s seal', 'east gate', 'Crown checkpoint', '2000 gp (unpaid)', 'Private evidence sources']) {
+      assert.ok(!wire.includes(secret), model + ' leaked ' + secret);
+    }
+    assert.ok(!Object.hasOwn(character.arc, 'openingBriefOnly'));
+    const resumed = migrateCharacter(JSON.parse(JSON.stringify(character))).char;
+    charRef.current = resumed;
+    await callDM([{ role: 'user', content: 'Look at the wagon.' }], build(resumed), MODEL_CONFIGS[model]);
+    assert.match(wire, /delivery book is kept by the merchant/);
+    assert.match(wire, /Keep any location, document contents, names and testimony already established/);
+    assert.match(wire, /numbered choices, objectives, item names and descriptions/);
+    assert.match(wire, /2000 gp \(unpaid\)/);
+  }
+});
