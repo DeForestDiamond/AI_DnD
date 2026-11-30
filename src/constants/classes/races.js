@@ -3,6 +3,7 @@ export const RACES = [
   { name:'Elf', emoji:'🧝', desc:'Graceful and perceptive. +2 Dexterity, +1 Intelligence.', bonus:{str:0,dex:2,con:0,int:1,wis:0,cha:0} },
   { name:'Sun Elf', emoji:'☀️', desc:'High elves of Faerûn known for ancient magical traditions, patience, and formidable arcane learning. Fey Ancestry, Darkvision, Keen Senses, and innate elven magic. +2 Dexterity, +1 Intelligence.', bonus:{str:0,dex:2,con:0,int:1,wis:0,cha:0} },
   { name:'Moon Elf', emoji:'🌙', desc:'The most widely traveled of Faerûn\'s high elves — curious, expressive, and comfortable among other peoples. Fey Ancestry, Darkvision, Keen Senses, and innate elven magic. +2 Dexterity, +1 Intelligence.', bonus:{str:0,dex:2,con:0,int:1,wis:0,cha:0} },
+  { name:'Eladrin', emoji:'🍂', desc:'Feywild elves whose appearance reflects their chosen season. Their Fey Step carries them through space and gains a seasonal effect at level 3. +2 Dexterity, +1 Charisma.', bonus:{str:0,dex:2,con:0,int:0,wis:0,cha:1} },
   { name:'Dwarf', emoji:'⛏️', desc:'Tough and resilient. +2 Constitution, +1 Strength.', bonus:{str:1,dex:0,con:2,int:0,wis:0,cha:0} },
   { name:'Halfling', emoji:'🍀', desc:'Lucky and nimble. +2 Dexterity, +1 Charisma.', bonus:{str:0,dex:2,con:0,int:0,wis:0,cha:1} },
   { name:'Kender', emoji:'🪶', desc:'Fearless, intensely curious wanderers with a talent for slipping free of danger and getting into places they probably should not be. Brave, nimble, and irrepressibly social. +2 Dexterity, +1 Charisma.', bonus:{str:0,dex:2,con:0,int:0,wis:0,cha:1} },

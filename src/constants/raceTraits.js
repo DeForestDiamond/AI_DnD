@@ -37,6 +37,19 @@ export const RACE_TRAITS = {
       { name: 'Moon Elf Weapon Training', desc: 'Proficiency with longswords, shortswords, shortbows, and longbows.' },
     ],
   },
+  'Eladrin': {
+    traits: [
+      { name: 'Darkvision', desc: 'Within 60 feet, treat dim light as bright and darkness as dim. In darkness you see shades of gray.' },
+      { name: 'Keen Senses', desc: 'You are proficient in Perception.' },
+      { name: 'Fey Ancestry', desc: 'You have advantage on saves against charm and are immune to magical sleep.' },
+      { name: 'Trance and Seasons', desc: 'Meditate for four hours in place of sleep. Choose your starting season. You may keep or change it at the end of each long rest.' },
+      { name: 'Fey Step', desc: 'Once per short or long rest, use a bonus action to teleport to a visible vacant space within 30 feet. From character level 3, apply the effect of your current season. Save DC = 8 + proficiency bonus + Charisma modifier.' },
+      { name: 'Spring', desc: 'From level 3, you can send a willing creature you touch within 5 feet to your Fey Step destination while you stay behind.' },
+      { name: 'Summer', desc: 'From level 3, after arriving, deal fire damage equal to your Charisma modifier (minimum 1) to each visible creature you choose within 5 feet.' },
+      { name: 'Autumn', desc: 'From level 3, after arriving, choose up to two creatures you see within 10 feet. A failed Wisdom save charms the target for one minute, ending early if you or your companions damage it.' },
+      { name: 'Winter', desc: 'From level 3, choose one creature you see within 5 feet of your departure point. A failed Wisdom save frightens it until your next turn ends.' },
+    ],
+  },
   'Dwarf': {
     traits: [
       { name: 'Darkvision 60ft',     desc: 'See in dim light as if bright, darkness as if dim.' },
@@ -180,6 +193,7 @@ export const RACE_TRAIT_STRINGS = {
   'Elf':        'Darkvision 60ft. Keen Senses (proficiency in Perception). Fey Ancestry (advantage on saves vs. charm, immune to magical sleep). Trance (meditate 4hrs instead of sleeping). Proficiency with longswords, shortswords, shortbows, longbows.',
   'Sun Elf':    'Darkvision 60ft. Keen Senses (proficiency in Perception). Fey Ancestry (advantage on saves vs. charm, immune to magical sleep). Trance (meditate 4hrs instead of sleeping). Knows one wizard cantrip using Intelligence. Proficiency with longswords, shortswords, shortbows, and longbows. Ancient, patient, and steeped in high elven arcane tradition.',
   'Moon Elf':   'Darkvision 60ft. Keen Senses (proficiency in Perception). Fey Ancestry (advantage on saves vs. charm, immune to magical sleep). Trance (meditate 4hrs instead of sleeping). Knows one wizard cantrip using Intelligence. Proficiency with longswords, shortswords, shortbows, and longbows. Curious, expressive, widely traveled, and unusually comfortable among other peoples.',
+  'Eladrin':    RACE_TRAITS.Eladrin.traits.map(({ name, desc }) => `${name}: ${desc}`).join(' '),
   'Dwarf':      'Darkvision 60ft. Dwarven Resilience (advantage on poison saves, resistance to poison damage). Stonecunning (expertise on History checks about stonework). Proficiency with battleaxes, handaxes, throwing hammers, warhammers.',
   'Halfling':   'Lucky (reroll any attack/ability/save roll of 1, must use new roll). Brave (advantage on saves vs. frightened). Halfling Nimbleness (move through space of larger creatures). Small — 3 feet tall. No darkvision.',
   'Kender':     'Fearless (advantage on saves to avoid or end frightened). Kender Aptitude: proficiency in one of Insight, Investigation, Sleight of Hand, Stealth, or Survival. Taunt: bonus action to provoke a creature within 60ft; on a failed Wisdom save it has disadvantage attacking targets other than you until your next turn. Small, nimble, intensely curious, and notoriously difficult to intimidate.',
