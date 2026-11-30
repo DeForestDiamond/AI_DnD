@@ -17,5 +17,6 @@ export const STARTING_GEAR = {
   Druid: { slots:{ ...EMPTY_SLOTS, mainhand:'Quarterstaff', offhand:'Shield' }, inventory:['Druidic Focus','Herbalism Kit','Torch','Rations','Rations','Rations'] },
   Bard: { slots:{ ...EMPTY_SLOTS, mainhand:'Rapier', armor:'Leather Armor' }, inventory:['Lute','Dagger','Torch','Rations','Rations','Rations'] },
   'Monster Hunter': { slots:{ ...EMPTY_SLOTS, mainhand:'Longsword', armor:'Studded Leather' }, inventory:['Hand Crossbow',"Hunter's Kit",'Torch','Rations','Rations','Rations'] },
+  Beastheart: { slots:{ ...EMPTY_SLOTS, mainhand:'Shortsword', armor:'Chain Shirt' }, inventory:['Dagger',"Hunter's Kit",'Torch','Rations','Rations','Rations'] },
   Gunslinger: { slots:{ ...EMPTY_SLOTS, mainhand:'Pistol', armor:'Leather Armor' }, inventory:['Dagger','Gunsmith Tools','Torch','Rations','Rations','Rations'] },
 };

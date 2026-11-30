@@ -1,3 +1,4 @@
+import { BEASTHEART_FEATURES } from './beastheart.js';
 // Multiclass definitions
 
 export const MULTICLASS_OPTIONS = {
@@ -308,6 +309,10 @@ export const MULTICLASS_OPTIONS = {
       9: ['Apex Quarry - a marked legendary creature is exposed, tracked, and pressured even through magical escape'],
       10: ['Legendary Hunter - full level-20 Monster Hunter kit unlocked', 'Perfect Quarry - marked prey cannot conceal its nature or easily escape pursuit', 'Master Exploitation - fully identified weaknesses are always actionable', 'Supreme Countermeasures - preparation applies against the strongest supernatural threats'],
     },
+  },
+  Beastheart: {
+    emoji:'🐾', desc:'Bond with a monstrous companion and use its Ferocity in battle.',
+    hpPerLevel:6, features:BEASTHEART_FEATURES,
   },
   Gunslinger: {
     emoji:'🔫', desc:'DEX firearm specialist using grit, speed, precision, and trick shots.', hpPerLevel:5,

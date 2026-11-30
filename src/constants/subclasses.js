@@ -11,7 +11,7 @@ export const SUBCLASS_PICK_LEVEL = {
   Cleric: 1, Warlock: 1, Wizard: 2,
   Fighter: 3, Rogue: 3, Monk: 3, Barbarian: 3, Artificer: 3,
   Illrigger: 3, 'Blood Hunter': 3, Paladin: 3, Ranger: 3,
-  Sorcerer: 1, Druid: 2, Bard: 3, 'Monster Hunter': 3, Gunslinger: 3,
+  Sorcerer: 1, Druid: 2, Bard: 3, 'Monster Hunter': 3, Beastheart: 3, Gunslinger: 3,
 };
 
 export const SUBCLASSES = {
@@ -34,6 +34,23 @@ export const SUBCLASSES = {
   'Monster Hunter': {
     'Occult Slayer': {emoji:'🕯️',desc:'Specialist in curses, undead, fiends, and hostile magic.',features:[{name:'Warded Mind',desc:'Harden yourself against supernatural intrusion.'},{name:'Ritual Countermeasures',desc:'Prepare wards and banes against identified prey.'}]},
     'Beast Stalker': {emoji:'🐾',desc:'Tracks apex monsters until nowhere remains safe.',features:[{name:'Predator Tracking',desc:'Read impossible trails and monster signs.'},{name:'Ambush Preparation',desc:'Build traps and choose terrain to counter your quarry.'}]},
+  },
+  Beastheart: {
+    'Ferocious Bond': {emoji:'🐗', desc:'Fight alongside a companion in a rampage.', features:[
+      {name:'Frenzied Charge', level:3, desc:'When your companion rampages, use your reaction to close with its target and strike.'},
+    ]},
+    'Hunter Bond': {emoji:'🐆', desc:'Stalk prey as a coordinated pair.', features:[
+      {name:'Pack Hunter', level:3, desc:'Work together to conceal your approach and ambush quarry.'},
+    ]},
+    'Infernal Bond': {emoji:'🔥', desc:'Channel infernal power through your connection.', features:[
+      {name:'Infernal Exploit', level:3, desc:'Spend 4 Ferocity to wreath your companion’s next strike in hellfire.'},
+    ]},
+    'Primordial Bond': {emoji:'🌋', desc:'Draw on the elemental power of wild places.', features:[
+      {name:'Elemental Exploit', level:3, desc:'Spend 4 Ferocity to turn ground near your companion into difficult terrain for enemies for one round.'},
+    ]},
+    'Protector Bond': {emoji:'🛡️', desc:'Stand together between danger and your allies.', features:[
+      {name:'Pack Phalanx', level:3, desc:'When an adjacent enemy attacks an ally, one partner can use a reaction to interfere with the blow.'},
+    ]},
   },
   Gunslinger: {
     Deadeye: {emoji:'🎯',desc:'Precision shooter built around one impossible shot.',features:[{name:'Called Shot',desc:'Spend grit to target a weak point.'},{name:'Steady Aim',desc:'Trade movement for extreme accuracy.'}]},

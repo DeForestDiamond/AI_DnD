@@ -1,3 +1,6 @@
+import { BeastheartBondFields } from '../BeastheartBondFields.jsx';
+import { bondedCompanion } from '../../helpers/beastheart.js';
+import { PRIMAL_EXPLOITS } from '../../constants/beastheart.js';
 import { normalizeSpellSelections, spellChoice, toggleSpellChoice, switchSpellSource } from '../../helpers/spellSelection.js';
 import { LAND_SPELLS, DIVINE_AFFINITIES } from '../../constants/subclassAbilities.js';
 import { INTERDICT_BOONS, interdictBoonCount, availableInterdictBoons, normalizeInterdictAbilities } from '../../constants/interdictBoons.js';
@@ -11,7 +14,13 @@ import { SUBCLASSES } from '../../constants/subclasses.js';
 export function AbilitiesModal({ character, onSave, onClose }) {
   const classLevels = character.classLevels || { [character.cls?.name]: character.level };
   const existing = normalizeSpellSelections(normalizeInterdictAbilities(character.abilities || {}, classLevels));
-  const abilityInfo = { ...SPELL_INFO, ...INTERDICT_BOONS };
+  const abilityInfo = { ...SPELL_INFO, ...INTERDICT_BOONS, ...Object.fromEntries(
+    Object.entries(PRIMAL_EXPLOITS).map(([name, x]) => [name, {desc:x.cost + ' Ferocity. ' + x.effect}])
+  ) };
+  const currentBond = bondedCompanion(character);
+  const [bond, setBond] = useState({name:currentBond?.[0] || '', species:currentBond?.[1].race || ''});
+  const existingBondName = Object.keys(character.companions || {}).some(n => n.toLowerCase() === bond.name.trim().toLowerCase());
+  const incompleteBond = classLevels.Beastheart > 0 && bond.name.trim() && !existingBondName && !bond.species.trim();
   const deityName = character.deity?.name || null;
   const raceTraits = RACE_TRAITS[character.race?.name]?.traits || [];
   const subEntries = Object.entries(character.subclasses || {})
@@ -115,6 +124,10 @@ export function AbilitiesModal({ character, onSave, onClose }) {
 
         <div style={{overflowY:'auto',flex:1,minHeight:0}}>
 
+          {classLevels.Beastheart > 0 && <>
+            <BeastheartBondFields character={character} choice={bond} onChange={setBond} />
+            {currentBond && <p>{currentBond[0]} · Ferocity {currentBond[1].ferocity || 0}</p>}
+          </>}
           {hasSubclassOptions && (
             <div style={{marginBottom:16}}>
               <button type="button" aria-expanded={showSubclassOptions} aria-controls="subclass-options" onClick={()=>setShowSubclassOptions(v=>!v)} style={sectionHeading}>
@@ -326,8 +339,8 @@ export function AbilitiesModal({ character, onSave, onClose }) {
         <button
           type="button"
           style={{...btn(true),width:'100%',marginTop:12,fontSize:11,opacity:boonError ? 0.45 : 1,cursor:boonError ? 'not-allowed' : 'pointer'}}
-          disabled={!!boonError}
-          onClick={() => { if (!boonError) onSave({...selected,subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}); }}>
+          disabled={!!boonError || !!incompleteBond}
+          onClick={() => { if (!boonError && !incompleteBond) onSave({...selected,subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}, classLevels.Beastheart > 0 ? bond : null); }}>
           Confirm Abilities
         </button>
         {onClose && (

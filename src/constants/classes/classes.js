@@ -15,5 +15,6 @@ export const CLASSES = [
   { name:'Druid', emoji:'🍃', desc:'Guardian of the natural world, wielding primal magic. WIS-based spellcasting and Wild Shape to transform into beasts.', stats:{str:10,dex:14,con:14,int:10,wis:17,cha:8} },
   { name:'Bard', emoji:'🎵', desc:'Versatile performer and full spellcaster. Inspires allies, masters skills, and bends magic through force of personality. CHA primary.', stats:{str:8,dex:14,con:12,int:10,wis:10,cha:17} },
   { name:'Monster Hunter', emoji:'🗡️', desc:'Specialist in hunting supernatural threats. Studies weaknesses, prepares tools and traps, and turns monster lore into lethal precision. DEX and WIS primary.', stats:{str:10,dex:17,con:14,int:12,wis:15,cha:8} },
+  { name:'Beastheart', emoji:'🐾', desc:'Fight beside a bonded monstrous companion. Build its Ferocity in battle and spend it on coordinated attacks. Wisdom guides your bond.', stats:{str:12,dex:15,con:14,int:8,wis:16,cha:10} },
   { name:'Gunslinger', emoji:'🔫', desc:'Deadly firearm specialist who wins through speed, precision, trick shots, and nerve. DEX primary, WIS secondary.', stats:{str:8,dex:17,con:14,int:10,wis:14,cha:10} },
 ];

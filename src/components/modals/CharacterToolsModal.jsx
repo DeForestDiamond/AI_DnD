@@ -1,3 +1,5 @@
+import { BeastheartBondFields } from '../BeastheartBondFields.jsx';
+import { bondedCompanion } from '../../helpers/beastheart.js';
 import { useState } from 'react';
 import { colors, fonts, btn } from '../../styles/theme.js';
 import { RACES, CLASSES, STAT_NAMES } from '../../constants/classes.js';
@@ -33,7 +35,10 @@ export function CharacterToolsModal({ character, onClose, onApply, onExport }) {
   const patronClass = !rebuilding && source.classLevels?.Warlock ? 'Warlock' : draft.cls?.name;
   const needsDeity = ['Cleric','Warlock','Paladin'].includes(patronClass) || (!rebuilding && Object.keys(source.classLevels || {}).some(c=>['Cleric','Warlock','Paladin'].includes(c)));
   const deityOptions = patronClass === 'Warlock' ? WARLOCK_PATRONS : DEITIES;
-  const options = {...draft, mode, keep, keepXp, resetLevels, startingGear};
+  const retained = mode === 'edit' || (mode === 'carry' && keep.companions) ? source : EMPTY_CHAR;
+  const priorBond = bondedCompanion(retained);
+  const bond = draft.bondChoice || {name:priorBond?.[0] || 'Bramble', species:priorBond?.[1].race || 'Owlbear'};
+  const options = {...draft, bondChoice:draft.cls?.name === 'Beastheart' ? bond : null, mode, keep, keepXp, resetLevels, startingGear};
   let preview = null, validation = '';
   try { preview = buildCharacterRevision(source, options); } catch (e) { validation = e.message; }
   const input = {display:'block',width:'100%',boxSizing:'border-box',background:colors.bgDark,color:colors.text,border:`1px solid ${colors.border}`,borderRadius:4,padding:10,fontSize:14,marginTop:5,colorScheme:'dark'};
@@ -64,6 +69,8 @@ export function CharacterToolsModal({ character, onClose, onApply, onExport }) {
       <label style={label}>Primary class<select aria-label="Primary class" style={input} value={draft.cls?.name || ''} onChange={e=>changeClass(withOriginal(CLASSES,source.cls).find(x=>x.name === e.target.value))}>
         {withOriginal(CLASSES,source.cls).map(c=><option key={c.name}>{c.name}</option>)}
       </select></label>
+      {draft.cls?.name === 'Beastheart' && <BeastheartBondFields character={retained} choice={bond}
+        onChange={bondChoice => setDraft(d => ({...d, bondChoice}))} />}
       {mode === 'edit' && check('Reset levels and class choices to level 1',resetLevels,toggleReset)}
       {rebuilding && <p style={{fontSize:12,color:colors.textFaint}}>Rebuilds class levels, HP, ability scores, subclasses, feats, and selected spells/abilities. Scores below start from the class and racial defaults and can be edited. Re-select class choices through the Level and Abilities panels.</p>}
       {mode !== 'fresh' && check(`Keep current XP (${source.xp || 0})`,keepXp,setKeepXp)}

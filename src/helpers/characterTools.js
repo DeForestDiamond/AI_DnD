@@ -1,3 +1,4 @@
+import { setBeastheartBond } from './beastheart.js';
 import { reconcileFeatSources } from './feats.js';
 import { EMPTY_CHAR } from '../hooks/character/defaults.js';
 import { ABILITY_KEYS, effectiveMaxHp } from '../hooks/character/items.js';
@@ -96,6 +97,13 @@ export const buildCharacterRevision = (source, options) => {
     next.maxHp = Math.max(1, source.maxHp + (statMod(next.stats.con) - statMod(source.stats.con)) * source.level);
     const ratio = Math.min(1, Math.max(0, source.hp / effectiveMaxHp(source)));
     next.hp = Math.round(ratio * effectiveMaxHp(next));
+  }
+  if (cls.name === 'Beastheart' && options.bondChoice) {
+    const {name, species} = options.bondChoice;
+    if (!name.trim() || (!species.trim() && !Object.keys(next.companions).some(n => n.toLowerCase() === name.trim().toLowerCase()))) {
+      throw new Error('Enter a companion name and species, or select an existing companion.');
+    }
+    next = setBeastheartBond(next, options.bondChoice);
   }
   return next;
 };

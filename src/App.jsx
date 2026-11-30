@@ -1,3 +1,5 @@
+import { BeastheartBondFields } from './components/BeastheartBondFields.jsx';
+import { bondedCompanion, setBeastheartBond, restoreFerocity } from './helpers/beastheart.js';
 import { playerArcOpening, seededArcOpening, prepareConnectedOpening } from './prompts/arcOpening.js';
 import { chooseFeat, removeFeat } from './helpers/feats.js';
 import { changeStoryOptions, isContinuousStory, isFullDarkFantasy } from './helpers/storyOptions.js';
@@ -71,6 +73,7 @@ export default function App() {
     setLoading(false);
   };
   const [deitySearch, setDeitySearch] = useState('');
+  const [beastheartChoice, setBeastheartChoice] = useState({name:'Bramble', species:'Owlbear'});
   const [nameInput, setNameInput] = useState('');
   const [bioInput, setBioInput] = useState('');
   const [appearanceInput, setAppearanceInput] = useState('');
@@ -724,7 +727,9 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
 
     log(`[API] Sending: ${history.length} history messages (summary: ${storySummaryRef.current ? 'yes' : 'no'}, fullLog: ${fullLogRef.current.length})`);
 
-    addMessage({ role:'user', text:userMsg, id:Date.now() });
+    const bonded = bondedCompanion(charRef.current);
+    addMessage({ role:'user', text:userMsg, id:Date.now(),
+      ...(bonded ? {beastheartBefore:{ name:bonded[0], ferocity:bonded[1].ferocity || 0 }} : {}) });
 
     // Check if we should auto-summarize (based on full log length)
     const allMsgs = fullLogRef.current;
@@ -860,7 +865,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
     const truncated = log.slice(0, idx);
     // Restore before summary persistence or handleSend can autosave/build a
     // prompt. Updates, newly created pressures, and END tags all rewind.
-    updateChar(restoreWorldPressuresForHistory(charRef.current,truncated));
+    updateChar(restoreFerocity(restoreWorldPressuresForHistory(charRef.current,truncated), log[idx]?.beastheartBefore));
     setFullLog(truncated);
     fullLogRef.current = truncated;
     initSummarizedAt(truncated.length, storySummaryRef.current, truncated);
@@ -901,6 +906,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
     const newLevels = { ...(cur.classLevels || {}), [className]: ((cur.classLevels || {})[className] || 0) + 1 };
     const projected = { ...cur, level:(cur.level || 1) + 1, classLevels:newLevels };
     spendStatPoint(className, stat);
+    if (className === 'Beastheart' && newLevels.Beastheart <= 2) setShowAbilitiesModal(true);
     const owed = owedSubclasses(projected);
     if (owed.length) {
       setSubclassQueue(q => [...new Set([...q, ...owed])]);
@@ -929,7 +935,9 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
 
   // ── Character creation helpers ─────────────────────────────────────────────
   const handleFinalize = async () => {
-    const char = finalizeCharacter(nameInput, bioInput, appearanceInput, dispInput);
+    const bond = character.cls?.name === 'Beastheart' ? beastheartChoice : null;
+    if (bond && (!bond.name.trim() || !bond.species.trim())) return;
+    const char = finalizeCharacter(nameInput, bioInput, appearanceInput, dispInput, bond);
     setPhase('playing');
     beginAdventure(char);
   };
@@ -1144,6 +1152,9 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         </div>
         <input value={nameInput} onChange={e=>setNameInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleFinalize()} placeholder="Enter your hero's name..."
           style={{width:'100%',boxSizing:'border-box',background:colors.bg,border:`1px solid ${colors.border}`,color:colors.text,fontFamily:fonts.body,fontSize:16,padding:'10px 14px',borderRadius:4,marginBottom:10,outline:'none'}}/>
+        {character.cls?.name === 'Beastheart' && (
+          <BeastheartBondFields character={character} choice={beastheartChoice} onChange={setBeastheartChoice} />
+        )}
         <textarea value={bioInput} onChange={e=>setBioInput(e.target.value)} rows={5}
           placeholder="Backstory / bio (optional) — who this character is, how they act, what drives them. The DM reads this every message and anchors its behavior to it."
           style={{width:'100%',boxSizing:'border-box',background:colors.bg,border:`1px solid ${colors.border}`,color:colors.text,fontFamily:fonts.body,fontSize:13,lineHeight:1.5,padding:'10px 14px',borderRadius:4,marginBottom:10,outline:'none',resize:'vertical'}}/>
@@ -1173,7 +1184,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
 
         <div style={{display:'flex',gap:8,marginTop:12}}>
           <button style={{...btn(false),flex:1}} onClick={()=>setPhase(['Cleric','Warlock','Paladin'].includes(character.cls?.name)?'create-deity':'create-class')}>← BACK</button>
-          <button style={{...btn(true),flex:2}} onClick={handleFinalize}>BEGIN THE ADVENTURE →</button>
+          <button style={{...btn(true),flex:2}} disabled={character.cls?.name === 'Beastheart' && (!beastheartChoice.name.trim() || !beastheartChoice.species.trim())} onClick={handleFinalize}>BEGIN THE ADVENTURE →</button>
         </div>
       </div>
     </div>
@@ -1212,8 +1223,8 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         <AbilitiesModal
           character={character}
           onClose={() => setShowAbilitiesModal(false)}
-          onSave={(selected) => {
-            updateChar({ ...character, abilities: selected });
+          onSave={(selected, bond) => {
+            updateChar(setBeastheartBond({ ...charRef.current, abilities:selected }, bond));
             setShowAbilitiesModal(false);
           }}
         />

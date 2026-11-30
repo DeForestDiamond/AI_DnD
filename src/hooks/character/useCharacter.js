@@ -1,3 +1,4 @@
+import { setBeastheartBond, applyFerocity } from '../../helpers/beastheart.js';
 import { hasFeat } from '../../constants/feats.js';
 import { hasAntagonistArc, hasConnectedArc } from '../../helpers/storyOptions.js';
 import { applyWorldPressures } from '../../helpers/worldPressures.js';
@@ -49,6 +50,7 @@ export function useCharacter(log) {
   const applyEffects = (text, currentChar, skipLevelUp = false, itemDestination = 'inventory') => {
     let c = { ...currentChar, items:{ ...(currentChar.items||{}) }, inventory:normalizeStacks(currentChar.inventory), stash:normalizeStacks(currentChar.stash), slots:{ ...(currentChar.slots||EMPTY_SLOTS) } };
 
+    c = applyFerocity(text, c);
     c.worldPressures = applyWorldPressures(text, c.worldPressures);
 
     // Coins — [GOLD:] and [COIN:]/[COINS:] both accepted; bare numbers are gp,
@@ -517,9 +519,9 @@ export function useCharacter(log) {
     });
   };
 
-  const finalizeCharacter = (name, bio = '', appearance = '', disposition = null) => {
-    const char = { ...charRef.current, name: name.trim() || 'Adventurer', bio: bio.trim(), appearance: appearance.trim(),
-      ...(disposition ? { disposition } : {}), xp:0, _v:SAVE_VERSION };
+  const finalizeCharacter = (name, bio = '', appearance = '', disposition = null, bond = null) => {
+    const char = setBeastheartBond({ ...charRef.current, name: name.trim() || 'Adventurer', bio: bio.trim(), appearance: appearance.trim(),
+      ...(disposition ? { disposition } : {}), xp:0, _v:SAVE_VERSION }, bond);
     updateChar(char);
     return char;
   };

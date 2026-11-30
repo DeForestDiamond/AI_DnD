@@ -1,3 +1,4 @@
+import { BEASTHEART_ABILITIES } from './beastheart.js';
 import { SUBCLASS_CASTERS, SUBCLASS_EXPANDED_SPELLS, subclassBonusSpells, spellsThrough } from './subclassAbilities.js';
 // ── Class abilities by level ───────────────────────────────────────────────────
 // Defines what spells, cantrips, and infusions are available per class per level
@@ -326,6 +327,7 @@ export const CLASS_ABILITIES = {
     cantripsKnown:{1:2,2:2,3:2,4:3,5:3,6:3,7:3,8:4,9:4,10:4}, spellsKnown:{1:4,2:5,3:6,4:7,5:8,6:10,7:12,8:14,9:16,10:18},
   },
   'Monster Hunter': {cantrips:[],martial:{1:["Hunter's Lore",'Prepared Arsenal'],2:['Marked Quarry','Monster Slayer'],3:['Field Preparation'],4:['Hardened Hunter'],5:['Extra Attack','Relentless Pursuit'],6:['Exploit Weakness','Improved Marked Quarry'],7:['Unnatural Resilience'],8:['Countermeasure Mastery','Improved Relentless Pursuit'],9:['Apex Quarry','Master Trick Preparation'],10:['Legendary Hunter','Perfect Quarry','Master Exploitation','Supreme Countermeasures']},martialKnown:{1:2,2:2,3:1,4:1,5:2,6:2,7:1,8:2,9:2,10:4}},
+  Beastheart: BEASTHEART_ABILITIES,
   Gunslinger: {cantrips:[],martial:{1:['Grit','Quick Draw','Firearm Proficiency'],2:['Deadeye Shot','Disarming Shot','Forceful Shot'],3:['Trick Shot Mastery'],4:['Fast Reload'],5:['Extra Attack','Expanded Trick Shots'],6:['Piercing Shot','Improved Grit'],7:['Evasive Footwork'],8:['Vicious Intent','Rapid Firearm Handling'],9:['Hemorrhaging Critical','Master Trick Shots'],10:['Legendary Gunslinger','Grit Mastery','Fastest Reload','Perfected Trick Shots']},martialKnown:{1:3,2:3,3:1,4:1,5:2,6:2,7:1,8:2,9:2,10:4}},
 };
 
