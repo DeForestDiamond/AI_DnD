@@ -66,7 +66,11 @@ for (const build of [buildSystemPrompt, buildSystemPromptSonnet, buildSystemProm
     assert.ok(prompt.static.includes(ARC_PACING_BLOCK));
     assert.match(prompt.dynamic, /NONE — AFTERMATH/);
     assert.match(prompt.dynamic, /RESERVED — not active/);
-    assert.match(prompt.dynamic, /\[ARC START\]/);
+    assert.match(prompt.dynamic, /Seeking or pursuing the next job or adventure triggers \[ARC START\] now/);
+    assert.match(prompt.static, /Checking a job board for work.*telling companions/);
+    assert.match(prompt.static, /lead tied to the reserved antagonist/);
+    assert.match(prompt.static, /Never substitute an unrelated errand or wait for acceptance/);
+    assert.match(prompt.static, /Payment, settling old business, passing a board.*stay in aftermath/);
   });
 }
 
@@ -81,7 +85,7 @@ test('OpenAI and xAI compact transport preserve reserve status and activation in
       await callDM([{ role: 'user', content: 'I collect my reward.' }], buildSystemPromptSol(c), { provider, model: 'test' });
       assert.match(body, /NONE — AFTERMATH/);
       assert.match(body, /RESERVED — not active/);
-      assert.match(body, /ARC START/);
+      assert.match(body, /Seeking or pursuing the next job or adventure triggers \[ARC START\] now/);
     }
   } finally { globalThis.fetch = originalFetch; }
 });
