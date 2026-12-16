@@ -1,3 +1,4 @@
+import { EXPANSION_ABILITY_INFO } from './expansionClasses.js';
 // ── Spell & ability reference ─────────────────────────────────────────────────
 // UI-only data: a role tag and a one-line description for each entry in
 // CLASS_ABILITIES. None of this reaches the DM — the prompt sends bare names —
@@ -25,6 +26,7 @@ export const ROLES = {
 export const ROLE_ORDER = ['damage', 'control', 'defense', 'healing', 'utility'];
 
 export const SPELL_INFO = {
+  ...EXPANSION_ABILITY_INFO,
   'Aura of Vitality': {role:'defense',desc:'Concentrate on a healing aura for up to a minute. A bonus action restores 2d6 HP to a creature in its 30-foot reach.'},
   'Dominate Beast': {role:'control',desc:'A beast that fails its Wisdom save is charmed and follows your telepathic commands while you concentrate. Taking damage gives it another save.'},
   'Compulsion': {role:'control',desc:'Compel creatures that can hear you and fail Wisdom saves to move in a chosen horizontal direction, avoiding obvious deadly hazards. Bonus actions change the direction; targets repeat their saves after moving.'},
@@ -638,4 +640,17 @@ export const SPELL_INFO = {
   "Superior Interdict": {"role":"damage","desc":"Seal damage bypasses resistance. If you have no seals left, regain one as a bonus action once per long rest."},
   "Infernal Majesty": {"role":"defense","desc":"Bonus action, once per long rest: transform for 10 minutes. Gain fire, cold, and necrotic resistance, 60-foot flight, and 2d8 Terrorizing Force damage. Blood Price can also damage a nearby enemy. If slain during the transformation, you may reform in Hell after 1d6 days."},
   "Master of Hell": {"role":"damage","desc":"Action, once per long rest: unleash a hellstorm within 150 feet in a 50-foot-radius sphere. Choose Inferno (fire and necrotic damage with lingering burns), Pestilence (poison and necrotic damage with poisoning), or Darkness (cold damage and blinding gloom). Saves reduce damage."},
+  // Additional subclass spell references
+  "Legend Lore": {"role":"utility","desc":"Discover significant lore about a person, place or object."},
+  "Modify Memory": {"role":"control","desc":"Alter limited memories of charmed target."},
+  "Planar Binding": {"role":"control","desc":"Bind eligible extraplanar creature to service after failed save."},
+  "Rary's Telepathic Bond": {"role":"utility","desc":"Link willing creatures telepathically for an hour."},
+  "Mislead": {"role":"utility","desc":"Become invisible and create an illusory duplicate that can move and relay senses."},
+  "Dissonant Whispers": {"role":"damage","desc":"Psychic damage and possible reaction movement away."},
+  "Summon Aberration": {"role":"control","desc":"Summon a temporary aberrant spirit that acts on your commands."},
+  "Summon Elemental": {"role":"control","desc":"Summon a temporary elemental spirit that acts on your commands."},
+  'Bane': {role:'control',desc:'Up to three creatures that fail Charisma saves subtract a d4 from attacks and saving throws while you concentrate.'},
+  "Abi-Dalzim's Horrid Wilting": {"role":"damage","desc":"Creatures in area make Constitution saves against heavy necrotic damage."},
+  "Create Undead": {"role":"control","desc":"Animate suitable corpses into undead under your command; spell duration and control requirements apply."},
+  'Mass Suggestion': {role:'control',desc:'Influence up to twelve creatures with a reasonable course of action on failed Wisdom saves.'},
 };

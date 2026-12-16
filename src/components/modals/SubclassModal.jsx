@@ -25,7 +25,7 @@ export function SubclassModal({ className, onSelect, context = 'levelup', remain
           <div style={{fontSize:10,color:colors.textFaint,marginBottom:20,textAlign:'center'}}>{remaining} more subclass choice{remaining>1?'s':''} after this</div>
         )}
 
-        {className === 'Paladin' && <p style={{fontSize:11,color:colors.textFaint,lineHeight:1.5}}>Choose an oath for your character’s ideals and history. Your deity is a separate choice. Select a path to preview its vows and features; listed levels show when features unlock in this game.</p>}
+        {className === 'Paladin' && <p style={{fontSize:11,color:colors.textFaint,lineHeight:1.5}}>Choose an oath for your character’s ideals and history. Deity worship is optional and separate from your oath. Select a path to preview its vows and features; listed levels show when features unlock in this game.</p>}
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 220px),1fr))',gap:12,marginBottom:24}}>
           {options.map(([name, data]) => {
             const isSelected = pending === name;

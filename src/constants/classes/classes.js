@@ -1,3 +1,4 @@
+import { EXPANSION_CLASS_OPTIONS } from '../expansionClasses.js';
 export const CLASSES = [
   { name:'Fighter', emoji:'⚔️', desc:'Strong warrior, great with weapons and armor. Best for beginners.', stats:{str:16,dex:12,con:14,int:10,wis:10,cha:8} },
   { name:'Wizard', emoji:'🔮', desc:'Casts powerful spells. Fragile but devastating from a distance.', stats:{str:8,dex:14,con:10,int:17,wis:12,cha:10} },
@@ -9,7 +10,7 @@ export const CLASSES = [
   { name:'Barbarian', emoji:'🪓', desc:'Savage warrior who enters a primal Rage. Massive HP, brutal STR damage, and damage resistance while raging. Nearly impossible to kill.', stats:{str:17,dex:12,con:16,int:8,wis:10,cha:10} },
   { name:'Warlock', emoji:'🌑', desc:'Wielder of eldritch power granted by a dark patron. CHA-based blasts and curses. Choose a patron during creation — your power comes with a price.', stats:{str:8,dex:13,con:12,int:12,wis:10,cha:17} },
   { name:'Blood Hunter', emoji:'🩸', desc:'Monster slayer who brands enemies with Crimson Rites, spending their own HP to imbue weapons with elemental power. CON and STR primary. Dark and relentless.', stats:{str:15,dex:12,con:16,int:10,wis:12,cha:8} },
-  { name:'Paladin', emoji:'🛡️', desc:'Holy knight sworn to a deity and an oath. Smites enemies with divine power, heals with a touch, and radiates protective auras. STR and CHA primary.', stats:{str:16,dex:10,con:14,int:8,wis:10,cha:14} },
+  { name:'Paladin', emoji:'🛡️', desc:'Divine warrior whose power comes from sacred conviction and an oath; worship of a deity is optional. Smites enemies with divine power, heals with a touch, and radiates protective auras. STR and CHA primary.', stats:{str:16,dex:10,con:14,int:8,wis:10,cha:14} },
   { name:'Ranger', emoji:'🏹', desc:'Wilderness hunter and tracker. Marks prey, strikes from range or blade, and bends nature magic to the hunt. DEX and WIS primary.', stats:{str:10,dex:17,con:13,int:10,wis:14,cha:8} },
   { name:'Sorcerer', emoji:'🔥', desc:'Innate arcane caster who channels raw magic from their bloodline. CHA-based spellcasting with Metamagic to bend spells to their will. Fragile but flexible.', stats:{str:8,dex:14,con:13,int:10,wis:11,cha:17} },
   { name:'Druid', emoji:'🍃', desc:'Guardian of the natural world, wielding primal magic. WIS-based spellcasting and Wild Shape to transform into beasts.', stats:{str:10,dex:14,con:14,int:10,wis:17,cha:8} },
@@ -17,4 +18,5 @@ export const CLASSES = [
   { name:'Monster Hunter', emoji:'🗡️', desc:'Specialist in hunting supernatural threats. Studies weaknesses, prepares tools and traps, and turns monster lore into lethal precision. DEX and WIS primary.', stats:{str:10,dex:17,con:14,int:12,wis:15,cha:8} },
   { name:'Beastheart', emoji:'🐾', desc:'Fight beside a bonded monstrous companion. Build its Ferocity in battle and spend it on coordinated attacks. Wisdom guides your bond.', stats:{str:12,dex:15,con:14,int:8,wis:16,cha:10} },
   { name:'Gunslinger', emoji:'🔫', desc:'Deadly firearm specialist who wins through speed, precision, trick shots, and nerve. DEX primary, WIS secondary.', stats:{str:8,dex:17,con:14,int:10,wis:14,cha:10} },
+  ...EXPANSION_CLASS_OPTIONS,
 ];

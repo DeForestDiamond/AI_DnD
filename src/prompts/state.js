@@ -1,3 +1,4 @@
+import { expansionClassContext, EXPANSION_CLASSES } from '../constants/expansionClasses.js';
 import { beastheartContext } from '../helpers/beastheart.js';
 import { featsContext } from '../constants/feats.js';
 import { grantedSubclassMagic } from '../constants/abilities.js';
@@ -43,8 +44,9 @@ const PLAYSTYLE_BY_CLASS = {
 };
 
 export const playstyleLine = (char) => {
-  const text = PLAYSTYLE_BY_CLASS[char?.cls?.name];
-  return text ? `\n- PLAYSTYLE: ${text}` : '';
+  const text = PLAYSTYLE_BY_CLASS[char?.cls?.name] || EXPANSION_CLASSES[char?.cls?.name]?.desc;
+  const expansion = expansionClassContext(char);
+  return (text ? `\n- PLAYSTYLE: ${text}` : '') + (expansion ? `\n- EXPANSION CLASS RULES (class levels only; track resource costs and use limits): ${expansion}` : '');
 };
 
 // ── Shared character data block ────────────────────────────────────────────────
@@ -104,13 +106,13 @@ export const buildCharBlock = (char) => {
   const hasCleric   = char.cls?.name==='Cleric'  || Object.keys(classLevels).includes('Cleric');
   const hasWarlock  = char.cls?.name==='Warlock' || Object.keys(classLevels).includes('Warlock');
   const hasPaladin  = char.cls?.name==='Paladin' || Object.keys(classLevels).includes('Paladin');
-  const deityLine   = char.deity && hasPaladin && !hasCleric
-    ? `\n- DEITY & OATH: Sworn paladin of ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
+  const deityLine   = char.deity && hasPaladin && !hasCleric && !hasWarlock
+    ? `\n- DEITY: This paladin worships ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
     : char.deity && hasCleric
     ? `\n- DEITY: Devoted to ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
     : char.deity && hasWarlock
     ? `\n- PATRON: Bound by pact to ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
-    : '';
+    : hasPaladin ? '\n- PALADIN: Power derives from sacred conviction and oath; no deity is required. Do not invent a patron or force religious service.' : '';
   const raceCtx     = RACE_TRAIT_STRINGS[char.race?.name] ? `\n- RACE TRAITS (${char.race.name}): ${RACE_TRAIT_STRINGS[char.race.name]}` : '';
   const playstyle = playstyleLine(char);
   const abilities   = normalizeInterdictAbilities(char.abilities || {}, classLevels);

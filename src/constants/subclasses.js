@@ -1,3 +1,5 @@
+import { EXPANSION_SUBCLASSES, EXPANSION_PICK_LEVELS } from './expansionClasses.js';
+import { ADDITIONAL_SUBCLASSES } from './additionalSubclasses.js';
 import { ADDITIONAL_PALADIN_OATHS, PALADIN_OATH_TENETS } from './paladinOaths.js';
 // Subclasses — narrative reference data, mirroring the RACE_TRAITS shape.
 // Each subclass is a name + emoji + short desc + a flat list of {name, desc}
@@ -8,6 +10,7 @@ import { ADDITIONAL_PALADIN_OATHS, PALADIN_OATH_TENETS } from './paladinOaths.js
 
 // Level at which each class chooses its subclass (5e-accurate).
 export const SUBCLASS_PICK_LEVEL = {
+  ...EXPANSION_PICK_LEVELS,
   Cleric: 1, Warlock: 1, Wizard: 2,
   Fighter: 3, Rogue: 3, Monk: 3, Barbarian: 3, Artificer: 3,
   Illrigger: 3, 'Blood Hunter': 3, Paladin: 3, Ranger: 3,
@@ -15,7 +18,9 @@ export const SUBCLASS_PICK_LEVEL = {
 };
 
 export const SUBCLASSES = {
+  ...EXPANSION_SUBCLASSES,
   Bard: {
+    ...ADDITIONAL_SUBCLASSES.Bard,
     'College of Creation': {
       emoji:'🎼',
       desc:'Shapes the Song of Creation into inspiring motes, temporary objects, and dancing constructs.',
@@ -91,6 +96,7 @@ export const SUBCLASSES = {
   },
 
   Ranger: {
+    ...ADDITIONAL_SUBCLASSES.Ranger,
     'Hunter': {
       emoji: '🎯',
       desc: 'The purest form of the hunt — a specialist in killing dangerous prey, whatever shape it takes.',
@@ -124,6 +130,7 @@ export const SUBCLASSES = {
   },
 
   Monk: {
+    ...ADDITIONAL_SUBCLASSES.Monk,
     'Way of the Open Hand': {
       emoji: '👊',
       desc: 'The purest expression of monastic combat — body and ki as one, turning unarmed strikes into a storm of control.',
@@ -165,6 +172,7 @@ export const SUBCLASSES = {
     },
   },
   "Fighter": {
+    ...ADDITIONAL_SUBCLASSES.Fighter,
     "Champion": {
       "emoji": "🛡️",
       "desc": "A peerless warrior who wins through honed physical perfection rather than tricks — simple, reliable, devastating.",
@@ -239,6 +247,7 @@ export const SUBCLASSES = {
     }
   },
   "Wizard": {
+    ...ADDITIONAL_SUBCLASSES.Wizard,
     "School of Evocation": {
       "emoji": "🔥",
       "desc": "Masters of raw destructive magic — fire, lightning, and force shaped with surgical control.",
@@ -313,6 +322,7 @@ export const SUBCLASSES = {
     }
   },
   "Rogue": {
+    ...ADDITIONAL_SUBCLASSES.Rogue,
     "Thief": {
       "emoji": "🗝️",
       "desc": "A nimble burglar and treasure hunter — fast hands, fast feet, and a knack for using anything.",
@@ -387,6 +397,7 @@ export const SUBCLASSES = {
     }
   },
   "Cleric": {
+    ...ADDITIONAL_SUBCLASSES.Cleric,
     "Life Domain": {
       "emoji": "❤️‍🩹",
       "desc": "Healers and protectors who channel positive energy to mend wounds and hold back death.",
@@ -535,6 +546,7 @@ export const SUBCLASSES = {
     }
   },
   "Barbarian": {
+    ...ADDITIONAL_SUBCLASSES.Barbarian,
     "Path of the Berserker": {
       "emoji": "🪓",
       "desc": "Warriors who give themselves to unbridled fury, becoming engines of slaughter.",
@@ -609,6 +621,7 @@ export const SUBCLASSES = {
     }
   },
   "Warlock": {
+    ...ADDITIONAL_SUBCLASSES.Warlock,
     "The Fiend": {
       "emoji": "🔥",
       "desc": "A pact with a lord of the Lower Planes — hellish power bought with a soul.",
@@ -849,6 +862,7 @@ export const SUBCLASSES = {
     }
   },
   "Sorcerer": {
+    ...ADDITIONAL_SUBCLASSES.Sorcerer,
     "Draconic Bloodline": {
       "emoji": "🐉",
       "desc": "Magic born of draconic ancestry — your blood carries a dragon's might and resilience.",
@@ -923,6 +937,7 @@ export const SUBCLASSES = {
     }
   },
   "Druid": {
+    ...ADDITIONAL_SUBCLASSES.Druid,
     "Circle of the Land": {
       "emoji": "🌳",
       "desc": "Druids of the old faith — keepers of sacred groves and ancient lore.",

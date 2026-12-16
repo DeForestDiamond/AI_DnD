@@ -39,11 +39,12 @@ export const buildSystemPrompt = (char) => {
 
   const hasClericLevels = char.cls?.name === 'Cleric' || Object.keys(char.classLevels || {}).includes('Cleric');
   const hasWarlockLevels = char.cls?.name === 'Warlock' || Object.keys(char.classLevels || {}).includes('Warlock');
+  const hasPaladinLevels = char.cls?.name === 'Paladin' || Object.keys(char.classLevels || {}).includes('Paladin');
   const clericDeity = char.deity && hasClericLevels
     ? `\n- DEITY: Devoted to ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc} Reflect ${char.deity.name}'s values in your actions.`
     : char.deity && hasWarlockLevels
     ? `\n- PATRON: Bound by pact to ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc} This patron's agenda influences your story.`
-    : '';
+    : hasPaladinLevels ? (char.deity ? `\n- DEITY: This paladin worships ${char.deity.name}. Their oath is separate.` : '\n- PALADIN: Power derives from sacred conviction and oath; no deity is required.') : '';
 
   const raceContext = RACE_TRAIT_STRINGS[char.race?.name]
     ? `\n- RACE TRAITS (${char.race.name}): ${RACE_TRAIT_STRINGS[char.race.name]}`

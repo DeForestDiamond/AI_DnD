@@ -31,6 +31,71 @@ try {
     };
     const saved=()=>page.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
     const open=()=>page.getByRole('dialog',{name:'Character Tools',exact:true});
+    // Initial creation and Character Tools share the same ancestry selector.
+    await page.goto(base);
+    await page.locator('input[type="password"]').first().fill('test-only');
+    await page.getByRole('button',{name:'BEGIN YOUR LEGEND',exact:true}).click();
+    // Race cards use compact teasers and top-aligned icons even for legacy races.
+    const cards = await page.evaluate(() => ['Giff','Githyanki','Goliath','Goblin'].map(name=>{
+      const el = document.querySelector('button[aria-label="'+name+'"]');
+      const rect = el.getBoundingClientRect();
+      const icon = el.firstElementChild.getBoundingClientRect();
+      return {name,height:rect.height,iconOffset:icon.top-rect.top,text:el.textContent};
+    }));
+    assert.ok(cards.every(c=>!c.text.includes('+2 Strength')));
+    assert.ok(Math.max(...cards.map(c=>c.iconOffset))-Math.min(...cards.map(c=>c.iconOffset))<2);
+    assert.ok(Math.max(...cards.map(c=>c.height))-Math.min(...cards.map(c=>c.height))<4);
+    await page.getByRole('button',{name:'Goliath',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'Goliath',exact:true}).getAttribute('aria-pressed'),'true');
+    await page.getByLabel('Subrace / Ancestry',{exact:true}).selectOption('Storm Goliath');
+    await page.getByRole('button',{name:'CONTINUE →',exact:true}).click();
+    await page.getByText('Barbarian',{exact:true}).click();
+    await page.getByRole('button',{name:'← BACK',exact:true}).click();
+    assert.equal(await page.getByLabel('Subrace / Ancestry',{exact:true}).inputValue(),'Storm Goliath');
+    await page.getByRole('button',{name:'CONTINUE →',exact:true}).click();
+    await page.getByRole('button',{name:'CONTINUE →',exact:true}).click();
+    await page.getByText('Storm Goliath Barbarian',{exact:true}).waitFor();
+    await page.getByPlaceholder("Enter your hero's name...").fill('Storm Test');
+    await page.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
+    await page.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
+    const created=await saved();
+    assert.equal(created.character.race.name,'Storm Goliath');
+    assert.equal(created.character.race.family,'Goliath');
+    assert.deepEqual(created.character.stats,startingStats(RACES.find(r=>r.name==='Storm Goliath'),CLASSES.find(c=>c.name==='Barbarian')));
+    // Paladin creation offers a real no-deity path rather than a fake deity record.
+    const oathPage=await browser.newPage({viewport:{width,height:900}});
+    try {
+      await oathPage.route(/https:\/\/api\.(anthropic\.com|openai\.com|x\.ai)\//,route=>route.abort());
+      await oathPage.goto(base);
+      await oathPage.locator('input[type="password"]').first().fill('test-only');
+      await oathPage.getByRole('button',{name:'BEGIN YOUR LEGEND',exact:true}).click();
+      await oathPage.getByRole('button',{name:'Human',exact:true}).click();
+      await oathPage.getByRole('button',{name:'CONTINUE →',exact:true}).click();
+      await oathPage.getByText('Paladin',{exact:true}).click();
+      await oathPage.getByRole('button',{name:'CONTINUE →',exact:true}).click();
+      await oathPage.getByRole('button',{name:'NO DEITY — FOLLOW MY OATH →',exact:true}).click();
+      await oathPage.getByText('Human Paladin',{exact:true}).waitFor();
+      await oathPage.getByPlaceholder("Enter your hero's name...").fill('Oath Alone');
+      await oathPage.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
+      await oathPage.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
+      const oathSave=await oathPage.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
+      assert.equal(oathSave.character.deity,null);
+    } finally {await oathPage.close();}
+    await loadOriginal();
+    await open().getByLabel('Race',{exact:true}).selectOption('Dwarf');
+    await open().getByLabel('Subrace / Ancestry',{exact:true}).selectOption('Gold Dwarf');
+    await open().getByRole('button',{name:'Apply character changes',exact:true}).click();
+    const edited=await saved();
+    assert.equal(edited.character.race.name,'Gold Dwarf');
+    assert.equal(edited.character.level,5);
+    for(const key of Object.keys(source.stats)) assert.equal(edited.character.stats[key],source.stats[key]-(source.race.bonus[key]||0)+(edited.character.race.bonus[key]||0));
+    await loadOriginal();
+    await open().getByLabel('Action',{exact:true}).selectOption('fresh');
+    await open().getByLabel('Primary class',{exact:true}).selectOption('Paladin');
+    assert.equal(await open().getByLabel('Deity / patron',{exact:true}).inputValue(),'');
+    await open().getByLabel('Name',{exact:true}).fill('Oath Alone');
+    assert.equal(await open().getByRole('button',{name:'Create character & choose opening',exact:true}).isEnabled(),true);
+    await open().getByRole('button',{name:'Cancel',exact:true}).click();
     await loadOriginal();
     await open().getByLabel('Name',{exact:true}).fill('Cancelled');
     await open().getByRole('button',{name:'Cancel',exact:true}).click();
