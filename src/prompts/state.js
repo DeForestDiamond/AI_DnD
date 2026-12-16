@@ -1,3 +1,4 @@
+import { expansionClassContext, EXPANSION_CLASSES } from '../constants/expansionClasses.js';
 import { beastheartContext } from '../helpers/beastheart.js';
 import { featsContext } from '../constants/feats.js';
 import { grantedSubclassMagic } from '../constants/abilities.js';
@@ -43,8 +44,9 @@ const PLAYSTYLE_BY_CLASS = {
 };
 
 export const playstyleLine = (char) => {
-  const text = PLAYSTYLE_BY_CLASS[char?.cls?.name];
-  return text ? `\n- PLAYSTYLE: ${text}` : '';
+  const text = PLAYSTYLE_BY_CLASS[char?.cls?.name] || EXPANSION_CLASSES[char?.cls?.name]?.desc;
+  const expansion = expansionClassContext(char);
+  return (text ? `\n- PLAYSTYLE: ${text}` : '') + (expansion ? `\n- EXPANSION CLASS RULES (class levels only; track resource costs and use limits): ${expansion}` : '');
 };
 
 // ── Shared character data block ────────────────────────────────────────────────

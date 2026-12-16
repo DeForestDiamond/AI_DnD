@@ -15,6 +15,9 @@ on:
       - 'src/constants/additionalSubclasses.js'
       - 'src/constants/subclassAbilities.js'
       - 'tests/subclassExpansion.test.mjs'
+      - 'src/constants/expansionClasses.js'
+      - 'src/constants/multiclass.js'
+      - 'tests/classExpansion.test.mjs'
       - 'src/components/Sidebar.jsx'
       - 'src/components/sidebar/SettingsPanel.jsx'
       - 'tests/characterTools*'
@@ -34,6 +37,9 @@ on:
       - 'src/constants/additionalSubclasses.js'
       - 'src/constants/subclassAbilities.js'
       - 'tests/subclassExpansion.test.mjs'
+      - 'src/constants/expansionClasses.js'
+      - 'src/constants/multiclass.js'
+      - 'tests/classExpansion.test.mjs'
       - 'src/components/Sidebar.jsx'
       - 'src/components/sidebar/SettingsPanel.jsx'
       - 'tests/characterTools*'
@@ -51,7 +57,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
+      - run: node --test tests/classExpansion.test.mjs tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Mobile and desktop character workflows

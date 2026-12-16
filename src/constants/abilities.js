@@ -1,9 +1,11 @@
+import { EXPANSION_ABILITIES } from './expansionClasses.js';
 import { BEASTHEART_ABILITIES } from './beastheart.js';
 import { SUBCLASS_CASTERS, SUBCLASS_EXPANDED_SPELLS, subclassBonusSpells, spellsThrough } from './subclassAbilities.js';
 // ── Class abilities by level ───────────────────────────────────────────────────
 // Defines what spells, cantrips, and infusions are available per class per level
 
 export const CLASS_ABILITIES = {
+  ...EXPANSION_ABILITIES,
   Artificer: {
     cantrips: [
       'Fire Bolt', 'Mending', 'Prestidigitation', 'Ray of Frost',

@@ -1,3 +1,4 @@
+import { EXPANSION_SPELLCASTERS } from './constants/expansionClasses.js';
 import { BeastheartBondFields } from './components/BeastheartBondFields.jsx';
 import { bondedCompanion, setBeastheartBond, restoreFerocity } from './helpers/beastheart.js';
 import { playerArcOpening, seededArcOpening, prepareConnectedOpening } from './prompts/arcOpening.js';
@@ -202,7 +203,7 @@ export default function App() {
   // ── Unified load handlers ──────────────────────────────────────────────────
   // Every load path (file, legacy code, autosave — welcome or playing phase)
   // funnels through these two so behavior can't drift between entry points.
-  const SPELLCASTER_CLASSES = ['Artificer','Cleric','Wizard','Warlock','Sorcerer','Druid','Paladin','Ranger','Bard'];
+  const SPELLCASTER_CLASSES = [...EXPANSION_SPELLCASTERS,'Warmage','Artificer','Cleric','Wizard','Warlock','Sorcerer','Druid','Paladin','Ranger','Bard'];
 
   const queuePostLoadModals = (char) => {
     const needsDeity = char._needsDeitySelection && isClericCharacter(char);

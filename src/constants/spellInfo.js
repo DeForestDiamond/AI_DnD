@@ -1,3 +1,4 @@
+import { EXPANSION_ABILITY_INFO } from './expansionClasses.js';
 // ── Spell & ability reference ─────────────────────────────────────────────────
 // UI-only data: a role tag and a one-line description for each entry in
 // CLASS_ABILITIES. None of this reaches the DM — the prompt sends bare names —
@@ -25,6 +26,7 @@ export const ROLES = {
 export const ROLE_ORDER = ['damage', 'control', 'defense', 'healing', 'utility'];
 
 export const SPELL_INFO = {
+  ...EXPANSION_ABILITY_INFO,
   'Aura of Vitality': {role:'defense',desc:'Concentrate on a healing aura for up to a minute. A bonus action restores 2d6 HP to a creature in its 30-foot reach.'},
   'Dominate Beast': {role:'control',desc:'A beast that fails its Wisdom save is charmed and follows your telepathic commands while you concentrate. Taking damage gives it another save.'},
   'Compulsion': {role:'control',desc:'Compel creatures that can hear you and fail Wisdom saves to move in a chosen horizontal direction, avoiding obvious deadly hazards. Bonus actions change the direction; targets repeat their saves after moving.'},
@@ -648,4 +650,6 @@ export const SPELL_INFO = {
   "Summon Aberration": {"role":"control","desc":"Summon a temporary aberrant spirit that acts on your commands."},
   "Summon Elemental": {"role":"control","desc":"Summon a temporary elemental spirit that acts on your commands."},
   'Bane': {role:'control',desc:'Up to three creatures that fail Charisma saves subtract a d4 from attacks and saving throws while you concentrate.'},
+  "Abi-Dalzim's Horrid Wilting": {"role":"damage","desc":"Creatures in area make Constitution saves against heavy necrotic damage."},
+  "Create Undead": {"role":"control","desc":"Animate suitable corpses into undead under your command; spell duration and control requirements apply."},
 };

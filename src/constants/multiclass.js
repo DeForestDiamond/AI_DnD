@@ -1,7 +1,9 @@
+import { EXPANSION_MULTICLASS } from './expansionClasses.js';
 import { BEASTHEART_FEATURES } from './beastheart.js';
 // Multiclass definitions
 
 export const MULTICLASS_OPTIONS = {
+  ...EXPANSION_MULTICLASS,
   Fighter: {
     emoji: '\u2694\uFE0F',
     desc: 'Advance your martial training. +HP, improved combat abilities.',

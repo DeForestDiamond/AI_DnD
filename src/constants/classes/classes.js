@@ -1,3 +1,4 @@
+import { EXPANSION_CLASS_OPTIONS } from '../expansionClasses.js';
 export const CLASSES = [
   { name:'Fighter', emoji:'⚔️', desc:'Strong warrior, great with weapons and armor. Best for beginners.', stats:{str:16,dex:12,con:14,int:10,wis:10,cha:8} },
   { name:'Wizard', emoji:'🔮', desc:'Casts powerful spells. Fragile but devastating from a distance.', stats:{str:8,dex:14,con:10,int:17,wis:12,cha:10} },
@@ -17,4 +18,5 @@ export const CLASSES = [
   { name:'Monster Hunter', emoji:'🗡️', desc:'Specialist in hunting supernatural threats. Studies weaknesses, prepares tools and traps, and turns monster lore into lethal precision. DEX and WIS primary.', stats:{str:10,dex:17,con:14,int:12,wis:15,cha:8} },
   { name:'Beastheart', emoji:'🐾', desc:'Fight beside a bonded monstrous companion. Build its Ferocity in battle and spend it on coordinated attacks. Wisdom guides your bond.', stats:{str:12,dex:15,con:14,int:8,wis:16,cha:10} },
   { name:'Gunslinger', emoji:'🔫', desc:'Deadly firearm specialist who wins through speed, precision, trick shots, and nerve. DEX primary, WIS secondary.', stats:{str:8,dex:17,con:14,int:10,wis:14,cha:10} },
+  ...EXPANSION_CLASS_OPTIONS,
 ];

@@ -1,3 +1,4 @@
+import { EXPANSION_SUBCLASSES, EXPANSION_PICK_LEVELS } from './expansionClasses.js';
 import { ADDITIONAL_SUBCLASSES } from './additionalSubclasses.js';
 import { ADDITIONAL_PALADIN_OATHS, PALADIN_OATH_TENETS } from './paladinOaths.js';
 // Subclasses — narrative reference data, mirroring the RACE_TRAITS shape.
@@ -9,6 +10,7 @@ import { ADDITIONAL_PALADIN_OATHS, PALADIN_OATH_TENETS } from './paladinOaths.js
 
 // Level at which each class chooses its subclass (5e-accurate).
 export const SUBCLASS_PICK_LEVEL = {
+  ...EXPANSION_PICK_LEVELS,
   Cleric: 1, Warlock: 1, Wizard: 2,
   Fighter: 3, Rogue: 3, Monk: 3, Barbarian: 3, Artificer: 3,
   Illrigger: 3, 'Blood Hunter': 3, Paladin: 3, Ranger: 3,
@@ -16,6 +18,7 @@ export const SUBCLASS_PICK_LEVEL = {
 };
 
 export const SUBCLASSES = {
+  ...EXPANSION_SUBCLASSES,
   Bard: {
     ...ADDITIONAL_SUBCLASSES.Bard,
     'College of Creation': {

@@ -1,3 +1,4 @@
+import { EXPANSION_CLASSES } from '../expansionClasses.js';
 import { EMPTY_SLOTS } from '../items.js';
 
 export const STARTING_GEAR = {
@@ -19,4 +20,5 @@ export const STARTING_GEAR = {
   'Monster Hunter': { slots:{ ...EMPTY_SLOTS, mainhand:'Longsword', armor:'Studded Leather' }, inventory:['Hand Crossbow',"Hunter's Kit",'Torch','Rations','Rations','Rations'] },
   Beastheart: { slots:{ ...EMPTY_SLOTS, mainhand:'Shortsword', armor:'Chain Shirt' }, inventory:['Dagger',"Hunter's Kit",'Torch','Rations','Rations','Rations'] },
   Gunslinger: { slots:{ ...EMPTY_SLOTS, mainhand:'Pistol', armor:'Leather Armor' }, inventory:['Dagger','Gunsmith Tools','Torch','Rations','Rations','Rations'] },
+  ...Object.fromEntries(Object.entries(EXPANSION_CLASSES).map(([name,d])=>[name,{slots:{...EMPTY_SLOTS,...d.equipment},inventory:d.inventory}])),
 };
