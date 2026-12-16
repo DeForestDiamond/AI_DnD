@@ -60,43 +60,43 @@ export const EXPANSION_CLASSES = {
         "name": "Mind Thrust",
         "role": "control",
         "desc": "Spend 2 psi to push or pull a Large or smaller creature 15 ft on failed Strength save.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Psychic Expansion",
         "role": "damage",
         "desc": "Spend 3 psi to affect up to three targets within 60 ft with 4d6 psychic damage, Intelligence save for half.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Astral Step",
         "role": "utility",
         "desc": "Spend 3 psi to teleport to visible unoccupied space within 60 ft.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Mental Bastion",
         "role": "defense",
         "desc": "Gain psychic resistance; spend 2 psi as reaction to reroll a failed Int, Wis or Cha save.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Telekinetic Mastery",
         "role": "control",
         "desc": "Spend 4 psi; concentrate for up to 1 minute to restrain or move a Large or smaller creature on failed Strength saves, repeated each turn.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Psionic Dominion",
         "role": "control",
         "desc": "Spend 5 psi to incapacitate one creature for up to 1 minute on failed Int save; repeat save at end of turns and when damaged.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Mind Beyond Matter",
         "role": "utility",
         "desc": "Once per long rest, recover half maximum psi as an action; for the next minute gain flight 40 ft and telepathy 120 ft.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -224,43 +224,43 @@ export const EXPANSION_CLASSES = {
         "name": "Kinetic Burst",
         "role": "control",
         "desc": "Gain 2 strain; creatures in 15 ft cone make Strength save or take 3d6 force and move 10 ft, half damage on success.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Sustained Focus",
         "role": "defense",
         "desc": "Once per rest remove 2 strain as a bonus action.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Cerebral Shield",
         "role": "defense",
         "desc": "Gain psychic resistance; gain 1 strain to give an ally advantage on a mental save as reaction.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Psionic Overload",
         "role": "damage",
         "desc": "Gain 3 strain to deal 6d6 psychic damage in 20 ft radius within 60 ft, Int save half.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Thought Projection",
         "role": "utility",
         "desc": "Gain 3 strain to create a remote sensory projection up to 300 ft for 10 minutes, concentration.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Reality Pressure",
         "role": "control",
         "desc": "Gain 4 strain to restrain a creature on failed Strength save for up to 1 minute; repeated saves end effect.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Limitless Focus",
         "role": "utility",
         "desc": "Once per long rest clear all strain as an action and gain advantage on mental saves for a minute.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -391,43 +391,43 @@ export const EXPANSION_CLASSES = {
         "name": "Improved Reagents",
         "role": "utility",
         "desc": "Prepare two additional reagents per long rest; Field Remedy heals an extra 1d8.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Neutralizing Draught",
         "role": "healing",
         "desc": "Spend reagent to end poisoned condition or suppress a nonmagical disease for one hour.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Mutagenic Adaptation",
         "role": "utility",
         "desc": "Spend reagent to gain climbing or swimming speed, or darkvision 60 ft, for an hour.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Potent Concoction",
         "role": "damage",
         "desc": "Corrosive Flask deals 4d6 acid; Field Remedy heals 3d8 + Int.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Emergency Treatment",
         "role": "healing",
         "desc": "Reaction spend two reagents to restore a nearby ally reduced to 0 HP to 1 HP, once per rest.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Grand Formula",
         "role": "utility",
         "desc": "Spend two reagents to grant a willing creature two adaptations from your class for an hour.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Master Apothecary",
         "role": "healing",
         "desc": "Once per long rest recover all spent reagents on a short rest; remedies heal an additional d8.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -596,43 +596,43 @@ export const EXPANSION_CLASSES = {
         "name": "Deep Hex",
         "role": "control",
         "desc": "Spend two charges to curse a creature on failed Wisdom save, imposing disadvantage on one kind of ability check for 10 minutes, concentration.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Familiar's Gift",
         "role": "utility",
         "desc": "See and hear through familiar within 1 mile for up to 10 minutes.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Hexed Protection",
         "role": "defense",
         "desc": "Once per rest, gain advantage on save against a magical curse or charm.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Shared Malediction",
         "role": "control",
         "desc": "Spend three charges to apply Evil Eye to up to three creatures at once.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Coven Ward",
         "role": "defense",
         "desc": "Spend three charges to grant up to three allies +2 on saves against charm and fear for 10 minutes.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Grand Curse",
         "role": "control",
         "desc": "Spend four charges; creature failing Wisdom save suffers disadvantage on attacks for up to one minute, concentration, repeated saves.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Archwitch",
         "role": "utility",
         "desc": "Once per long rest recover half expended hex charges; familiar can deliver your touch hexes.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -807,43 +807,43 @@ export const EXPANSION_CLASSES = {
         "name": "Greater Thralls",
         "role": "control",
         "desc": "Maximum individual thrall CR becomes 1; use available corpses and ritual, not instant free summons.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Soul Harvest",
         "role": "healing",
         "desc": "Once per turn when your leveled spell reduces hostile creature to 0 HP, regain HP equal to spell tier.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Undead Resilience",
         "role": "defense",
         "desc": "Gain necrotic resistance.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Master Thralls",
         "role": "control",
         "desc": "Maximum individual thrall CR becomes 2; a thrall exceeding CR 1 occupies two capacity slots.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Necrotic Aura",
         "role": "damage",
         "desc": "Once per rest create 10 ft aura for one minute; hostile creatures beginning turn in aura make Con save against 3d6 necrotic, half on success.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Undying Command",
         "role": "control",
         "desc": "Thralls within 60 ft have advantage on saves against turning.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Lord of the Dead",
         "role": "control",
         "desc": "Capacity increases by two; individual CR cap 4, CR 3–4 servants occupy three slots. No automatic control of existing intelligent undead.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -1011,43 +1011,43 @@ export const EXPANSION_CLASSES = {
         "name": "Extra Attack",
         "role": "damage",
         "desc": "Attack twice with Attack action; unarmed damage becomes 1d8.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Shake It Off",
         "role": "healing",
         "desc": "Bonus action spend two grit to end frightened or charmed condition on self.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Counterpunch",
         "role": "damage",
         "desc": "Reaction spend 1 grit to make unarmed strike after adjacent attacker misses.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Heavy Hands",
         "role": "damage",
         "desc": "Unarmed damage becomes 1d10; attacks count as magical for overcoming resistance.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Indomitable Brawler",
         "role": "defense",
         "desc": "Once per long rest, drop to 1 HP instead of 0 when not killed outright.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Knockout Blow",
         "role": "control",
         "desc": "Spend 3 grit after unarmed hit; failed Con save stuns target until end of next turn.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Ring Legend",
         "role": "damage",
         "desc": "Unarmed damage becomes 1d12; regain 2 grit when initiative begins with no grit.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -1178,43 +1178,43 @@ export const EXPANSION_CLASSES = {
         "name": "Extra Attack",
         "role": "damage",
         "desc": "Attack twice with Attack action; does not grant additional Spellstrike.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Spellshield",
         "role": "defense",
         "desc": "Once per rest gain advantage on a save against magic.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Arcane Step",
         "role": "utility",
         "desc": "Bonus action teleport 30 ft proficiency bonus times per long rest.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Greater Spellstrike",
         "role": "damage",
         "desc": "Once per rest add 2d8 force to successful Spellstrike.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Runic Defense",
         "role": "defense",
         "desc": "While holding bonded weapon gain +1 AC.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Spellblade Mastery",
         "role": "damage",
         "desc": "Arcane Momentum deals 2d6 force.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Perfect Synthesis",
         "role": "utility",
         "desc": "Once per long rest recover one expended spell slot of tier 3 or lower, and use Arcane Guard without consuming a use for one minute.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -1372,43 +1372,43 @@ export const EXPANSION_CLASSES = {
         "name": "Quick Cantrip",
         "role": "damage",
         "desc": "Once per rest cast one action cantrip as bonus action; follow normal bonus-action spell restrictions.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Long Shot",
         "role": "utility",
         "desc": "Double range of cantrips with attack rolls.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Flexible Elements",
         "role": "damage",
         "desc": "When casting damaging cantrip, change damage to acid, cold, fire, lightning or thunder proficiency bonus times per long rest.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Greater Cantrip Edge",
         "role": "damage",
         "desc": "Add another proficiency bonus damage to one cantrip damage roll per turn.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Cantrip Ward",
         "role": "defense",
         "desc": "Once per rest gain resistance to damage from one hostile cantrip or spell.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Twin Focus",
         "role": "damage",
         "desc": "Once per rest cast a single-target damaging cantrip at two distinct targets with separate rolls.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Master of Cantrips",
         "role": "utility",
         "desc": "When initiative begins without uses of Focused Bolt or Quick Cantrip, regain one of each.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -1553,43 +1553,43 @@ export const EXPANSION_CLASSES = {
         "name": "Extra Attack",
         "role": "damage",
         "desc": "Attack twice with Attack action.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Stalwart Body",
         "role": "defense",
         "desc": "Gain temporary HP equal to level when initiative begins.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Greater Guard",
         "role": "defense",
         "desc": "Defender's Guard reduces damage by 2d8 + Con.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Unyielding Mark",
         "role": "control",
         "desc": "Maintain up to two marks on separate creatures.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Hold the Gate",
         "role": "control",
         "desc": "Once per rest, for a minute your opportunity attack reach increases by 5 ft.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Unbreakable",
         "role": "defense",
         "desc": "Once per long rest stay at 1 HP instead of 0 unless killed outright.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Living Fortress",
         "role": "defense",
         "desc": "For one minute once per long rest, resistance to physical damage and Defender's Guard may protect allies within 15 ft.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -1719,43 +1719,43 @@ export const EXPANSION_CLASSES = {
         "name": "Extra Attack",
         "role": "damage",
         "desc": "Attack twice with Attack action; command dice become d8.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Commanding Presence",
         "role": "utility",
         "desc": "Gain expertise in either Persuasion or Intimidation, chosen when unlocked.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Coordinated Assault",
         "role": "damage",
         "desc": "Once per rest expend two dice to issue Tactical Order to two distinct allies.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Steady the Line",
         "role": "defense",
         "desc": "Expend command die; ally adds roll to a failed save against fear or charm.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Veteran Commander",
         "role": "utility",
         "desc": "Command dice become d10.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Decisive Order",
         "role": "control",
         "desc": "Spend two dice to grant one ally an immediate Dash, Disengage or one attack as reaction; add both dice to attack damage.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Supreme Tactician",
         "role": "utility",
         "desc": "Command dice become d12; regain one die on initiative when empty.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -1886,43 +1886,43 @@ export const EXPANSION_CLASSES = {
         "name": "Deep Research",
         "role": "utility",
         "desc": "Double proficiency on Investigation; insight dice become d8.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Occult Countermeasure",
         "role": "defense",
         "desc": "Spend die as reaction to add result to a save against magic or supernatural ability.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Unmask",
         "role": "utility",
         "desc": "Spend two dice to scrutinize a creature or object; gain advantage on checks to detect illusion, disguise or possession.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Expose Weakness",
         "role": "control",
         "desc": "After observing foe, spend two dice; next ally hit before end of next turn adds both dice as damage.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Masterful Deduction",
         "role": "utility",
         "desc": "Insight dice become d10; recover one die on short rest.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Perfect Counter",
         "role": "defense",
         "desc": "Once per rest turn a failed Investigation or Insight check into success if the information can actually be discovered.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Master Investigator",
         "role": "utility",
         "desc": "Once per long rest recover all insight dice; active case can include up to three related targets.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -2053,43 +2053,43 @@ export const EXPANSION_CLASSES = {
         "name": "Dual Binding",
         "role": "utility",
         "desc": "Maintain two pact slots simultaneously at this level (capacity increases are governed by Binding Capacity).",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Manifested Gift",
         "role": "damage",
         "desc": "Once per turn add d6 force or agreed entity-associated damage to a successful attack while channeling a bound gift.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Bargain Mastery",
         "role": "utility",
         "desc": "Advantage on Charisma checks to negotiate new pact terms, not automatic obedience.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Deep Seal",
         "role": "defense",
         "desc": "Once per rest reroll failed check to maintain a binding; a failed binding can still break.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Greater Manifestation",
         "role": "utility",
         "desc": "When negotiating a pact, a qualifying greater entity can grant a second bounded gift at increased slot cost.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Extended Covenant",
         "role": "utility",
         "desc": "Extend duration of an established temporary pact through a ritual and agreed payment; unwilling entities still require valid containment.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Master Binder",
         "role": "control",
         "desc": "Four base pact slots; additional capacity may be earned through researched rituals, artifacts or explicitly negotiated bargains. Legendary or divine bindings require appropriate containment and are never automatic.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -2220,43 +2220,43 @@ export const EXPANSION_CLASSES = {
         "name": "Extra Attack",
         "role": "damage",
         "desc": "Attack twice with Attack action.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Greater Sacrifice",
         "role": "healing",
         "desc": "Sacrificial Miracle may target two allies, divide healing between them.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Resilient Spirit",
         "role": "defense",
         "desc": "Gain radiant resistance.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Last Gift",
         "role": "healing",
         "desc": "Once per long rest when reduced to 0 HP, nearby chosen ally heals 3d8 + Cha.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Sanctuary of Pain",
         "role": "defense",
         "desc": "Once per rest create 15 ft aura for one minute, allies gain +2 on saves against fear and charm.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Selfless Miracle",
         "role": "healing",
         "desc": "Once per rest spend up to 20 HP (never below 1) to heal two allies for equal HP each.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Living Sacrifice",
         "role": "defense",
         "desc": "Once per long rest drop to 1 HP instead of 0 and grant allies within 30 ft temporary HP equal to Martyr level.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -2412,43 +2412,43 @@ export const EXPANSION_CLASSES = {
         "name": "Extra Attack",
         "role": "damage",
         "desc": "Attack twice with Attack action.",
-        "level": 3
+        "level": 4
       },
       {
         "name": "Efficient Fabrication",
         "role": "utility",
         "desc": "Reduce normal crafting time for familiar mundane designs by 25%, no reduction to required material quantities.",
-        "level": 4
+        "level": 5
       },
       {
         "name": "Advanced Upgrade",
         "role": "utility",
         "desc": "With rare appropriate materials and a valid schematic, add a second distinct compatible upgrade to an item; no stacking identical bonuses.",
-        "level": 5
+        "level": 6
       },
       {
         "name": "Rapid Repair",
         "role": "utility",
         "desc": "Action repair simple broken mechanism if accessible; once per rest.",
-        "level": 6
+        "level": 7
       },
       {
         "name": "Master Blueprint",
         "role": "utility",
         "desc": "Design advanced constructs or devices through research; require appropriate resources, magic, time and checks.",
-        "level": 7
+        "level": 8
       },
       {
         "name": "Peerless Workmanship",
         "role": "utility",
         "desc": "Advantage on checks to craft known designs; failed checks can still consume resources as appropriate.",
-        "level": 8
+        "level": 9
       },
       {
         "name": "Legendary Artisan",
         "role": "utility",
         "desc": "May research legendary items or constructs with suitable rare ingredients and established enchantment methods; no automatic legendary item creation.",
-        "level": 9
+        "level": 10
       }
     ],
     "subclasses": {
@@ -2535,7 +2535,7 @@ export const EXPANSION_ABILITIES = Object.fromEntries(Object.entries(EXPANSION_C
   const caster=Object.keys(d.spells).length>0;
   return [name,{cantrips:d.cantrips,spells:d.spells,martial,
     martialKnown:Object.fromEntries(Object.entries(martial).map(([level,names])=>[level,names.length])),
-    cantripsKnown:d.cantrips.length?{1:Math.min(2,d.cantrips.length),3:1,5:1,7:1,9:1}:{},
+    cantripsKnown:Object.fromEntries([1,3,5,7,9].map((level,i)=>[level,Math.max(0,Math.min(i===0?2:1,d.cantrips.length-(i===0?0:i+1)))])),
     spellsKnown:caster?Object.fromEntries(Object.entries(d.spells).map(([level,names])=>[level,Math.min(2,names.length)])):{}
   }];
 }));

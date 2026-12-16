@@ -652,4 +652,5 @@ export const SPELL_INFO = {
   'Bane': {role:'control',desc:'Up to three creatures that fail Charisma saves subtract a d4 from attacks and saving throws while you concentrate.'},
   "Abi-Dalzim's Horrid Wilting": {"role":"damage","desc":"Creatures in area make Constitution saves against heavy necrotic damage."},
   "Create Undead": {"role":"control","desc":"Animate suitable corpses into undead under your command; spell duration and control requirements apply."},
+  'Mass Suggestion': {role:'control',desc:'Influence up to twelve creatures with a reasonable course of action on failed Wisdom saves.'},
 };

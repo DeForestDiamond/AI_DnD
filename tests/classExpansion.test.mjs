@@ -20,9 +20,14 @@ test('all 14 expansion classes integrate with creation, level-up, abilities and 
     assert.ok(HP_BASE[name]>0 && HP_PER_LEVEL[name]>0);
     assert.equal(SUBCLASS_PICK_LEVEL[name],3);
     assert.equal(Object.keys(SUBCLASSES[name]).length,3);
+    assert.equal(d.core.at(-1).level,10);
+    assert.ok(d.core.every(f=>SPELL_INFO[f.name]));
+    for(const spell of [...d.cantrips,...Object.values(d.spells).flat()]) assert.ok(SPELL_INFO[spell],name+': '+spell);
     for(let level=1;level<=10;level++){
       const a=getAvailableAbilities(name,level);
       assert.equal(getAbilityCounts(name,level).martial,a.martial.length,name+' '+level);
+      assert.ok(getAbilityCounts(name,level).cantrips<=a.cantrips.length);
+      assert.ok(getAbilityCounts(name,level).spells<=a.spells.length);
       for(const feature of d.core) assert.equal(a.martial.includes(feature.name),feature.level<=level);
       assert.ok(getClassFeatures(name,level).length);
     }
