@@ -1,5 +1,6 @@
 import { BeastheartBondFields } from '../BeastheartBondFields.jsx';
 import { bondedCompanion } from '../../helpers/beastheart.js';
+import { RaceSelector } from '../RaceSelector.jsx';
 import { useState } from 'react';
 import { colors, fonts, btn } from '../../styles/theme.js';
 import { RACES, CLASSES, STAT_NAMES } from '../../constants/classes.js';
@@ -63,9 +64,7 @@ export function CharacterToolsModal({ character, onClose, onApply, onExport }) {
         {CARRY_OPTIONS.map(([key,text])=><div key={key}>{check(text,keep[key],value=>setKeep(k=>({...k,[key]:value})))}</div>)}
       </fieldset>}
       <label style={label}>Name<input style={input} value={draft.name} onChange={e=>setDraft(d=>({...d,name:e.target.value}))}/></label>
-      <label style={label}>Race<select aria-label="Race" style={input} value={draft.race?.name || ''} onChange={e=>changeRace(withOriginal(RACES,source.race).find(x=>x.name === e.target.value))}>
-        {withOriginal(RACES,source.race).map(r=><option key={r.name}>{r.name}</option>)}
-      </select></label>
+      <RaceSelector race={draft.race} onChange={changeRace} inputStyle={input} labelStyle={label} />
       <label style={label}>Primary class<select aria-label="Primary class" style={input} value={draft.cls?.name || ''} onChange={e=>changeClass(withOriginal(CLASSES,source.cls).find(x=>x.name === e.target.value))}>
         {withOriginal(CLASSES,source.cls).map(c=><option key={c.name}>{c.name}</option>)}
       </select></label>
