@@ -35,7 +35,8 @@ try {
     await page.goto(base);
     await page.locator('input[type="password"]').first().fill('test-only');
     await page.getByRole('button',{name:'BEGIN YOUR LEGEND',exact:true}).click();
-    await page.getByLabel('Race',{exact:true}).selectOption('Goliath');
+    await page.getByRole('button',{name:'Goliath',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'Goliath',exact:true}).getAttribute('aria-pressed'),'true');
     await page.getByLabel('Subrace / Ancestry',{exact:true}).selectOption('Storm Goliath');
     await page.getByRole('button',{name:'CONTINUE →',exact:true}).click();
     await page.getByText('Barbarian',{exact:true}).click();

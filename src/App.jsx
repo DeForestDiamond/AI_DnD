@@ -1030,7 +1030,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         <p style={{fontFamily:fonts.display,fontSize:10,color:colors.textGhost,letterSpacing:4,marginBottom:8}}>CHARACTER CREATION — STEP 1 OF 3</p>
         <h2 style={{fontFamily:fonts.display,color:colors.gold,fontSize:22,margin:'0 0 6px'}}>Choose Your Race</h2>
         <p style={{color:colors.textGhost,fontSize:13,marginBottom:24}}>Your race shapes your natural talents and heritage.</p>
-        <RaceSelector race={character.race} onChange={selectRace} />
+        <RaceSelector race={character.race} onChange={selectRace} layout="cards" />
         <button style={{...btn(true),width:'100%',opacity:character.race?1:0.4}} disabled={!character.race} onClick={()=>setPhase('create-class')}>
           CONTINUE →
         </button>
