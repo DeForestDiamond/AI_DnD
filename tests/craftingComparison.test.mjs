@@ -1,4 +1,4 @@
-import { UNARMED_EQUIPMENT_RULES } from '../src/helpers/unarmedEquipmentRules.js';
+import { UNARMED_EQUIPMENT_RULES, UNARMED_CRAFTING_FORMAT } from '../src/helpers/unarmedEquipmentRules.js';
 import { naturalAttackByName } from '../src/helpers/naturalAttacks.js';
 import { TAGS_BLOCK } from '../src/prompts/tags.js';
 import test from 'node:test';
@@ -117,6 +117,7 @@ for(const [name,call,schema] of [['GPT',callGptCrafting,gptSchema],['Grok',callG
       assert.equal(count,1);
       assert.ok((body.system||body.input[0].content[0].text).includes(CRAFTING_COMPARISON_RULES));
       assert.ok((body.system||body.input[0].content[0].text).includes(UNARMED_EQUIPMENT_RULES));
+      if(!mode.asConstruct) assert.ok((body.system||body.input[0].content[0].text).includes(UNARMED_CRAFTING_FORMAT));
       if(schema) {
         const old=schema(mode),wire=body.text.format.schema;
         assert.deepEqual(wire.properties.options,old.properties.options);
