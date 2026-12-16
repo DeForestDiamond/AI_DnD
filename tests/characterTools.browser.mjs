@@ -30,6 +30,10 @@ try {
       await page.getByRole('dialog',{name:'Character Tools',exact:true}).waitFor();
     };
     const saved=()=>page.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
+    const waitForSaved=async(p,name)=>{
+      await p.waitForFunction(async expected=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return (await browserSaveStore.load())?.character?.name===expected;},name);
+      return p.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
+    };
     const open=()=>page.getByRole('dialog',{name:'Character Tools',exact:true});
     // Initial creation and Character Tools share the same ancestry selector.
     await page.goto(base);
@@ -58,7 +62,7 @@ try {
     await page.getByPlaceholder("Enter your hero's name...").fill('Storm Test');
     await page.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
     await page.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
-    const created=await saved();
+    const created=await waitForSaved(page,'Storm Test');
     assert.equal(created.character.race.name,'Storm Goliath');
     assert.equal(created.character.race.family,'Goliath');
     assert.deepEqual(created.character.stats,startingStats(RACES.find(r=>r.name==='Storm Goliath'),CLASSES.find(c=>c.name==='Barbarian')));
@@ -78,7 +82,7 @@ try {
       await oathPage.getByPlaceholder("Enter your hero's name...").fill('Oath Alone');
       await oathPage.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
       await oathPage.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
-      const oathSave=await oathPage.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
+      const oathSave=await waitForSaved(oathPage,'Oath Alone');
       assert.equal(oathSave.character.deity,null);
     } finally {await oathPage.close();}
     await loadOriginal();

@@ -84,11 +84,11 @@ export function RaceSelector({race,onChange,inputStyle,labelStyle,layout='compac
           const representative = g.variants[0];
           const active = group?.name === g.name;
           return <button type="button" key={g.name} aria-label={g.name} aria-pressed={active} onClick={()=>{if(!active)onChange(representative);}}
-            style={{...cardStyle(active),display:'flex',flexDirection:'column',alignItems:'flex-start',justifyContent:'flex-start',textAlign:'left',fontFamily:fonts.body,minWidth:0,width:'100%',boxSizing:'border-box',color:colors.text,height:'100%',padding:12,transform:'none'}}>
-            <div style={{fontSize:28,lineHeight:'34px',height:34,marginBottom:6}}>{representative.emoji || '🧬'}</div>
-            <div style={{fontFamily:fonts.display,color:colors.gold,fontSize:13,lineHeight:1.4,marginBottom:4,overflowWrap:'anywhere'}}>{g.name}</div>
-            <div style={{fontSize:12,color:colors.textFaint,lineHeight:1.5,overflowWrap:'anywhere',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',minHeight:'3em'}}>{cardDescriptions[g.name] || representative.desc || 'Custom heritage.'}</div>
-            <div style={{fontSize:10,color:colors.gold,marginTop:'auto',paddingTop:6,minHeight:'1.5em',lineHeight:1.5}}>{g.variants.length > 1 ? `${g.variants.length} heritage options` : ' '}</div>
+            style={{...cardStyle(active),display:'grid',gridTemplateRows:'34px 36.4px 36px 15px',gap:4,alignContent:'start',alignItems:'start',justifyItems:'stretch',textAlign:'left',fontFamily:fonts.body,minWidth:0,width:'100%',boxSizing:'border-box',color:colors.text,height:'auto',padding:12,transform:'none'}}>
+            <div style={{fontSize:28,lineHeight:'34px',height:34}}>{representative.emoji || '🧬'}</div>
+            <div style={{fontFamily:fonts.display,color:colors.gold,fontSize:13,lineHeight:1.4,overflowWrap:'anywhere',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{g.name}</div>
+            <div style={{fontSize:12,color:colors.textFaint,lineHeight:1.5,overflowWrap:'anywhere',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{cardDescriptions[g.name] || representative.desc || 'Custom heritage.'}</div>
+            <div style={{fontSize:10,color:colors.gold,lineHeight:1.5}}>{g.variants.length > 1 ? `${g.variants.length} heritage options` : '\u00a0'}</div>
           </button>;
         })}
         {row.some(g=>g.name===group?.name) && <div style={{gridColumn:'1 / -1',border:`1px solid ${colors.borderDim}`,borderRadius:6,padding:14,background:'rgba(201,168,76,0.06)',minWidth:0}}>

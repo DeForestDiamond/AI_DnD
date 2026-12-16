@@ -4,9 +4,9 @@ const CATALOG = {
   'Human': {
     emoji:'👤', desc:'Adaptable and ambitious. +2 Strength, +1 Constitution.', bonus:{str:2,dex:0,con:1,int:0,wis:0,cha:0},
     traits: [
-      { name: 'Extra Skill',         desc: 'Proficiency in one extra skill of your choice.' },
-      { name: 'Bonus Feat',          desc: 'Gain one extra feat at level 1.' },
-      { name: 'No Darkvision',       desc: 'Humans rely on light sources in the dark.' },
+      { name: 'Extra Skill',         desc: 'Proficiency in one extra skill of your choice.', prompt:'Proficiency in one extra skill of your choice.' },
+      { name: 'Bonus Feat',          desc: 'Gain one extra feat at level 1.', prompt:'One extra feat at level 1.' },
+      { name: 'No Darkvision',       desc: 'Humans rely on light sources in the dark.', prompt:'No darkvision.' },
     ],
   },
   'Elf': {
@@ -1114,7 +1114,7 @@ export const RACES = Object.entries(CATALOG).map(([name, {traits, family, ancest
   ...metadata, name, family:family || name, ancestry:ancestry || null,
 }));
 export const RACE_TRAITS = Object.fromEntries(Object.entries(CATALOG).map(([name, {traits}]) => [name,{traits}]));
-export const RACE_TRAIT_STRINGS = Object.fromEntries(Object.entries(RACE_TRAITS).map(([name,{traits}]) => [name,traits.map(({name,desc}) => name + ': ' + desc).join(' ')]));
+export const RACE_TRAIT_STRINGS = Object.fromEntries(Object.entries(RACE_TRAITS).map(([name,{traits}]) => [name,traits.map(({name,desc,prompt}) => prompt ?? (name + ': ' + desc)).join(' ')]));
 const byName = new Map(RACES.map(race => [race.name,race]));
 
 // Preserve legacy/custom race names and their stored bonuses; never reapply stats on load.

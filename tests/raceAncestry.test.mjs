@@ -37,3 +37,13 @@ test('legacy and custom races preserve their names, bonuses and scores through m
     assert.ok(raceGroups(char.race).some(g=>g.variants.some(r=>r.name===name)));
   }
 });
+
+
+test('human DM context stays compact while retaining every racial mechanic',()=>{
+  const text=RACE_TRAIT_STRINGS.Human;
+  assert.ok(text.length<=103);
+  assert.match(text,/extra skill/i);
+  assert.match(text,/extra feat at level 1/i);
+  assert.match(text,/no darkvision/i);
+  assert.match(RACE_TRAITS.Human.traits.find(t=>t.name==='No Darkvision').desc,/light sources/);
+});

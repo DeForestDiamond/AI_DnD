@@ -331,7 +331,7 @@ export function useCharacter(log) {
       const inventory = normalizeStacks(gear.inventory);
       const ownedNames = [...new Set([...Object.values(gear.slots).filter(Boolean), ...stackNames(inventory)])];
       const items = Object.fromEntries(ownedNames.map(name => [name, { ...(ITEM_DB[name] || { type:'misc' }) }]));
-      return { ...c, cls, stats, maxHp, hp:maxHp, slots:{ ...gear.slots }, inventory, items, classLevels:{ [cls.name]: 1 } };
+      return { ...c, cls, deity:c.cls?.name === cls.name ? c.deity : null, stats, maxHp, hp:maxHp, slots:{ ...gear.slots }, inventory, items, classLevels:{ [cls.name]: 1 } };
     });
   };
 
