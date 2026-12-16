@@ -91,8 +91,9 @@ export const performAttack = (weapon, stats, level) => {
   });
   const extraTotal = extras.reduce((sum, e) => sum + e.roll, 0);
   const critBonus = crit ? rollDice(weapon.damage) : 0;
-  const totalDmg = Math.max(weapon.natural ? 0 : 1, dmgRoll + dmgBonus + extraTotal + critBonus);
-  return { atkRoll, atkBonus, totalAtk, statBonus, statLabel, profBonus: profBonusValue, weaponBonus, dmgRoll, dmgBonus, extras, extraTotal, critBonus, totalDmg, crit, fumble };
+  const baseDmg = Math.max(weapon.natural ? 0 : 1, dmgRoll + dmgBonus + critBonus);
+  const totalDmg = baseDmg + extraTotal;
+  return { atkRoll, atkBonus, totalAtk, statBonus, statLabel, profBonus: profBonusValue, weaponBonus, dmgRoll, dmgBonus, extras, extraTotal, critBonus, baseDmg, totalDmg, crit, fumble };
 };
 
 // ── Model configs ──────────────────────────────────────────────────────────────
@@ -590,9 +591,9 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
       const label=attackWeapon.name;
       const result = performAttack(attackWeapon, char.stats, char.level);
       const hit = result.crit || (!result.fumble && result.totalAtk >= diff);
-      log?.(`[ROLL] ${statLabel} with ${label}: d20=${result.atkRoll} + ${result.statLabel}(${result.statBonus}) + prof(${result.profBonus})${result.weaponBonus ? ` + weapon(${result.weaponBonus})` : ''} = ${result.totalAtk} vs DC${diff} — ${hit?'HIT':'MISS'}`);
+      log?.(`[ROLL] ${statLabel} with ${label}: d20=${result.atkRoll} + ${result.statLabel}(${result.statBonus}) + prof(${result.profBonus})${result.weaponBonus ? ` + weapon(${result.weaponBonus})` : ''}${attackWeapon.attackOnlyBonus ? ` + unarmed gear(${attackWeapon.attackOnlyBonus})` : ''} = ${result.totalAtk} vs DC${diff} — ${hit?'HIT':'MISS'}`);
       return {
-        resultText: `[ROLL RESULT: ${hand} attack with ${label} — d20 ${result.atkRoll} + ${result.statLabel} ${result.statBonus} + proficiency ${result.profBonus}${result.weaponBonus ? ` + equipment ${result.weaponBonus}` : ''} = ${result.totalAtk} vs difficulty ${diff} — ${hit ? 'HIT' : 'MISS'}${hit ? `; damage ${result.totalDmg}${attackWeapon.damageType?' '+attackWeapon.damageType:''}${result.crit?' (critical)':''}` : ''}]`,
+        resultText: `[ROLL RESULT: ${hand} attack with ${label} — d20 ${result.atkRoll} + ${result.statLabel} ${result.statBonus} + proficiency ${result.profBonus}${result.weaponBonus ? ` + equipment ${result.weaponBonus}` : ''}${attackWeapon.attackOnlyBonus ? ` + unarmed equipment ${attackWeapon.attackOnlyBonus}` : ''} = ${result.totalAtk} vs difficulty ${diff} — ${hit ? 'HIT' : 'MISS'}${hit ? `; damage ${result.totalDmg} total (${result.baseDmg}${attackWeapon.damageType?' '+attackWeapon.damageType:' base'}${result.extras.map(e=>` + ${e.roll} ${e.type}`).join('')})${result.crit?' (critical)':''}` : ''}]`,
         rollResult: {
           label: `${hand}: ${label}`,
           hand,

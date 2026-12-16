@@ -1,3 +1,4 @@
+import { DAMAGE_TYPES } from '../src/utils/weaponDamage.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getNaturalAttacks, naturalAttackByName, naturalAttackLine, resolveAttackProfile, needsFormAdjudication, parseFormAttack, describeAttackDamage } from '../src/helpers/naturalAttacks.js';
@@ -85,4 +86,38 @@ test('all model prompts expose matching permanent natural attack math and roll c
     assert.match(p,/ROLL: unarmed attack difficulty 15/);
     assert.match(p,/ROLL: form attack difficulty 15/);
   }
+});
+
+
+test('all 13 typed unarmed dice parse, and invalid dice are not accepted',()=>{
+  const valid=DAMAGE_TYPES.map(t=>'unarmed'+t+':2d6').join(',');
+  const data=parseDMItem('Conceptual Fists | magic | hands | '+valid+' | Punch the impossible').data;
+  assert.equal(Object.keys(data.bonuses).length,13);
+  for(const type of DAMAGE_TYPES) assert.equal(data.bonuses['unarmed'+type],'2d6');
+  const bad=parseDMItem('Bad | magic | hands | unarmedradiant:3,unarmedfire:0d6,unarmedcold:3d0,unarmedforce:2d6+4,unarmedvoid:2d6,unarmedattack:2 | Invalid dice').data;
+  assert.deepEqual(bad.bonuses,{unarmedattack:2});
+});
+test('typed unarmed dice stack across equipped items and double on crit without replacing base die',()=>{
+  const char=c('Pugilist',10,'Tabaxi');
+  char.items.Fists=parseDMItem('Fists | magic | hands | unarmedattack:5,unarmeddamage:5,unarmedradiant:3d8,unarmedforce:2d6 | Conceptual').data;
+  char.items.Ring=parseDMItem('Ring | magic | ring1 | unarmedradiant:3d8,unarmedfire:1d6 | Light').data;
+  char.items.Sword={type:'weapon',damage:'1d8',bonus:0};
+  char.slots.hands='Fists';char.slots.ring1='Ring';char.slots.mainhand='Sword';
+  const w=unarmed(char);
+  assert.equal(w.damage,'1d12');
+  assert.equal(w.damageBonus,5);
+  assert.deepEqual(Object.fromEntries(w.extras.map(e=>[e.type,e.dice])),{radiant:'6d8',force:'2d6',fire:'1d6'});
+  const normal=fixed(()=>performAttack(w,char.stats,char.level),.5);
+  assert.equal(normal.baseDmg,14);assert.equal(normal.totalDmg,56);
+  const crit=fixed(()=>performAttack(w,char.stats,char.level),.999);
+  assert.equal(crit.baseDmg,31);assert.equal(crit.totalDmg,163);
+  assert.match(describeAttackDamage(w),/6d8 radiant/);
+  assert.equal(resolveAttackProfile(char,'mainhand').extras.length,0);
+  assert.deepEqual(naturalAttackByName(char,'claws').extras,w.extras);
+  const g=game(char);
+  const request=fixed(()=>g.interceptRollRequest('[ROLL: unarmed attack difficulty 10]',char),.999);
+  for(const fragment of ['31 bludgeoning','96 radiant','24 force','12 fire'])assert.ok(request.resultText.includes(fragment));
+  assert.equal(request.rollResult.dmg,163);
+  assert.match(fixed(()=>g.buildActionContext('I punch the goblin.'),.999).context,/96 radiant/);
+  char.slots.hands=null;char.slots.ring1=null;assert.equal(unarmed(char).extras.length,0);
 });

@@ -1,3 +1,4 @@
+import { parseUnarmedDiceBonus } from '../utils/unarmedDamage.js';
 import { parseWeaponDamage } from '../utils/weaponDamage.js';
 export const WEAPON_DB = {
   'Dagger':        { type:'weapon', damage:'1d4', bonus:0, finesse:true,  range:'melee'  },
@@ -177,7 +178,9 @@ export const parseDMItem = (raw) => {
     let stray = '';
     (parts[3] || '').split(/[\s,]+/).forEach(b => {
       const m = b.trim().match(BONUS_RE);
-      if (m) bonuses[m[1].toLowerCase()] = parseInt(m[2]);
+      const typed = parseUnarmedDiceBonus(b);
+      if (typed) bonuses[typed[0]] = typed[1];
+      else if (m) bonuses[m[1].toLowerCase()] = parseInt(m[2]);
       else if (b.trim()) stray += (stray ? ', ' : '') + b.trim();
     });
     // Label is parts[4] if given; otherwise the stray prose recovered from the

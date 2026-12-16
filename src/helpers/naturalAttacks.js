@@ -1,3 +1,4 @@
+import { unarmedGearExtras } from '../utils/unarmedDamage.js';
 import { effectiveStats, getWeaponInSlot } from '../hooks/character/items.js';
 import { statMod, profBonus } from '../hooks/character/stats.js';
 import { hasFeat } from '../constants/feats.js';
@@ -28,7 +29,8 @@ const gearBonuses = char => {
       if(k.toLowerCase()==='unarmeddamage')damage+=v;
     }
   }
-  return {attack,damage};
+  const extras=unarmedGearExtras(Object.values(char.slots||{}).filter(Boolean).map(name=>char.items?.[name]));
+  return {attack,damage,extras};
 };
 
 export function getNaturalAttacks(char) {
@@ -57,7 +59,7 @@ export function getNaturalAttacks(char) {
     damageBonus:(sides>0?0:1)+(unarmed?gear.damage:0),
     statBonus:statMod(stats[ability]),attackAbility:ability,
     bonus:0,attackOnlyBonus:unarmed?gear.attack:0,
-    damageType:type,natural:true,unarmed,magical,extras:[],range:'melee'
+    damageType:type,natural:true,unarmed,magical,extras:unarmed?gear.extras:[],range:'melee'
   });
   const score=w=>(w.damage==='0d1'?0:(Number(w.damage.split('d')[1])+1)/2)+w.statBonus+w.damageBonus;
   const best=options=>options.reduce((a,b)=>score(b)>score(a)||(score(b)===score(a)&&b.statBonus+b.attackOnlyBonus>a.statBonus+a.attackOnlyBonus)?b:a);
@@ -129,7 +131,7 @@ export function resolveAttackProfile(char,hand,{automatic=false}={}) {
 const signed=n=>n>=0?'+'+n:String(n);
 export function describeAttackDamage(w) {
   const flat=w.statBonus+(w.bonus||0)+(w.damageBonus||0);
-  return (w.damage==='0d1'?String(Math.max(0,flat)):w.damage+(flat?signed(flat):''))+(w.damageType?' '+w.damageType:'')+(w.magical?' (magical)':'');
+  return (w.damage==='0d1'?String(Math.max(0,flat)):w.damage+(flat?signed(flat):''))+(w.damageType?' '+w.damageType:'')+(w.magical?' (magical)':'')+(w.extras||[]).map(e=>' + '+e.dice+' '+e.type).join('');
 }
 export function attackToHit(w,level){return w.statBonus+profBonus(level)+(w.bonus||0)+(w.attackOnlyBonus||0);}
 export function naturalAttackLine(char){

@@ -1,3 +1,4 @@
+import { unarmedDamageType } from '../../utils/unarmedDamage.js';
 import { hasFeat } from '../../constants/feats.js';
 import { normalizeWeaponDamage } from '../../utils/weaponDamage.js';
 import { SLOTS } from '../../constants/items.js';
@@ -105,7 +106,7 @@ export const skillBonuses = (slots, customItems) => {
     const b = db[name]?.bonuses;
     if (!b) return;
     Object.entries(b).forEach(([k, v]) => {
-      if (!['ac','unarmedattack','unarmeddamage'].includes(k.toLowerCase()) && !ABILITY_KEYS.includes(k) && typeof v === 'number') {
+      if (!['ac','unarmedattack','unarmeddamage'].includes(k.toLowerCase()) && !unarmedDamageType(k) && !ABILITY_KEYS.includes(k) && typeof v === 'number') {
         out[k] = (out[k] || 0) + v;
       }
     });

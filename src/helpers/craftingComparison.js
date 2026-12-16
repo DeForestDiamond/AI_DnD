@@ -1,3 +1,4 @@
+import { unarmedDamageType, canonicalUnarmedDice, unarmedDiceAverage } from '../utils/unarmedDamage.js';
 import { normalizeWeaponDamage } from '../utils/weaponDamage.js';
 
 const list = value => Array.isArray(value) ? value : [];
@@ -7,10 +8,17 @@ const prose = item => ['label','abilities','desc','role','appearance'].map(k=>cl
 const pieces = option => list(option.pieces).length ? option.pieces : [option];
 const slot = item => (typeof item.slot==='string' ? item.slot.replace(/^ring[12]$/, 'ring') : '') || (item.type === 'armor' ? 'armor' : item.type === 'weapon' ? 'mainhand' : '');
 const isBase = item => ['weapon','armor','magic','construct'].includes(item?.type);
-const bonuses = value => {
-  if (value && typeof value === 'object' && !Array.isArray(value)) return Object.fromEntries(Object.entries(value).filter(([,v])=>finite(v)).map(([k,v])=>[k,Number(v)]));
-  return Object.fromEntries([...String(value||'').matchAll(/([a-z][a-z _-]*):\s*([+-]?\d+(?:\.\d+)?)/gi)].map(m=>[m[1].trim().toLowerCase(),Number(m[2])]));
+const bonusEntries = value => {
+  const entries=value && typeof value==='object' && !Array.isArray(value)
+    ? Object.entries(value) : [...String(value||'').matchAll(/([a-z][a-z _-]*):\s*([^,\s]+)/gi)].map(m=>[m[1],m[2]]);
+  return Object.fromEntries(entries.flatMap(([key,v])=>{
+    const k=key.trim().toLowerCase();
+    if(unarmedDamageType(k)){const dice=canonicalUnarmedDice(v);return dice?[[k,dice]]:[];}
+    return finite(v)?[[k,Number(v)]]:[];
+  }));
 };
+const bonuses = value => Object.fromEntries(Object.entries(bonusEntries(value)).map(([k,v])=>[k,unarmedDamageType(k)?unarmedDiceAverage(v):v]));
+const bonusMetric = (key,n) => unarmedDamageType(key)?'Unarmed '+unarmedDamageType(key)+' +'+n:`${key.toUpperCase()} ${n>=0?'+':''}${n}`;
 const sourceList = refs => list(refs).map(r=>({item:clean(r?.item,300),quote:clean(r?.quote,240)}));
 const supported = (refs, sources) => refs.length > 0 && refs.every(r=>r.quote.length >= 4 && sources.some(s=>s.name===r.item && prose(s).includes(r.quote)));
 
@@ -19,7 +27,7 @@ export function itemMetrics(item) {
   if (finite(item.ac)) out.push(`Base AC ${Number(item.ac)}`);
   if (item.damage) out.push(`Damage ${item.damage}${item.damageBonus ? ` ${Number(item.damageBonus)>=0?'+':''}${item.damageBonus}` : ''}`);
   if (finite(item.bonus) && Number(item.bonus)) out.push(`Weapon enchantment +${item.bonus}`);
-  for (const [key,n] of Object.entries(bonuses(item.bonuses))) out.push(`${key.toUpperCase()} ${n>=0?'+':''}${n}`);
+  for (const [key,n] of Object.entries(bonusEntries(item.bonuses))) out.push(bonusMetric(key,n));
   if (finite(item.cr)) out.push(`CR ${item.cr}`);
   return out;
 }
@@ -29,7 +37,11 @@ export function setMetrics(items) {
   const armor = items.filter(i=>finite(i.ac));
   if (armor.length) out.push(armor.map(i=>`${i.name}: base AC ${i.ac}`).join('; '));
   const totals = {};
-  for (const item of items) for (const [k,n] of Object.entries(bonuses(item.bonuses))) totals[k]=(totals[k]||0)+n;
+  const typed={};
+  for (const item of items) for (const [k,n] of Object.entries(bonusEntries(item.bonuses))) {
+    if(unarmedDamageType(k))(typed[k]||=[]).push(n);else totals[k]=(totals[k]||0)+n;
+  }
+  if(Object.keys(typed).length)out.push('Set unarmed dice: '+Object.entries(typed).map(([k,v])=>bonusMetric(k,v.join('+'))).join(', '));
   if (Object.keys(totals).length) out.push(`Set bonuses: ${Object.entries(totals).map(([k,n])=>`${k.toUpperCase()} ${n>=0?'+':''}${n}`).join(', ')}`);
   const weapons = items.filter(i=>i.damage);
   if (weapons.length) out.push(weapons.map(i=>`${i.name}: ${i.damage}`).join('; '));
@@ -81,8 +93,8 @@ function comparePiece(base, result) {
     }
   }
   const old=bonuses(base.bonuses), next=bonuses(result.bonuses);
-  for (const [key,n] of Object.entries(old)) add(numericChange(base,result,`${key.toUpperCase()} bonus`,n,next[key]));
-  for (const [key,n] of Object.entries(next)) if (!(key in old)) changes.push({kind:'added',ability:`${key} bonus`,explanation:`${result.name}: ${key.toUpperCase()} bonus ${n>=0?'+':''}${n} newly specified.`,before:[],after:[],numeric:true});
+  for (const [key,n] of Object.entries(old)) add(numericChange(base,result,unarmedDamageType(key)?`Unarmed ${unarmedDamageType(key)} damage average`:`${key.toUpperCase()} bonus`,n,next[key]));
+  for (const [key,n] of Object.entries(next)) if (!(key in old)) changes.push({kind:'added',ability:`${key} bonus`,explanation:`${result.name}: ${unarmedDamageType(key)?'Unarmed '+unarmedDamageType(key)+' damage average':key.toUpperCase()+' bonus'} ${n>=0?'+':''}${n} newly specified.`,before:[],after:[],numeric:true});
   return changes;
 }
 

@@ -72,7 +72,7 @@ for(const [build,choices,before] of cases) {
     assert.equal(copies(p.static,UNARMED_ITEM_TAG_EXAMPLE),1);
     // Restore the old opening for this historical size comparison; dmRole tests
     // separately verify the expanded referee policy remains first and present.
-    assert.ok(Object.values(p).join('').replace(featsContext(character()),'').replace(' | Natural: '+naturalAttackLine(character()),'').replace(`\n- ${UNARMED_EQUIPMENT_RULES}\n${UNARMED_ITEM_TAG_EXAMPLE}`,'').replace('; explicit unarmed-only modifiers: unarmedattack:N, unarmeddamage:N','').replace(DM_ROLE_BLOCK,originalOpening).replace(`${WEAPON_ATTACK_RULES}\n`,'').replace(`\n\n${MORALIZING_RULES}`,'').replace(`\n\n${PRACTICAL_DECISION_RULES}`,'').replace(`\n\n${fullDelegation}`,'').replace(`\n\n${leanDelegation}`,'').replace(`${FIRST_CONTACT_ROLL_RULES}\n`,'').replace(`${ROLL_RESOLUTION_RULES}\n`,'').length < before);
+    assert.ok(Object.values(p).join('').replace(featsContext(character()),'').replace(' | Natural: '+naturalAttackLine(character()),'').replace(`\n- ${UNARMED_EQUIPMENT_RULES}\n${UNARMED_ITEM_TAG_EXAMPLE}`,'').replace('; explicit unarmed-only modifiers: unarmedattack:N, unarmeddamage:N','').replace(' and supported typed unarmed dice keys','').replace(DM_ROLE_BLOCK,originalOpening).replace(`${WEAPON_ATTACK_RULES}\n`,'').replace(`\n\n${MORALIZING_RULES}`,'').replace(`\n\n${PRACTICAL_DECISION_RULES}`,'').replace(`\n\n${fullDelegation}`,'').replace(`\n\n${leanDelegation}`,'').replace(`${FIRST_CONTACT_ROLL_RULES}\n`,'').replace(`${ROLL_RESOLUTION_RULES}\n`,'').length < before);
   });
 }
 
