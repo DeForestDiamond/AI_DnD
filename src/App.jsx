@@ -6,7 +6,8 @@ import { changeStoryOptions, isContinuousStory, isFullDarkFantasy } from './help
 import { prepareContinuousOpening } from './helpers/adventure/continuous.js';
 import { useState, useRef, useEffect } from 'react';
 import { animations, colors, fonts, btn, panel, cardStyle } from './styles/theme.js';
-import { CLASSES, RACES, STAT_NAMES, STAT_DESC } from './constants/classes.js';
+import { CLASSES, STAT_NAMES, STAT_DESC } from './constants/classes.js';
+import { RaceSelector } from './components/RaceSelector.jsx';
 import { DEITIES, filterDeities } from './constants/deities.js';
 import { SLOTS } from './constants/items.js';
 import { useCharacter, modStr, statMod, calcAC, equippableInSlot, allItems, levelUpsAvailable } from './hooks/useCharacter.js';
@@ -1029,15 +1030,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         <p style={{fontFamily:fonts.display,fontSize:10,color:colors.textGhost,letterSpacing:4,marginBottom:8}}>CHARACTER CREATION — STEP 1 OF 3</p>
         <h2 style={{fontFamily:fonts.display,color:colors.gold,fontSize:22,margin:'0 0 6px'}}>Choose Your Race</h2>
         <p style={{color:colors.textGhost,fontSize:13,marginBottom:24}}>Your race shapes your natural talents and heritage.</p>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:24}}>
-          {RACES.map(race => (
-            <div key={race.name} style={cardStyle(character.race?.name===race.name)} onClick={()=>selectRace(race)}>
-              <div style={{fontSize:28,marginBottom:6}}>{race.emoji}</div>
-              <div style={{fontFamily:fonts.display,color:colors.gold,fontSize:13,marginBottom:4}}>{race.name}</div>
-              <div style={{fontSize:12,color:colors.textFaint,lineHeight:1.5}}>{race.desc}</div>
-            </div>
-          ))}
-        </div>
+        <RaceSelector race={character.race} onChange={selectRace} />
         <button style={{...btn(true),width:'100%',opacity:character.race?1:0.4}} disabled={!character.race} onClick={()=>setPhase('create-class')}>
           CONTINUE →
         </button>
