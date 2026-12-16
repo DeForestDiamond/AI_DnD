@@ -1,3 +1,6 @@
+import { UNARMED_EQUIPMENT_RULES } from '../src/helpers/unarmedEquipmentRules.js';
+import { naturalAttackByName } from '../src/helpers/naturalAttacks.js';
+import { TAGS_BLOCK } from '../src/prompts/tags.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
@@ -113,6 +116,7 @@ for(const [name,call,schema] of [['GPT',callGptCrafting,gptSchema],['Grok',callG
       await call({apiKey:'test',materialsText:'NAME: Base | HAVE: 1',characterLevel:40,includeComparison:true,...mode});
       assert.equal(count,1);
       assert.ok((body.system||body.input[0].content[0].text).includes(CRAFTING_COMPARISON_RULES));
+      assert.ok((body.system||body.input[0].content[0].text).includes(UNARMED_EQUIPMENT_RULES));
       if(schema) {
         const old=schema(mode),wire=body.text.format.schema;
         assert.deepEqual(wire.properties.options,old.properties.options);
@@ -149,5 +153,26 @@ test('propose/forge integration: sidecar analysis does not affect costs, item de
     assert.equal(withAnalysis.inventory.find(m=>m.name==='Divine Bones').qty,200);
     assert.equal(withAnalysis.items['Sepulchral Apotheosis'].label,f.options[1].label);
     assert.ok(!JSON.stringify(withAnalysis).includes('recommendation'));
+  } finally {globalThis.fetch=original;}
+});
+
+
+test('crafted gauntlets retain actual unarmed bonuses through forge and equipment resolver',async()=>{
+  assert.ok(TAGS_BLOCK.includes(UNARMED_EQUIPMENT_RULES));
+  const original=globalThis.fetch;
+  const option={name:'Gauntlets of the Titan',type:'magic',slot:'hands',bonuses:'unarmedattack:2,unarmeddamage:3,str:2',label:'Reinforced striking surfaces',count:1,consumes:[{name:'Iron Ingot',count:1}]};
+  globalThis.fetch=async()=>({ok:true,json:async()=>({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({options:[option]})}]}]})});
+  try {
+    const charRef={current:{...structuredClone(EMPTY_CHAR),cls:{name:'Pugilist'},level:4,classLevels:{Pugilist:4},stats:{str:16,dex:12,con:14,int:10,wis:10,cha:10},inventory:[{name:'Iron Ingot',qty:2}],items:{'Iron Ingot':{type:'misc'}}}};
+    const manager=createItemManager({apiKey:'test',openAiApiKey:'test',charRef,updateChar:c=>{charRef.current=c;},applyEffects,selectedModel:'test',MODEL_CONFIGS:{test:{provider:'openai',model:'test'}},log:()=>{},logUsage:()=>{}});
+    const options=await manager.proposeCrafting({materials:[{name:'Iron Ingot',count:1}],intent:'Craft unarmed gauntlets',qty:1});
+    manager.executeCrafting(options[0]);
+    const data=charRef.current.items[option.name];
+    assert.equal(data.slot,'hands');
+    assert.deepEqual(data.bonuses,{unarmedattack:2,unarmeddamage:3,str:2});
+    const before=naturalAttackByName(charRef.current,'unarmed');
+    const after=naturalAttackByName({...charRef.current,slots:{...charRef.current.slots,hands:option.name}},'unarmed');
+    assert.equal(after.damage,before.damage);
+    assert.equal(after.attackOnlyBonus,2);assert.equal(after.damageBonus,3);assert.equal(after.statBonus,before.statBonus+1);
   } finally {globalThis.fetch=original;}
 });

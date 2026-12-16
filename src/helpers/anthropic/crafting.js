@@ -1,3 +1,4 @@
+import { UNARMED_EQUIPMENT_RULES } from '../unarmedEquipmentRules.js';
 import { CRAFTING_COMPARISON_RULES, CRAFTING_COMPARISON_SCHEMA } from '../craftingComparisonContract.js';
 import { CRAFTING_MATERIAL_RULES } from '../craftingMaterials.js';
 import { CRAFTING_PRESERVATION_RULES } from '../craftingPreservation.js';
@@ -58,7 +59,8 @@ UPGRADING FINISHED ITEMS — ADD OR IMPROVE, NEVER TRADE AWAY:
 TYPE AND MECHANICS:
 - armor ONLY for main chest/body armor. Every other wearable is magic with its proper slot. Shields/foci are magic/offhand.
 - misc is non-gear stock, tools, art, trade goods, passive machinery/components. construct is an owned/commanded entity, golem, bound being, war machine, vehicle, ship, spelljammer, or mobile fortress.
-- Wearable power uses supported bonuses: ac,str,dex,con,int,wis,cha and skill names. Unsupported resistances/immunities/senses/powers belong in label.
+- Wearable power uses supported bonuses: ac,str,dex,con,int,wis,cha,unarmedattack,unarmeddamage and skill names. Unsupported resistances/immunities/senses/powers belong in label.
+- ${UNARMED_EQUIPMENT_RULES}
 - Armor protection comes from its ac field; other worn pieces may use ac:N bonus.
 - INSTRUMENTS AND BARDIC FOCUSES: use the existing magic type for musical instruments, mundane or magical, including bardic spellcasting focuses. Do not introduce an instrument type. Use slot mainhand or offhand for the hand holding it. Put calculable ability/skill bonuses in bonuses (empty if none); describe its musical use, bardic spellcasting focus function, magical effects and limitations in label. Set damage, bonus, range and finesse to null; occupying a hand slot does not make it an attacking weapon. Preserve existing musical/focus capabilities when upgrading.
 - WEAPON MECHANICS: damage uses base dice plus DAMAGE-ONLY flat modifier and typed dice, e.g. "2d6+9 plus 3d8 necrotic plus 3d8 fire". The +9 NEVER changes attack rolls. bonus is the separate numeric enchantment added to BOTH attack and damage (0 if none); do not include it again in damage. range is "ranged" for pistols/bows and ranged arcane weapons, otherwise "melee". finesse is a boolean. Always return bonus, range and finesse for weapons; null for other types. Keep all rolled damage in damage, never only in label. Preserve existing enchantment bonuses separately when upgrading.

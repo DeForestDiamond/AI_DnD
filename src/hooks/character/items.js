@@ -105,7 +105,7 @@ export const skillBonuses = (slots, customItems) => {
     const b = db[name]?.bonuses;
     if (!b) return;
     Object.entries(b).forEach(([k, v]) => {
-      if (k !== 'ac' && !ABILITY_KEYS.includes(k) && typeof v === 'number') {
+      if (!['ac','unarmedattack','unarmeddamage'].includes(k.toLowerCase()) && !ABILITY_KEYS.includes(k) && typeof v === 'number') {
         out[k] = (out[k] || 0) + v;
       }
     });

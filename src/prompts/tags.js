@@ -1,3 +1,4 @@
+import { UNARMED_EQUIPMENT_RULES } from '../helpers/unarmedEquipmentRules.js';
 export const FIRST_CONTACT_ROLL_RULES = `FIRST CONTACT — WAIT FOR THE PLAYER'S CHOICE
 Never call an active-action roll in the same message a threat or situation first appears; that message ends with the player's choice unmade. An attack offered in a numbered choice is NOT a declared attack: never roll it until the player selects or explicitly declares it. Entering a room, approaching danger, or choosing travel does not authorize attacking a newly revealed enemy. Enemies may act first; adjudicate their attacks yourself, never with a player attack ROLL. Imposed passive perception and saving throws remain allowed.`;
 
@@ -50,6 +51,8 @@ Only main chest/body armor uses armor type and base AC. dexBonus controls adding
 
 Magic fields: name | magic | slot | bonuses or empty | label
 [ITEM: Ring of Protection | magic | ring1 | ac:1 | wards against harm]
+- ${UNARMED_EQUIPMENT_RULES}
+[ITEM: Gauntlets of the Titan | magic | hands | unarmedattack:2,unarmeddamage:3,str:2 | Reinforced striking surfaces]
 [ITEM: Boots of the Tundra | magic | feet | | walk on ice without tracks]
 - Slot is ONE bare id: mainhand, offhand, armor, face, head, neck, shoulders, cloak, torso, arms, hands, waist, ring1, ring2, feet; ring is accepted for either ring slot. Never put phrases like main hand when used here.
 - Non-body wearables use magic, not armor: face=goggles/lenses/masks; head=helm/circlet; neck=amulet/torc; shoulders=pauldrons/mantle (separate from cloak); torso=shirt/vest under armor; arms=bracers; hands=gloves; waist=belt/sash; feet=boots/greaves. Choose the anatomically correct slot.
