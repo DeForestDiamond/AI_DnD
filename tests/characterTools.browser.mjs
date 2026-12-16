@@ -35,6 +35,16 @@ try {
     await page.goto(base);
     await page.locator('input[type="password"]').first().fill('test-only');
     await page.getByRole('button',{name:'BEGIN YOUR LEGEND',exact:true}).click();
+    // Race cards use compact teasers and top-aligned icons even for legacy races.
+    const cards = await page.evaluate(() => ['Giff','Githyanki','Goliath','Goblin'].map(name=>{
+      const el = document.querySelector('button[aria-label="'+name+'"]');
+      const rect = el.getBoundingClientRect();
+      const icon = el.firstElementChild.getBoundingClientRect();
+      return {name,height:rect.height,iconOffset:icon.top-rect.top,text:el.textContent};
+    }));
+    assert.ok(cards.every(c=>!c.text.includes('+2 Strength')));
+    assert.ok(Math.max(...cards.map(c=>c.iconOffset))-Math.min(...cards.map(c=>c.iconOffset))<2);
+    assert.ok(Math.max(...cards.map(c=>c.height))-Math.min(...cards.map(c=>c.height))<4);
     await page.getByRole('button',{name:'Goliath',exact:true}).click();
     assert.equal(await page.getByRole('button',{name:'Goliath',exact:true}).getAttribute('aria-pressed'),'true');
     await page.getByLabel('Subrace / Ancestry',{exact:true}).selectOption('Storm Goliath');

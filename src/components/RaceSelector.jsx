@@ -2,18 +2,60 @@ import { Fragment } from 'react';
 import { raceGroups, migrateRace, RACE_TRAITS } from '../constants/raceTraits.js';
 import { colors, fonts, cardStyle } from '../styles/theme.js';
 
-const familyDescriptions = {
-  Goliath: 'Towering descendants of giants, with supernatural gifts inherited from their giant ancestry.',
-  Genasi: 'Elemental-blooded people whose heritage grants powers of air, earth, fire or water.',
-  Shifter: 'Bestial humanoids who can unleash the power of their animal ancestry.',
-  Dragonborn: 'Proud draconic humanoids with a breath weapon and resistance shaped by their dragon ancestry.',
-  Aasimar: 'Celestial-touched people with healing magic and powerful transformations.',
-  Tiefling: 'Fiend-touched people with inherited magic and supernatural resistance.',
-  'Half-Elf': 'Born of human and elven heritage, with adaptable talents and ancestral gifts.',
-  Elf: 'Graceful, long-lived people with keen senses, fey ancestry and diverse magical traditions.',
-  Dwarf: 'Hardy people renowned for resilience, craftsmanship and their deep connection to stone.',
-  Gnome: 'Small, ingenious people with a natural talent for magic, invention or stealth.',
-  Halfling: 'Small, courageous and lucky wanderers with an instinct for slipping out of trouble.',
+// Short card teasers are presentation-only. Full race descriptions, bonuses
+// and traits remain in the authoritative catalogue and selected detail panel.
+const cardDescriptions = {
+  Aasimar: 'Celestial-touched people.',
+  Aarakocra: 'Avian folk of the skies.',
+  Autognome: 'Mechanical gnomelike constructs.',
+  Bugbear: 'Long-limbed ambushers.',
+  Cambion: 'Winged mortal-fiend offspring.',
+  Centaur: 'Swift equine fey.',
+  Changeling: 'Shapechanging humanoids.',
+  Dhampir: 'Vampire-touched wanderers.',
+  Dragonborn: 'Proud draconic humanoids.',
+  Dwarf: 'Hardy people of stone.',
+  Elf: 'Long-lived, graceful fey descendants.',
+  Fairy: 'Small, winged fey.',
+  Firbolg: 'Giant-kin guardians of nature.',
+  Genasi: 'Elemental-blooded people.',
+  Giff: 'Hippo-like astral travelers.',
+  Githyanki: 'Astral warriors and psionic hunters.',
+  Githzerai: 'Disciplined psionic ascetics.',
+  Gnome: 'Small, ingenious folk.',
+  Goblin: 'Small and cunning goblinoids.',
+  Goliath: 'Towering descendants of giants.',
+  Hadozee: 'Gliding simian folk.',
+  'Half-Elf': 'Of human and elven heritage.',
+  'Half-Orc': 'Fierce and resilient warriors.',
+  Halfling: 'Lucky, nimble wanderers.',
+  Harengon: 'Quick rabbitfolk.',
+  Hexblood: 'Hag-touched beings.',
+  Hobgoblin: 'Martial fey-descended goblinoids.',
+  Human: 'Adaptable and ambitious people.',
+  Kalashtar: 'Spirit-bonded people of dreams.',
+  Kender: 'Fearless, curious wanderers.',
+  Kenku: 'Clever corvid mimics.',
+  Kobold: 'Small draconic folk.',
+  Leonin: 'Lionlike warriors.',
+  Lizardfolk: 'Reptilian survivors.',
+  Loxodon: 'Elephantine people.',
+  Minotaur: 'Powerful horned humanoids.',
+  Orc: 'Powerful, enduring people.',
+  Owlin: 'Quiet owlfolk.',
+  Plasmoid: 'Amorphous ooze people.',
+  Reborn: 'Returned from death.',
+  Satyr: 'Revel-loving fey.',
+  Shifter: 'Bestial humanoids.',
+  'Simic Hybrid': 'Magically adapted humanoids.',
+  Tabaxi: 'Agile feline wanderers.',
+  'Thri-kreen': 'Insectoid travelers.',
+  Tiefling: 'Fiend-touched people.',
+  Tortle: 'Shelled wanderers.',
+  Triton: 'Aquatic guardians.',
+  Vedalken: 'Analytical amphibious people.',
+  Warforged: 'Living magical constructs.',
+  'Yuan-ti': 'Serpent-blooded humanoids.',
 };
 
 // Both screens share the same catalogue and ancestry selection; creation uses
@@ -42,11 +84,11 @@ export function RaceSelector({race,onChange,inputStyle,labelStyle,layout='compac
           const representative = g.variants[0];
           const active = group?.name === g.name;
           return <button type="button" key={g.name} aria-label={g.name} aria-pressed={active} onClick={()=>{if(!active)onChange(representative);}}
-            style={{...cardStyle(active),display:'block',textAlign:'left',fontFamily:fonts.body,minWidth:0,width:'100%',boxSizing:'border-box',color:colors.text}}>
-            <div style={{fontSize:28,marginBottom:6}}>{representative.emoji || '🧬'}</div>
-            <div style={{fontFamily:fonts.display,color:colors.gold,fontSize:13,marginBottom:4}}>{g.name}</div>
-            <div style={{fontSize:12,color:colors.textFaint,lineHeight:1.5,overflowWrap:'anywhere'}}>{familyDescriptions[g.name] || representative.desc}</div>
-            {g.variants.length > 1 && <div style={{fontSize:10,color:colors.gold,marginTop:8}}>{g.variants.length} heritage options</div>}
+            style={{...cardStyle(active),display:'flex',flexDirection:'column',alignItems:'flex-start',justifyContent:'flex-start',textAlign:'left',fontFamily:fonts.body,minWidth:0,width:'100%',boxSizing:'border-box',color:colors.text,height:'100%',padding:12,transform:'none'}}>
+            <div style={{fontSize:28,lineHeight:'34px',height:34,marginBottom:6}}>{representative.emoji || '🧬'}</div>
+            <div style={{fontFamily:fonts.display,color:colors.gold,fontSize:13,lineHeight:1.4,marginBottom:4,overflowWrap:'anywhere'}}>{g.name}</div>
+            <div style={{fontSize:12,color:colors.textFaint,lineHeight:1.5,overflowWrap:'anywhere',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',minHeight:'3em'}}>{cardDescriptions[g.name] || representative.desc || 'Custom heritage.'}</div>
+            <div style={{fontSize:10,color:colors.gold,marginTop:'auto',paddingTop:6,minHeight:'1.5em',lineHeight:1.5}}>{g.variants.length > 1 ? `${g.variants.length} heritage options` : ' '}</div>
           </button>;
         })}
         {row.some(g=>g.name===group?.name) && <div style={{gridColumn:'1 / -1',border:`1px solid ${colors.borderDim}`,borderRadius:6,padding:14,background:'rgba(201,168,76,0.06)',minWidth:0}}>
