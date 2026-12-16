@@ -1,6 +1,7 @@
 import { normalizeFeatRecords } from '../../helpers/feats.js';
 import { normalizeInterdictAbilities } from '../../constants/interdictBoons.js';
 import { ITEM_DB, EMPTY_SLOTS } from '../../constants/items.js';
+import { migrateRace } from '../../constants/raceTraits.js';
 import { SAVE_VERSION } from '../../constants/progression.js';
 import { resolveArcLocation } from '../../constants/encounters.js';
 import { normalizeStacks, addStack } from '../../utils/itemStacks.js';
@@ -263,6 +264,11 @@ export const migrateCharacter = (char) => {
       c.appearance = '';
       notes.push('Physical appearance field initialized');
     }
+  }
+  // v22 adds explicit race family and ancestry without changing saved scores or bonuses.
+  if (c.race) {
+    c.race = migrateRace(c.race);
+    if (v < 22) notes.push('Race ancestry metadata initialized; existing stats preserved');
   }
   c.bankedCoins = Math.max(0, Math.floor(Number(c.bankedCoins) || 0));
   // Be tolerant of hand-edited/new saves: normalize the two location lists even
