@@ -1,3 +1,4 @@
+import { declaredNaturalAttack, resolveAttackProfile, parseFormAttack } from '../helpers/naturalAttacks.js';
 import { declaredAttackHands } from '../helpers/attackHands.js';
 import { arcContext } from '../prompts/arcPacing.js';
 import { DM_CAPTURE_KEY } from '../helpers/debug/dmRequestCapture.js';
@@ -70,12 +71,12 @@ export const performSkillCheck = (statValue, difficulty, addProfBonus = false, l
 
 export const performAttack = (weapon, stats, level) => {
   weapon = normalizeWeaponDamage(weapon);
-  const profBonusValue = profBonus(level);
+  const profBonusValue = weapon.fixedAttackBonus == null ? profBonus(level) : 0;
   const atkRoll         = rollDie(20);
   const statBonus       = weapon.statBonus || 0;
   const weaponBonus     = weapon.bonus || 0;
   const statLabel       = (weapon.attackAbility || 'str').toUpperCase();
-  const atkBonus        = statBonus + profBonusValue + weaponBonus;
+  const atkBonus        = weapon.fixedAttackBonus ?? (statBonus + profBonusValue + weaponBonus + (weapon.attackOnlyBonus || 0));
   const totalAtk        = atkRoll + atkBonus;
   const dmgRoll         = rollDice(weapon.damage);
   const dmgBonus        = statBonus + weaponBonus + weapon.damageBonus;
@@ -89,8 +90,9 @@ export const performAttack = (weapon, stats, level) => {
     return { ...e, roll };
   });
   const extraTotal = extras.reduce((sum, e) => sum + e.roll, 0);
-  const totalDmg = Math.max(1, dmgRoll + dmgBonus + extraTotal);
-  return { atkRoll, atkBonus, totalAtk, statBonus, statLabel, profBonus: profBonusValue, weaponBonus, dmgRoll, dmgBonus, extras, extraTotal, totalDmg, crit, fumble };
+  const critBonus = crit ? rollDice(weapon.damage) : 0;
+  const totalDmg = Math.max(weapon.natural ? 0 : 1, dmgRoll + dmgBonus + extraTotal + critBonus);
+  return { atkRoll, atkBonus, totalAtk, statBonus, statLabel, profBonus: profBonusValue, weaponBonus, dmgRoll, dmgBonus, extras, extraTotal, critBonus, totalDmg, crit, fumble };
 };
 
 // ── Model configs ──────────────────────────────────────────────────────────────
@@ -490,14 +492,15 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
 
     // Attack detection — only explicit combat actions
     // Excluded: "cut" (cut a deal, cut through), "kill" (too ambiguous in dialogue/planning)
-    const attackWords = /\b(attack|strike|stab|slash|swing|lunge|thrust|smite|bash|cleave|slice|hack|fight|engage|charge|shoot|fire|loose)\b/i;
+    const attackWords = /\b(attack|strike|stab|slash|swing|lunge|thrust|smite|bash|cleave|slice|hack|fight|engage|charge|shoot|fire|loose|punch|kick|headbutt|bite|claw|gore|ram)\b/i;
     // Don't trigger if the attack word is inside quotes (player is speaking dialogue, not acting)
-    const insideQuotes = /["'「][^"'「」]*\b(attack|strike|stab|slash|swing|lunge|thrust|smite|bash|cleave|slice|hack|fight|engage|charge|shoot|fire|loose)\b[^"'「」]*["'」]/i;
+    const insideQuotes = /["'「][^"'「」]*\b(attack|strike|stab|slash|swing|lunge|thrust|smite|bash|cleave|slice|hack|fight|engage|charge|shoot|fire|loose|punch|kick|headbutt|bite|claw|gore|ram)\b[^"'「」]*["'」]/i;
     if (attackWords.test(userMsg) && !insideQuotes.test(userMsg) && !/\b(don't|dont|not|no|avoid|retreat|run|flee|hide|sneak)\b/i.test(userMsg)) {
       let sneakApplied = false;
-      const hands = declaredAttackHands(userMsg,char);
+      const natural = declaredNaturalAttack(userMsg);
+      const hands = natural ? [natural] : declaredAttackHands(userMsg,char);
       for (const hand of hands) {
-        const weapon = getWeaponInSlot(char.slots, char.stats, char.items || {}, hand);
+        const weapon = resolveAttackProfile(char,hand,{automatic:true});
         if (!weapon) log?.(`[ATTACK] No weapon definition in ${hand} — no automated roll made for that hand`);
         if (weapon) {
           const result = performAttack(weapon, char.stats, char.level);
@@ -507,7 +510,7 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
           const isStealth   = /\b(hiding|hidden|shadow|stealth|sneak|ambush|surprise|dark|darkness|unseen|undetected|ghost|backstab|behind|silently)\b/i.test(userMsg);
           let sneakDmg = 0;
           let sneakDesc = '';
-          if (rogueLevels > 0 && isStealth && !result.fumble && !sneakApplied) {
+          if (!weapon.natural && rogueLevels > 0 && isStealth && !result.fumble && !sneakApplied) {
             sneakApplied = true;
             const sneakDice = ['1d6','1d6','2d6','2d6','3d6'][Math.min(rogueLevels-1,4)];
             sneakDmg = rollDice(sneakDice);
@@ -515,11 +518,11 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
           }
 
           if (result.crit) {
-            const bonusDmg = rollDice(weapon.damage);
-            result.totalDmg += bonusDmg + sneakDmg;
+            const bonusDmg = result.critBonus;
+            result.totalDmg += sneakDmg;
             const extraDesc = result.extras?.length ? result.extras.map(e => `+${e.roll} ${e.type} (${e.dice}, doubled)`).join('') : '';
             log?.(`[ATTACK] CRIT ${weapon.name}: d20=20 (nat) → dmg ${result.dmgRoll}+${result.dmgBonus}+${bonusDmg} crit${sneakDmg?`+${sneakDmg} sneak`:''}${extraDesc} = ${result.totalDmg}`);
-            context += `\n\n[GAME DATA — ${hand} CRITICAL HIT with ${weapon.name}. Attack: ${result.atkRoll}(nat20)=${result.totalAtk} to hit. Damage: ${result.dmgRoll}+${result.dmgBonus}+${bonusDmg} crit bonus${sneakDmg?`+${sneakDmg} sneak`:''}${extraDesc} = ${result.totalDmg}. Narrate the player's action first, then resolve the outcome using this roll. Do NOT output any [HP:] or [DAMAGE:] tag for this attack — those tags hurt the PLAYER. The enemy's wounds are prose only.]`;
+            context += `\n\n[GAME DATA — ${hand} CRITICAL HIT with ${weapon.name}. Attack: ${result.atkRoll}(nat20)=${result.totalAtk} to hit. Damage: ${result.dmgRoll}+${result.dmgBonus}+${bonusDmg} crit bonus${sneakDmg?`+${sneakDmg} sneak`:''}${extraDesc} = ${result.totalDmg}. ${weapon.damageType ? 'Base damage type: '+weapon.damageType+(weapon.magical?' (magical)':'')+'. ' : ''}Narrate the player's action first, then resolve the outcome using this roll. Do NOT output any [HP:] or [DAMAGE:] tag for this attack — those tags hurt the PLAYER. The enemy's wounds are prose only.]`;
           } else if (result.fumble) {
             log?.(`[ATTACK] FUMBLE ${weapon.name}: d20=1 (nat) → automatic miss`);
             context += `\n\n[GAME DATA — ${hand} FUMBLE with ${weapon.name}. Attack roll: 1 (nat 1) — automatic miss. Narrate the player's action first, then the fumble.]`;
@@ -527,7 +530,7 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
             result.totalDmg += sneakDmg;
             const extraDesc2 = result.extras?.length ? result.extras.map(e => `+${e.roll} ${e.type} (${e.dice})`).join('') : '';
             log?.(`[ATTACK] ${weapon.name}: d20=${result.atkRoll} + ${result.statLabel}(${result.statBonus}) + prof(${result.profBonus})${result.weaponBonus ? ` + weapon(${result.weaponBonus})` : ''} = ${result.totalAtk} to hit → dmg ${result.dmgRoll}+${result.dmgBonus}${extraDesc2}${sneakDesc}=${result.totalDmg}`);
-            context += `\n\n[GAME DATA — ${hand}: ${weapon.name} attack roll: d20=${result.atkRoll}+${result.atkBonus}=${result.totalAtk} to hit; damage if hit: ${result.dmgRoll}+${result.dmgBonus}${extraDesc2}${sneakDesc}=${result.totalDmg}. Narrate the player's action first, then resolve the outcome using this roll. Do NOT output any [HP:] or [DAMAGE:] tag for this attack — those tags hurt the PLAYER. The enemy's wounds are prose only.]`;
+            context += `\n\n[GAME DATA — ${hand}: ${weapon.name} attack roll: d20=${result.atkRoll}+${result.atkBonus}=${result.totalAtk} to hit; damage if hit: ${result.dmgRoll}+${result.dmgBonus}${extraDesc2}${sneakDesc}=${result.totalDmg}. ${weapon.damageType ? 'Base damage type: '+weapon.damageType+(weapon.magical?' (magical)':'')+'. ' : ''}Narrate the player's action first, then resolve the outcome using this roll. Do NOT output any [HP:] or [DAMAGE:] tag for this attack — those tags hurt the PLAYER. The enemy's wounds are prose only.]`;
           }
           rolls.push({
             hand,
@@ -543,7 +546,7 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
         }
       }
       const equipment = ['mainhand','offhand'].map(hand=>`${hand}: ${char.slots?.[hand] || 'empty'}`).join('; ');
-      context += `\n\n[ATTACK ROLL COVERAGE — Equipped hands: ${equipment}. Declared attack hands: ${hands.join(', ')}. App rolls above cover only ${rolls.map(r=>`${r.hand} (${r.weapon})`).join(', ') || 'none of these attacks'}. Each listed result resolves one attack only, not every attack in a declared sequence. Missing automated data does NOT prohibit an offhand attack or another established capability. For a genuinely uncertain unrolled weapon attack, request [ROLL: offhand attack difficulty N] or [ROLL: mainhand attack difficulty N] for the appropriate hand. Do not reroll attacks already resolved above or add attacks the player did not declare. Judge legal attack counts, action economy, and offhand bonus-attack ability-damage restrictions from established rules/features; do not treat this automation as their limit.]`;
+      context += `\n\n[ATTACK ROLL COVERAGE — Equipped hands: ${equipment}. Declared attack hands: ${hands.join(', ')}. App rolls above cover only ${rolls.map(r=>`${r.hand} (${r.weapon})`).join(', ') || 'none of these attacks'}. Each listed result resolves one attack only, not every attack in a declared sequence. Missing automated data does NOT prohibit an offhand attack or another established capability. For genuinely uncertain unrolled attacks use the appropriate hand or named natural attack ROLL; for temporary forms use the form attack ROLL. Do not substitute an equipped weapon for a declared natural attack. Do not reroll attacks already resolved above or add attacks the player did not declare. Judge legal attack counts, action economy, and offhand bonus-attack ability-damage restrictions from established rules/features; do not treat this automation as their limit.]`;
       rollResult = rolls.length > 1 ? {...rolls[0],attacks:rolls} : rolls[0] || null;
     }
 
@@ -556,6 +559,15 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
     // "[ROLL: dexterity saving throw difficulty 15]", "[ROLL: perception check DC 14]".
     // Previously only the bare "<stat> difficulty <N>" form matched, so every
     // saving throw silently failed to roll at all.
+    const form = parseFormAttack(dmText);
+    if (form) {
+      const {weapon,dc}=form;
+      const result=performAttack(weapon,char.stats,char.level);
+      const hit=result.crit||(!result.fumble&&result.totalAtk>=dc);
+      log?.(`[ROLL] Form attack: ${result.totalAtk} vs ${dc}; ${hit?'HIT':'MISS'}`);
+      return {resultText:`[ROLL RESULT: form attack — d20 ${result.atkRoll} + form attack bonus ${result.atkBonus} = ${result.totalAtk} vs difficulty ${dc} — ${hit?'HIT':'MISS'}${hit?`; damage ${result.totalDmg} ${weapon.damageType}${result.crit?' (critical)':''}`:''}]`,rollResult:{label:'Form Attack',hand:'form',weapon:weapon.name,value:result.totalAtk,dc,dmg:hit?result.totalDmg:null,crit:result.crit,fumble:result.fumble}};
+    }
+    if (/\[ROLL:\s*form attack\b/i.test(dmText)) return {resultText:'[ROLL RESULT: invalid temporary form attack specification. Use established form mechanics and the documented form attack syntax; do not treat this as an attack failure.]',rollResult:null};
     const rollMatch = dmText.match(/\[ROLL:\s*([a-z' -]+?)\s*(saving throw|save|check)?\s*(?:difficulty|dc)\s*(\d+)\s*(?:ac)?\s*\]/i);
     if (!rollMatch) return { resultText: null, rollResult: null };
 
@@ -566,42 +578,20 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
     // An "attack" isn't an ability or a skill — it's the equipped weapon's own
     // to-hit bonus. Without this it fell through to a stat that doesn't exist
     // and rolled at +0 regardless of Strength or weapon.
-    if (/^(?:(?:mainhand|offhand)(?:attack|attackroll)?|attack|attackroll|attacks|tohit|hit|melee|ranged|weapon|weaponattack)$/.test(statName)) {
-      const hand = statName.startsWith('offhand') ? 'offhand' : 'mainhand';
-      const weapon = getWeaponInSlot(char.slots, char.stats, char.items || {}, hand);
-      if (hand === 'offhand' && !weapon) return {
-        resultText: `[ROLL RESULT: offhand weapon roll unavailable — ${char.slots?.offhand || 'empty offhand'} has no registered weapon mechanics. This is missing automation data, not a rule that the declared action is impossible. Use established item/capability rules; do not substitute the mainhand weapon or invent weapon statistics.]`,
+    if (/^(?:(?:mainhand|offhand)(?:attack|attackroll)?|attack|attackroll|attacks|tohit|hit|melee|ranged|weapon|weaponattack|(?:unarmed|unarmedstrike|punch|kick|headbutt|claws?|talons?|hooves|hoof|horns?|bite|vampiricbite|ram|tail)(?:attack|attackroll)?)$/.test(statName)) {
+      const explicitNatural = /^(?:unarmed|punch|kick|headbutt|claw|talon|hooves|hoof|horn|bite|vampiricbite|ram|tail)/.test(statName);
+      const hand = explicitNatural ? statName.replace(/attack(?:roll)?$/,'') : statName.startsWith('offhand') ? 'offhand' : 'mainhand';
+      const attackWeapon = resolveAttackProfile(char,hand);
+      if (!attackWeapon) return {
+        resultText: `[ROLL RESULT: ${hand} attack roll unavailable — ${char.slots?.[hand] || 'no registered attack profile'} has no registered weapon mechanics. This is missing automation data, not a rule that the declared action is impossible. Use established capability or form attack rules; do not substitute another weapon or invent statistics.]`,
         rollResult: null,
       };
-      const pb2 = profBonus(char.level);
-      const effAtk = effectiveStats(char.stats, char.slots, char.items || {});
-      // Whatever happens, an attack must never resolve at +0. If the equipped
-      // item has no definition (lost or renamed entry) fall back to the better
-      // of STR/DEX rather than a phantom stat, and name the culprit.
-      let abilityMod, enchant = 0, label;
-      if (weapon) {
-        abilityMod = weapon.statBonus;
-        enchant = weapon.bonus || 0;
-        label = weapon.name;
-      } else {
-        abilityMod = Math.max(statMod(effAtk.str), statMod(effAtk.dex));
-        const held = char.slots?.[hand];
-        label = held ? `${held} (no stats on file)` : 'unarmed';
-        if (held) log?.(`[ROLL] WARNING: "${held}" is equipped but has no entry in the character item registry — attack resolved from raw STR/DEX. Re-issue or re-craft the item to restore its stats.`);
-      }
-      const attackWeapon = weapon || {
-        name: label,
-        damage: '1d1',
-        statBonus: abilityMod,
-        attackAbility: statMod(effAtk.dex) >= statMod(effAtk.str) ? 'dex' : 'str',
-        bonus: enchant,
-        extras: [],
-      };
+      const label=attackWeapon.name;
       const result = performAttack(attackWeapon, char.stats, char.level);
       const hit = result.crit || (!result.fumble && result.totalAtk >= diff);
       log?.(`[ROLL] ${statLabel} with ${label}: d20=${result.atkRoll} + ${result.statLabel}(${result.statBonus}) + prof(${result.profBonus})${result.weaponBonus ? ` + weapon(${result.weaponBonus})` : ''} = ${result.totalAtk} vs DC${diff} — ${hit?'HIT':'MISS'}`);
       return {
-        resultText: `[ROLL RESULT: ${hand} attack with ${label} — d20 ${result.atkRoll} + ${result.statLabel} ${result.statBonus} + proficiency ${result.profBonus}${result.weaponBonus ? ` + equipment ${result.weaponBonus}` : ''} = ${result.totalAtk} vs difficulty ${diff} — ${hit ? 'HIT' : 'MISS'}${hit ? `; damage ${result.totalDmg}` : ''}]`,
+        resultText: `[ROLL RESULT: ${hand} attack with ${label} — d20 ${result.atkRoll} + ${result.statLabel} ${result.statBonus} + proficiency ${result.profBonus}${result.weaponBonus ? ` + equipment ${result.weaponBonus}` : ''} = ${result.totalAtk} vs difficulty ${diff} — ${hit ? 'HIT' : 'MISS'}${hit ? `; damage ${result.totalDmg}${attackWeapon.damageType?' '+attackWeapon.damageType:''}${result.crit?' (critical)':''}` : ''}]`,
         rollResult: {
           label: `${hand}: ${label}`,
           hand,

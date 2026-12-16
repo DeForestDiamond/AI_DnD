@@ -26,6 +26,7 @@ export const ROLES = {
 export const ROLE_ORDER = ['damage', 'control', 'defense', 'healing', 'utility'];
 
 export const SPELL_INFO = {
+  'Fighting Style - Unarmed Fighting': {role:'damage',desc:'Unarmed strikes use 1d6 + STR, or 1d8 + STR when wielding neither a weapon nor shield. On starting your turn grappling a creature, you may deal 1d4 bludgeoning damage to it (DM adjudicated).'},
   ...EXPANSION_ABILITY_INFO,
   'Aura of Vitality': {role:'defense',desc:'Concentrate on a healing aura for up to a minute. A bonus action restores 2d6 HP to a creature in its 30-foot reach.'},
   'Dominate Beast': {role:'control',desc:'A beast that fails its Wisdom save is charmed and follows your telepathic commands while you concentrate. Taking damage gives it another save.'},

@@ -9,6 +9,10 @@ on:
       - 'src/hooks/character/**'
       - 'src/helpers/characterTools.js'
       - 'src/prompts/state.js'
+      - 'src/helpers/naturalAttacks.js'
+      - 'src/hooks/useGame.js'
+      - 'src/prompts/tags.js'
+      - 'tests/unarmedAttacks.test.mjs'
       - 'src/prompts/haiku.js'
       - 'tests/feats*'
       - '.github/workflows/feats.yml'
@@ -21,6 +25,10 @@ on:
       - 'src/hooks/character/**'
       - 'src/helpers/characterTools.js'
       - 'src/prompts/state.js'
+      - 'src/helpers/naturalAttacks.js'
+      - 'src/hooks/useGame.js'
+      - 'src/prompts/tags.js'
+      - 'tests/unarmedAttacks.test.mjs'
       - 'src/prompts/haiku.js'
       - 'tests/feats*'
       - '.github/workflows/feats.yml'
@@ -37,7 +45,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/feats.test.mjs tests/characterTools.test.mjs tests/weaponDamage.test.mjs tests/companionEquipment.test.mjs tests/promptConsolidation.test.mjs tests/browserSave.test.mjs
+      - run: node --test tests/unarmedAttacks.test.mjs tests/offhandAttacks.test.mjs tests/feats.test.mjs tests/characterTools.test.mjs tests/weaponDamage.test.mjs tests/companionEquipment.test.mjs tests/promptConsolidation.test.mjs tests/browserSave.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Mobile and desktop feat workflows

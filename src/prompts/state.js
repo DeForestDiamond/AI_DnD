@@ -1,3 +1,4 @@
+import { naturalAttackLine } from '../helpers/naturalAttacks.js';
 import { expansionClassContext, EXPANSION_CLASSES } from '../constants/expansionClasses.js';
 import { beastheartContext } from '../helpers/beastheart.js';
 import { featsContext } from '../constants/feats.js';
@@ -62,7 +63,8 @@ export const buildCharBlock = (char) => {
   const classDesc   = Object.entries(classLevels).map(([c,l]) => `${c} ${l}`).join(' / ');
   const db          = allItems(char.items || {});
   const equippedList = Object.entries(char.slots).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join(', ') || 'nothing';
-  const weaponLine  = weapon ? `${weapon.name} (${weapon.damage}${weapon.damageBonus ? (weapon.damageBonus > 0 ? `+${weapon.damageBonus}` : weapon.damageBonus) : ''}${weapon.bonus?`+${weapon.bonus}`:''}${(weapon.extras||[]).map(e=>` plus ${e.dice} ${e.type}`).join('')}, Attack bonus +${weapon.statBonus+pb+(weapon.bonus||0)}, ${(weapon.attackAbility || 'str').toUpperCase()}${weapon.finesse && weapon.range !== 'ranged' ? '/finesse' : ''}${weapon.label?', '+weapon.label:''})` : 'Unarmed (1 damage)';
+  const weaponLine  = weapon ? `${weapon.name} (${weapon.damage}${weapon.damageBonus ? (weapon.damageBonus > 0 ? `+${weapon.damageBonus}` : weapon.damageBonus) : ''}${weapon.bonus?`+${weapon.bonus}`:''}${(weapon.extras||[]).map(e=>` plus ${e.dice} ${e.type}`).join('')}, Attack bonus +${weapon.statBonus+pb+(weapon.bonus||0)}, ${(weapon.attackAbility || 'str').toUpperCase()}${weapon.finesse && weapon.range !== 'ranged' ? '/finesse' : ''}${weapon.label?', '+weapon.label:''})` : 'No equipped weapon';
+  const naturalLine = naturalAttackLine(char);
   const sneakLine   = char.sneakAttackDice ? `\n- SNEAK ATTACK: ${char.sneakAttackDice} extra damage when attacking with advantage or from hiding` : '';
   const offhandData = char.slots.offhand ? db[char.slots.offhand] : null;
   const focusLine   = offhandData?.type==='focus' ? `\n- HOLY FOCUS: ${char.slots.offhand} equipped (${offhandData.label})` : '';
@@ -138,7 +140,7 @@ export const buildCharBlock = (char) => {
 Level ${char.level} | ${char.xp||0} XP | Coins: ${coinsToString(char.coins)}
 HP: ${char.hp}/${effectiveMaxHp(char)} | AC: ${ac} | Proficiency: +${pb}
 Stats: Strength ${effStats.str}(${modStr(effStats.str)}) Dexterity ${effStats.dex}(${modStr(effStats.dex)}) Constitution ${effStats.con}(${modStr(effStats.con)}) Intelligence ${effStats.int}(${modStr(effStats.int)}) Wisdom ${effStats.wis}(${modStr(effStats.wis)}) Charisma ${effStats.cha}(${modStr(effStats.cha)})
-Weapon: ${weaponLine}${sneakLine}${focusLine}
+Weapon: ${weaponLine}${naturalLine ? ` | Natural: ${naturalLine}` : ''}${sneakLine}${focusLine}
 (Equipped gear, inventory and item descriptions are listed above.)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${worldPressureContext(char)}${arcLine}${beastheartContext(char)}`;
 
   return { staticPart, dynamicPart, gearBlock, itemsBlock };

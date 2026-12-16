@@ -120,14 +120,14 @@ export const parseDMItem = (raw) => {
     const bonuses = {};
     parts.slice(3).forEach(part => {
       part.split(/[\s,]+/).forEach(tok => {
-        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha):(-?\d+)$/i);
+        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage):(-?\d+)$/i);
         if (m) bonuses[m[1].toLowerCase()] = parseInt(m[2]);
       });
     });
     // Keep the label readable: drop any stat tokens that landed inside it,
     // without disturbing the surrounding punctuation.
     const cleanLabel = label
-      .replace(/\b(ac|str|dex|con|int|wis|cha):-?\d+\b/gi, '')
+      .replace(/\b(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage):-?\d+\b/gi, '')
       .replace(/\s{2,}/g, ' ')
       .replace(/\s+([,.;])/g, '$1')
       .trim();
@@ -145,7 +145,7 @@ export const parseDMItem = (raw) => {
     const bonuses = {};
     parts.slice(4).forEach(p => {
       p.split(',').forEach(tok => {
-        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha):(-?\d+)$/i);
+        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage):(-?\d+)$/i);
         if (m) bonuses[m[1].toLowerCase()] = parseInt(m[2]);
       });
     });
@@ -155,7 +155,7 @@ export const parseDMItem = (raw) => {
     return { name, data: { type:'shield', ac: parseInt(parts[2]) || 2 } };
   }
   if (kind === 'magic') {
-    const BONUS_RE = /^(ac|str|dex|con|int|wis|cha|athletics|acrobatics|stealth|sleightofhand|sleight|arcana|history|investigation|nature|religion|animalhandling|animal|insight|medicine|perception|survival|deception|intimidation|performance|persuasion):(-?\d+)$/i;
+    const BONUS_RE = /^(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage|athletics|acrobatics|stealth|sleightofhand|sleight|arcana|history|investigation|nature|religion|animalhandling|animal|insight|medicine|perception|survival|deception|intimidation|performance|persuasion):(-?\d+)$/i;
 
     // — Slot: the DM sometimes writes prose here ("main hand when used",
     //   "equipped on ring1 currently"). Clean it to a real slot id: exact match,
