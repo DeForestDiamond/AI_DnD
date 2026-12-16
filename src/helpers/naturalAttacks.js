@@ -95,15 +95,15 @@ export function naturalAttackByName(char,name='unarmed') {
 // Ambiguous transforms are deliberately sent to the DM instead of guessing a form.
 export function declaredNaturalAttack(text) {
   const s=String(text||'').toLowerCase();
-  if(/\b(?:with (?:my |the )?(?:claws?|talons?|hooves?|horns?|fangs?|bite)|claw(?:s|ed|ing)? (?:at|the|him|her|it|them)|bite(?:s|ing)? (?:the|him|her|it|them)|gore(?:s)? |ram (?:the|him|her|it|them)|talon attack|tail (?:whip|strike|attack)|(?:beast|vampiric) bite)\b/.test(s)){
-    if(/\b(?:claws?|clawing)\b/.test(s))return 'claws';
-    if(/\btalons?\b/.test(s))return 'talons';
-    if(/\b(?:hooves|hoof)\b/.test(s))return 'hooves';
-    if(/\b(?:horns?|gore)\b/.test(s))return 'horns';
-    if(/\bram\b/.test(s))return 'ram';
-    if(/\btail\b/.test(s))return 'tail';
-    return 'bite';
-  }
+  // Explicit anatomical attacks are distinct from a weapon attack. Bare
+  // "I bite" / "I claw" also identify the attack, not a held sword.
+  if(/\b(?:with (?:my |the )?claws?|claw(?:s|ed|ing)?(?:\s|[.!?]|$))/.test(s))return 'claws';
+  if(/\b(?:with (?:my |the )?talons?|talon attack)\b/.test(s))return 'talons';
+  if(/\b(?:with (?:my |the )?(?:hooves|hoof)|hoof attack)\b/.test(s))return 'hooves';
+  if(/\b(?:with (?:my |the )?horns?|gore(?:s|d|ing)?(?:\s|[.!?]|$))/.test(s))return 'horns';
+  if(/\b(?:ram(?:s|med|ming)?(?:\s|[.!?]|$))/.test(s))return 'ram';
+  if(/\b(?:with (?:my |the )?tail|tail (?:whip|strike|attack))\b/.test(s))return 'tail';
+  if(/\b(?:with (?:my |the )?(?:fangs?|bite)|bite(?:s|ing)?(?:\s|[.!?]|$)|biting\b)/.test(s))return 'bite';
   if(/\b(?:unarmed|bare[- ]handed|bare fists?|(?:with|using) (?:my |the )?fists?|punch(?:es|ing|ed)?|kick(?:s|ing|ed)?|headbutt(?:s|ing|ed)?)\b/.test(s))return 'unarmed';
   return null;
 }

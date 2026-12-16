@@ -55,6 +55,7 @@ test('declared punches never use held weapon, and generic empty-hand attacks rol
   char.slots.mainhand=null;
   assert.equal(fixed(()=>g.buildActionContext('I attack the goblin.')).rollResult.weapon,'Unarmed Strike');
   assert.equal(g.buildActionContext('I bite the goblin.').rollResult,null);
+  char.slots.mainhand='Sword';assert.equal(g.buildActionContext('I bite.').rollResult,null);
 });
 test('DM requests and critical results agree with the automated calculator',()=>{
   const char=c('Pugilist',4);const g=game(char);

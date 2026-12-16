@@ -1,4 +1,4 @@
-import { declaredNaturalAttack, resolveAttackProfile, parseFormAttack } from '../helpers/naturalAttacks.js';
+import { declaredNaturalAttack, resolveAttackProfile, parseFormAttack, needsFormAdjudication } from '../helpers/naturalAttacks.js';
 import { declaredAttackHands } from '../helpers/attackHands.js';
 import { arcContext } from '../prompts/arcPacing.js';
 import { DM_CAPTURE_KEY } from '../helpers/debug/dmRequestCapture.js';
@@ -500,7 +500,8 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
       const natural = declaredNaturalAttack(userMsg);
       const hands = natural ? [natural] : declaredAttackHands(userMsg,char);
       for (const hand of hands) {
-        const weapon = resolveAttackProfile(char,hand,{automatic:true});
+        const explicitlyArmed = /\b(?:main[- ]?hand|off[- ]?hand|both weapons|both blades)\b/i.test(userMsg) || ['mainhand','offhand'].some(h=>char.slots?.[h] && userMsg.toLowerCase().includes(char.slots[h].toLowerCase()));
+        const weapon = needsFormAdjudication(char) && !explicitlyArmed ? null : resolveAttackProfile(char,hand,{automatic:true});
         if (!weapon) log?.(`[ATTACK] No weapon definition in ${hand} — no automated roll made for that hand`);
         if (weapon) {
           const result = performAttack(weapon, char.stats, char.level);
@@ -546,7 +547,7 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
         }
       }
       const equipment = ['mainhand','offhand'].map(hand=>`${hand}: ${char.slots?.[hand] || 'empty'}`).join('; ');
-      context += `\n\n[ATTACK ROLL COVERAGE — Equipped hands: ${equipment}. Declared attack hands: ${hands.join(', ')}. App rolls above cover only ${rolls.map(r=>`${r.hand} (${r.weapon})`).join(', ') || 'none of these attacks'}. Each listed result resolves one attack only, not every attack in a declared sequence. Missing automated data does NOT prohibit an offhand attack or another established capability. For genuinely uncertain unrolled attacks use the appropriate hand or named natural attack ROLL; for temporary forms use the form attack ROLL. Do not substitute an equipped weapon for a declared natural attack. Do not reroll attacks already resolved above or add attacks the player did not declare. Judge legal attack counts, action economy, and offhand bonus-attack ability-damage restrictions from established rules/features; do not treat this automation as their limit.]`;
+      context += `\n\n[ATTACK ROLL COVERAGE — Equipped hands: ${equipment}. Declared attack hands: ${hands.join(', ')}. App rolls above cover only ${rolls.map(r=>`${r.hand} (${r.weapon})`).join(', ') || 'none of these attacks'}. Each listed result resolves one attack only, not every attack in a declared sequence. Missing automated data does NOT prohibit an offhand attack or another established capability. For genuinely uncertain unrolled attacks use the appropriate hand or named natural attack ROLL; when form-capable, confirm the currently established body and use the form attack ROLL if transformed. Do not substitute an equipped weapon for a declared natural attack. Do not reroll attacks already resolved above or add attacks the player did not declare. Judge legal attack counts, action economy, and offhand bonus-attack ability-damage restrictions from established rules/features; do not treat this automation as their limit.]`;
       rollResult = rolls.length > 1 ? {...rolls[0],attacks:rolls} : rolls[0] || null;
     }
 
