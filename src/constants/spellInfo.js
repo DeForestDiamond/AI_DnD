@@ -638,4 +638,13 @@ export const SPELL_INFO = {
   "Superior Interdict": {"role":"damage","desc":"Seal damage bypasses resistance. If you have no seals left, regain one as a bonus action once per long rest."},
   "Infernal Majesty": {"role":"defense","desc":"Bonus action, once per long rest: transform for 10 minutes. Gain fire, cold, and necrotic resistance, 60-foot flight, and 2d8 Terrorizing Force damage. Blood Price can also damage a nearby enemy. If slain during the transformation, you may reform in Hell after 1d6 days."},
   "Master of Hell": {"role":"damage","desc":"Action, once per long rest: unleash a hellstorm within 150 feet in a 50-foot-radius sphere. Choose Inferno (fire and necrotic damage with lingering burns), Pestilence (poison and necrotic damage with poisoning), or Darkness (cold damage and blinding gloom). Saves reduce damage."},
+  // Additional subclass spell references
+  "Legend Lore": {"role":"utility","desc":"Discover significant lore about a person, place or object."},
+  "Modify Memory": {"role":"control","desc":"Alter limited memories of charmed target."},
+  "Planar Binding": {"role":"control","desc":"Bind eligible extraplanar creature to service after failed save."},
+  "Rary's Telepathic Bond": {"role":"utility","desc":"Link willing creatures telepathically for an hour."},
+  "Mislead": {"role":"utility","desc":"Become invisible and create an illusory duplicate that can move and relay senses."},
+  "Dissonant Whispers": {"role":"damage","desc":"Psychic damage and possible reaction movement away."},
+  "Summon Aberration": {"role":"control","desc":"Summon a temporary aberrant spirit that acts on your commands."},
+  "Summon Elemental": {"role":"control","desc":"Summon a temporary elemental spirit that acts on your commands."},
 };

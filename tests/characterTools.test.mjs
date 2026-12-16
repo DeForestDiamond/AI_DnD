@@ -113,3 +113,19 @@ for(const build of [buildSystemPrompt,buildSystemPromptSonnet,buildSystemPromptS
   assert.ok(text.includes('Raphael'));assert.ok(text.includes('Bane'));assert.ok(next.npcs.Jessa);assert.ok(text.includes('Carried Bag'));
   for(const old of ['Old siege','Old foe','Old quest','Old attack','Suspended foe']) assert.ok(!text.includes(old),old);
 });
+
+
+test('paladin can create and edit without worship; cleric and warlock still require a patron',()=>{
+  const s=fixture();
+  for(const name of ['Paladin','Cleric','Warlock']){
+    const cls=CLASSES.find(c=>c.name===name);
+    const opts={mode:'fresh',name:'Oath Test',race:s.race,cls,deity:null};
+    if(name==='Paladin'){
+      const next=buildCharacterRevision(s,opts);
+      assert.equal(next.deity,null);
+      const migrated=migrateCharacter({...next,_needsDeitySelection:true}).char;
+      assert.equal(migrated._needsDeitySelection,undefined);
+      assert.equal(buildCharacterRevision(migrated,{...opts,mode:'edit'}).deity,null);
+    }else assert.throws(()=>buildCharacterRevision(s,opts),/deity or patron/);
+  }
+});

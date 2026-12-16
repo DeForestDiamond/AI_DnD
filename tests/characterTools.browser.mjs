@@ -61,6 +61,13 @@ try {
     assert.equal(edited.character.level,5);
     for(const key of Object.keys(source.stats)) assert.equal(edited.character.stats[key],source.stats[key]-(source.race.bonus[key]||0)+(edited.character.race.bonus[key]||0));
     await loadOriginal();
+    await open().getByLabel('Action',{exact:true}).selectOption('fresh');
+    await open().getByLabel('Primary class',{exact:true}).selectOption('Paladin');
+    assert.equal(await open().getByLabel('Deity / patron',{exact:true}).inputValue(),'');
+    await open().getByLabel('Name',{exact:true}).fill('Oath Alone');
+    assert.equal(await open().getByRole('button',{name:'Create character & choose opening',exact:true}).isEnabled(),true);
+    await open().getByRole('button',{name:'Cancel',exact:true}).click();
+    await loadOriginal();
     await open().getByLabel('Name',{exact:true}).fill('Cancelled');
     await open().getByRole('button',{name:'Cancel',exact:true}).click();
     await page.getByRole('button',{name:'Edit / create character',exact:true}).click();

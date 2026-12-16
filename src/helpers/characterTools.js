@@ -82,7 +82,7 @@ export const buildCharacterRevision = (source, options) => {
     xp:mode === 'fresh' || !keepXp ? 0 : Math.max(0, source.xp || 0),
   });
   const divineClasses = reset ? [cls.name] : Object.keys(next.classLevels || {[cls.name]:1});
-  if (divineClasses.some(name=>['Cleric','Paladin','Warlock'].includes(name)) && !next.deity) throw new Error('Choose a deity or patron.');
+  if (divineClasses.some(name=>['Cleric','Warlock'].includes(name)) && !next.deity) throw new Error('Choose a deity or patron.');
   delete next._needsDeitySelection;
   if (reset) {
     next.level = 1;

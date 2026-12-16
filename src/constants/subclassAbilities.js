@@ -1,3 +1,4 @@
+import { ADDITIONAL_BONUS_SPELLS, ADDITIONAL_EXPANDED_SPELLS } from './additionalSubclasses.js';
 import { ADDITIONAL_PALADIN_SPELLS } from './paladinOaths.js';
 // Narrative subclass magic for the app's ten-level progression.
 // Selection allowances are app budgets, not spell-slot calculations.
@@ -8,7 +9,9 @@ export const SUBCLASS_CASTERS = {
   Illrigger: { 'Architect of Ruin': { source:'Wizard', start:3, maxTier:6, cantrips:2, spells:3 } },
 };
 export const SUBCLASS_BONUS_SPELLS = {
-  Cleric: {
+  Bard: ADDITIONAL_BONUS_SPELLS.Bard,
+  Warlock: ADDITIONAL_BONUS_SPELLS.Warlock,
+  Cleric: { ...ADDITIONAL_BONUS_SPELLS.Cleric,
     'Life Domain': {1:['Bless','Cure Wounds'],2:['Lesser Restoration','Spiritual Weapon'],3:['Beacon of Hope','Revivify'],4:['Death Ward','Guardian of Faith'],5:['Mass Cure Wounds','Raise Dead']},
     'Light Domain': {1:['Burning Hands','Faerie Fire'],2:['Flaming Sphere','Scorching Ray'],3:['Daylight','Fireball'],4:['Guardian of Faith','Wall of Fire'],5:['Flame Strike','Scrying']},
     'War Domain': {1:['Divine Favor','Shield of Faith'],2:['Magic Weapon','Spiritual Weapon'],3:["Crusader's Mantle",'Spirit Guardians'],4:['Freedom of Movement','Stoneskin'],5:['Flame Strike','Hold Monster']},
@@ -25,18 +28,19 @@ export const SUBCLASS_BONUS_SPELLS = {
     'Battle Smith': {3:['Heroism','Shield'],4:['Branding Smite','Warding Bond'],5:['Aura of Vitality','Conjure Barrage'],7:['Aura of Purity','Fire Shield'],9:['Banishing Smite','Mass Cure Wounds']},
     Armorer: {3:['Magic Missile','Thunderwave'],4:['Mirror Image','Shatter'],5:['Hypnotic Pattern','Lightning Bolt'],7:['Fire Shield','Greater Invisibility'],9:['Passwall','Wall of Force']},
   },
-  Ranger: { 'Gloom Stalker': {3:['Disguise Self'],4:['Rope Trick'],5:['Fear'],7:['Greater Invisibility'],9:['Seeming']} },
-  Sorcerer: { 'Shadow Magic': {2:['Darkness']} },
-  Druid: {
+  Ranger: { ...ADDITIONAL_BONUS_SPELLS.Ranger, 'Gloom Stalker': {3:['Disguise Self'],4:['Rope Trick'],5:['Fear'],7:['Greater Invisibility'],9:['Seeming']} },
+  Sorcerer: { ...ADDITIONAL_BONUS_SPELLS.Sorcerer, 'Shadow Magic': {2:['Darkness']} },
+  Druid: { ...ADDITIONAL_BONUS_SPELLS.Druid,
     'Circle of the Stars': {2:['Guidance','Guiding Bolt']},
     'Circle of Spores': {2:['Chill Touch','Blindness/Deafness','Gentle Repose'],3:['Animate Dead','Gaseous Form'],4:['Blight','Confusion'],5:['Cloudkill','Contagion']},
   },
   Rogue: { 'Arcane Trickster': {3:['Mage Hand']} },
-  Monk: { 'Way of Shadow': {3:['Minor Illusion','Darkness','Darkvision','Pass Without Trace','Silence']} },
-  Barbarian: { 'Path of the Totem Warrior': {3:['Beast Sense','Speak with Animals'],5:['Commune with Nature']} },
+  Monk: { ...ADDITIONAL_BONUS_SPELLS.Monk, 'Way of Shadow': {3:['Minor Illusion','Darkness','Darkvision','Pass Without Trace','Silence']} },
+  Barbarian: { ...ADDITIONAL_BONUS_SPELLS.Barbarian, 'Path of the Totem Warrior': {3:['Beast Sense','Speak with Animals'],5:['Commune with Nature']} },
 };
 export const SUBCLASS_EXPANDED_SPELLS = {
   Warlock: {
+    ...ADDITIONAL_EXPANDED_SPELLS.Warlock,
     'The Fiend': {1:['Burning Hands','Command'],2:['Blindness/Deafness','Scorching Ray'],3:['Fireball','Stinking Cloud'],4:['Fire Shield','Wall of Fire'],5:['Flame Strike','Hallow']},
     'The Great Old One': {1:['Dissonant Whispers',"Tasha's Hideous Laughter"],2:['Detect Thoughts','Phantasmal Force'],3:['Clairvoyance','Sending'],4:['Dominate Beast',"Evard's Black Tentacles"],5:['Dominate Person','Telekinesis']},
     'The Archfey': {1:['Faerie Fire','Sleep'],2:['Calm Emotions','Phantasmal Force'],3:['Blink','Plant Growth'],4:['Dominate Beast','Greater Invisibility'],5:['Dominate Person','Seeming']},

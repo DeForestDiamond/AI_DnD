@@ -104,13 +104,13 @@ export const buildCharBlock = (char) => {
   const hasCleric   = char.cls?.name==='Cleric'  || Object.keys(classLevels).includes('Cleric');
   const hasWarlock  = char.cls?.name==='Warlock' || Object.keys(classLevels).includes('Warlock');
   const hasPaladin  = char.cls?.name==='Paladin' || Object.keys(classLevels).includes('Paladin');
-  const deityLine   = char.deity && hasPaladin && !hasCleric
-    ? `\n- DEITY & OATH: Sworn paladin of ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
+  const deityLine   = char.deity && hasPaladin && !hasCleric && !hasWarlock
+    ? `\n- DEITY: This paladin worships ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
     : char.deity && hasCleric
     ? `\n- DEITY: Devoted to ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
     : char.deity && hasWarlock
     ? `\n- PATRON: Bound by pact to ${char.deity.name} (${char.deity.alignment}). ${char.deity.desc}`
-    : '';
+    : hasPaladin ? '\n- PALADIN: Power derives from sacred conviction and oath; no deity is required. Do not invent a patron or force religious service.' : '';
   const raceCtx     = RACE_TRAIT_STRINGS[char.race?.name] ? `\n- RACE TRAITS (${char.race.name}): ${RACE_TRAIT_STRINGS[char.race.name]}` : '';
   const playstyle = playstyleLine(char);
   const abilities   = normalizeInterdictAbilities(char.abilities || {}, classLevels);

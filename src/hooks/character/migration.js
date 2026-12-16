@@ -270,6 +270,8 @@ export const migrateCharacter = (char) => {
     c.race = migrateRace(c.race);
     if (v < 22) notes.push('Race ancestry metadata initialized; existing stats preserved');
   }
+  // Paladins need no deity; clear old forced-deity flags without touching real choices.
+  if (c._needsDeitySelection && !['Cleric','Warlock'].some(k=>c.cls?.name===k || c.classLevels?.[k])) delete c._needsDeitySelection;
   c.bankedCoins = Math.max(0, Math.floor(Number(c.bankedCoins) || 0));
   // Be tolerant of hand-edited/new saves: normalize the two location lists even
   // when the file already claims the current version.

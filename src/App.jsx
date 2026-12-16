@@ -194,7 +194,7 @@ export default function App() {
     ['Warlock', 'Cleric', 'Paladin'].find(k => c?.classLevels?.[k] || c?.cls?.name === k) || c?.cls?.name || null;
 
   const isClericCharacter = (char) => {
-    const patronClasses = ['Cleric', 'Warlock', 'Paladin'];
+    const patronClasses = ['Cleric', 'Warlock'];
     return patronClasses.includes(char.cls?.name) ||
       Object.keys(char.classLevels || {}).some(k => patronClasses.includes(k));
   };
@@ -894,7 +894,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
   const bankedLevelUps = levelUpsAvailable(character);
 
   const handleLevelClassSelect = (cls) => {
-    if (['Cleric','Warlock','Paladin'].includes(cls) && !charRef.current.deity) {
+    if (['Cleric','Warlock'].includes(cls) && !charRef.current.deity) {
       setDeityModalContext('multiclass');
       setDeityModalClass(cls);
       setShowDeityModal(true);
@@ -1079,8 +1079,9 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
       <style>{animations}</style>
       <div style={{maxWidth:700,width:'100%',padding:24}}>
         <p style={{fontFamily:fonts.display,fontSize:10,color:colors.textGhost,letterSpacing:4,marginBottom:8}}>CHARACTER CREATION — STEP 3 OF 4</p>
-        <h2 style={{fontFamily:fonts.display,color:colors.gold,fontSize:22,margin:'0 0 6px'}}>{character.cls?.name === 'Warlock' ? 'Choose Your Patron' : 'Choose Your Deity'}</h2>
-        <p style={{color:colors.textGhost,fontSize:13,marginBottom:24}}>{character.cls?.name === 'Warlock' ? 'Who holds the other end of your pact? Choose carefully — your patron shapes your power and your fate.' : 'Which god do you serve? Your deity shapes your faith and divine calling. Their alignment does not set your character’s alignment.'}</p>
+        <h2 style={{fontFamily:fonts.display,color:colors.gold,fontSize:22,margin:'0 0 6px'}}>{character.cls?.name === 'Warlock' ? 'Choose Your Patron' : character.cls?.name === 'Paladin' ? 'Choose Your Deity (Optional)' : 'Choose Your Deity'}</h2>
+        <p style={{color:colors.textGhost,fontSize:13,marginBottom:24}}>{character.cls?.name === 'Warlock' ? 'Who holds the other end of your pact? Choose carefully — your patron shapes your power and your fate.' : character.cls?.name === 'Paladin' ? 'Your sacred oath is the source of your power. You may also worship a deity, or choose none.' : 'Which god do you serve? Your deity shapes your faith and divine calling. Their alignment does not set your character’s alignment.'}</p>
+        {character.cls?.name === 'Paladin' && <button type="button" style={{...btn(false),width:'100%',marginBottom:16}} onClick={()=>{selectDeity(null);setPhase('create-name');}}>NO DEITY — FOLLOW MY OATH →</button>}
         <input type="search" aria-label="Search deities or patrons" value={deitySearch} onChange={e=>setDeitySearch(e.target.value)} placeholder="Search name, alignment, domain, or calling…"
           style={{width:'100%',boxSizing:'border-box',background:colors.bg,color:colors.text,border:`1px solid ${colors.border}`,borderRadius:4,padding:10,marginBottom:12,fontSize:14}} />
         {filterDeities(character.cls?.name === 'Warlock' ? WARLOCK_PATRONS : DEITIES, deitySearch).length === 0 && <p role="status" style={{color:colors.textGhost}}>No matching deities or patrons. Try another search.</p>}
