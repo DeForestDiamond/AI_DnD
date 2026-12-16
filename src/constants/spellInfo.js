@@ -647,4 +647,5 @@ export const SPELL_INFO = {
   "Dissonant Whispers": {"role":"damage","desc":"Psychic damage and possible reaction movement away."},
   "Summon Aberration": {"role":"control","desc":"Summon a temporary aberrant spirit that acts on your commands."},
   "Summon Elemental": {"role":"control","desc":"Summon a temporary elemental spirit that acts on your commands."},
+  'Bane': {role:'control',desc:'Up to three creatures that fail Charisma saves subtract a d4 from attacks and saving throws while you concentrate.'},
 };

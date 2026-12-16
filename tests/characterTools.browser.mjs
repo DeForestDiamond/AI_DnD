@@ -52,6 +52,25 @@ try {
     assert.equal(created.character.race.name,'Storm Goliath');
     assert.equal(created.character.race.family,'Goliath');
     assert.deepEqual(created.character.stats,startingStats(RACES.find(r=>r.name==='Storm Goliath'),CLASSES.find(c=>c.name==='Barbarian')));
+    // Paladin creation offers a real no-deity path rather than a fake deity record.
+    const oathPage=await browser.newPage({viewport:{width,height:900}});
+    try {
+      await oathPage.route(/https:\/\/api\.(anthropic\.com|openai\.com|x\.ai)\//,route=>route.abort());
+      await oathPage.goto(base);
+      await oathPage.locator('input[type="password"]').first().fill('test-only');
+      await oathPage.getByRole('button',{name:'BEGIN YOUR LEGEND',exact:true}).click();
+      await oathPage.getByRole('button',{name:'Human',exact:true}).click();
+      await oathPage.getByRole('button',{name:'CONTINUE →',exact:true}).click();
+      await oathPage.getByText('Paladin',{exact:true}).click();
+      await oathPage.getByRole('button',{name:'CONTINUE →',exact:true}).click();
+      await oathPage.getByRole('button',{name:'NO DEITY — FOLLOW MY OATH →',exact:true}).click();
+      await oathPage.getByText('Human Paladin',{exact:true}).waitFor();
+      await oathPage.getByPlaceholder("Enter your hero's name...").fill('Oath Alone');
+      await oathPage.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
+      await oathPage.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
+      const oathSave=await oathPage.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
+      assert.equal(oathSave.character.deity,null);
+    } finally {await oathPage.close();}
     await loadOriginal();
     await open().getByLabel('Race',{exact:true}).selectOption('Dwarf');
     await open().getByLabel('Subrace / Ancestry',{exact:true}).selectOption('Gold Dwarf');
