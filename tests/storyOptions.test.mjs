@@ -93,6 +93,8 @@ for(const build of builders) {
     const longRules = build === buildSystemPromptTerra ? TERRA_LONG_STORY : CONTINUOUS_STORY_BLOCK;
     const standard=build(c);
     assert.ok(!standard.static.includes(longRules));
+    assert.doesNotMatch(standard.static, /lowest tier|default low|bottom two|(?:lean on|prefer) fodder/i);
+    assert.match(standard.static, /DIRECT DM QUESTIONS/);
     const continuous=build({...c,storyMode:'continuous'});
     assert.ok(continuous.static.includes(longRules));
     assert.ok(!continuous.static.includes('ONE MAJOR ANTAGONIST:'));
@@ -101,12 +103,13 @@ for(const build of builders) {
     assert.ok(!continuous.static.includes('Story arc resolved (main antagonist'));
     assert.ok(!continuous.static.includes("── DON'T ESCALATE ──"));
     assert.ok(!continuous.static.includes('── ENCOUNTER SCALE ──'));
+    assert.ok(!continuous.static.includes("── ENEMY POWER ──"));
     assert.ok(!continuous.dynamic.includes('a pack of ghouls'));
     assert.match(continuous.static,/NPC KNOWLEDGE HAS A SOURCE/);
     const dark=build({...c,fantasyTone:'full-dark'});
     assert.ok(dark.static.includes(FULL_DARK_FANTASY_BLOCK));
     assert.ok(!dark.static.includes('── ENCOUNTER SCALE ──'));
-    assert.ok(!dark.static.includes('── ENEMY POWER — DEFAULT LOW ──'));
+    assert.ok(!dark.static.includes('── ENEMY POWER ──'));
     assert.match(dark.dynamic,/a pack of ghouls/);
     const both=build({...c,storyMode:'continuous',fantasyTone:'full-dark'});
     assert.ok(both.static.includes(longRules));

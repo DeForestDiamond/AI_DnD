@@ -13,6 +13,7 @@ import { useCharacter, modStr, statMod, calcAC, equippableInSlot, allItems, leve
 import { useVoice } from './hooks/useVoice.js';
 import { useSave } from './hooks/useSave.js';
 import { useGame, buildSystemPrompt, buildSystemPromptSonnet, buildSystemPromptGpt, buildSystemPromptSol, buildSystemPromptTerra, buildSystemPromptGrok43, buildSystemPromptGrok46, cleanDisplayText, MODEL_CONFIGS } from './hooks/useGame.js';
+import { isDMClarification } from './helpers/dmQuestion.js';
 import { rollAntagonist, rollArc, makeArc, antagonistsForLevel, encounterChance, rollEncounterDirective, rollCustomEncounter, PACING_ORDER } from './constants/encounters.js';
 import { fixedArcLocationFor } from './constants/encounters/arcLocations.js';
 import { Sidebar, resetCraftingPanels } from './components/Sidebar.jsx';
@@ -690,17 +691,17 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
     // Detect "please continue" — skip attack context, inject resume instruction
     const isContinue = /^\s*(please\s+)?(continue|finish|go on|keep going|finish the scene|resume|you got cut off|message got cut off|got cut off|finish the story|finish that|finish your)\b/i.test(userMsg.trim());
 
-    // Build attack context if player is attacking (skip for continue requests)
-    const { context: actionCtx, rollResult: actionRoll } = isContinue
+    const skipAutomaticRolls = isContinue || isDMClarification(userMsg);
+    const { context: actionCtx, rollResult: actionRoll } = skipAutomaticRolls
       ? { context: '', rollResult: null }
       : buildActionContext(userMsg, log);
 
     // ── Encounter clock ──────────────────────────────────────────────────────
     // The app decides WHEN an encounter fires and WHAT it is; the DM only narrates.
     // Skips turns where the player is already attacking (don't stack chaos).
-    let encounterCtx = isContinue ? '' : rollCustomEncounter(charRef.current.customEncounter);
+    let encounterCtx = skipAutomaticRolls ? '' : rollCustomEncounter(charRef.current.customEncounter);
     if (encounterCtx) log('[ENCOUNTER] Custom event rolled for this turn.');
-    if (!isContinue && !actionCtx && !encounterCtx) {
+    if (!skipAutomaticRolls && !actionCtx && !encounterCtx) {
       const chance = encounterChance(turnsSinceEncounter.current, charRef.current.pacing || 'normal');
       if (chance > 0 && Math.random() < chance) {
         const enc = rollEncounterDirective(charRef.current);
@@ -710,7 +711,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
       } else {
         turnsSinceEncounter.current += 1;
       }
-    } else if (!isContinue) {
+    } else if (!skipAutomaticRolls) {
       turnsSinceEncounter.current += 1;
     }
 

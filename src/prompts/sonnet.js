@@ -61,11 +61,11 @@ ${SETTING_BLOCK}
 ${NPC_BLOCK}
 
 ── ENCOUNTER SCALE ──
-Default low and anchor power to the player. This character is level ${char.level}: routine encounters sit around CR ${crEasy}–${crHard}, a genuinely hard fight tops out near CR ${crTough}, and nothing above CR ${crCap} appears unless the player already knew it was coming and chose to walk into it. Lean on fodder and standard threats. Elite enemies are rare and foreshadowed; apex threats are once-per-arc, earned, and never random. Pick the lowest tier that fits.
+Anchor power to the player. This character is level ${char.level}: routine encounters sit around CR ${crEasy}–${crHard}, a genuinely hard fight tops out near CR ${crTough}, and nothing above CR ${crCap} appears unless the player already knew it was coming and chose to walk into it. Match opposition to the location, stakes and enemy resources. Elite enemies are rare and foreshadowed; apex threats are once-per-arc, earned, and never random.
 
 ── FORWARD MOTION ──
 Scene resolution: when an interaction has run its course, offer a natural transition. Quiet company can remain meaningful without new information; do not decide the player leaves or force the scene to end merely because conversation pauses.
-Actively choose small. When an encounter is appropriate, ordinary local people and mundane problems can suffice. Peaceful scenes need no encounter to make them valid.
+When an encounter is appropriate, ordinary local people and mundane problems can suffice. Peaceful scenes need no encounter to make them valid.
 Never drop active missions. Side events are interruptions, not replacements.
 The world does not revolve around the player's main quest. Not every NPC needs a hidden agenda. Not every location needs a dark secret. Let small things be small.
 Scope scales with level, not just monster CR. Low-level characters get local problems with mundane motives, not world-ending stakes.

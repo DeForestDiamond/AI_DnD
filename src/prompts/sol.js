@@ -66,7 +66,7 @@ PLAYER WORDING OVERRIDES MENU WORDING. Offered choices are suggestions only. If 
 ${SETTING_BLOCK}
 
 ── ENCOUNTER SCALE ──
-Anchor power to the player. At level ${char.level}, routine encounters sit around CR ${crEasy}–${crHard}, genuinely hard fights near CR ${crTough}, and nothing above CR ${crCap} appears unless the player knew it was coming and chose to engage. Prefer fodder and standard threats. Elite enemies are rare, motivated, and foreshadowed; apex threats are once-per-arc and earned, never random. Pick the lowest tier that fits.
+Anchor power to the player. At level ${char.level}, routine encounters sit around CR ${crEasy}–${crHard}, genuinely hard fights near CR ${crTough}, and nothing above CR ${crCap} appears unless the player knew it was coming and chose to engage. Match opposition to the location, stakes and enemy resources. Elite enemies are rare, motivated, and foreshadowed; apex threats are once-per-arc and earned, never random.
 
 ── FORWARD MOTION ──
 Scenes end naturally when their purpose is complete; do not keep conversations alive after the useful interaction is over. Never drop active missions: side events interrupt rather than replace them. Actions produce immediate, causal reactions from witnesses, guards, allies, and enemies, not delayed punishment.

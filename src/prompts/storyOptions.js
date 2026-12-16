@@ -47,11 +47,10 @@ export const applyStoryOptions = (prompt, char) => {
     text = text.replace(/Do not escalate merely to vary the scene\./g, '');
   }
   if (hasOpenStoryScale(char)) {
-    text = text.replace(/── ENEMY POWER — DEFAULT LOW ──[\s\S]*?(?=── ENEMY FLAVOR)/g, '');
+    text = text.replace(/── ENEMY POWER ──[\s\S]*?(?=── ENEMY FLAVOR)/g, '');
     text = text.replace(/── ENCOUNTER SCALE ──\n[^\n]*/g, '');
     text = text.replace(/^STORY SCOPE:.*$/gm, '');
     text = text.replace(/^Scope scales with level,.*$/gm, '');
-    text = text.replace(/^Actively choose small\..*$/gm, '');
     text = text.replace(/^RETIRED ENEMY FLAVOR.*$/gm, '');
     text = text.replace(/Scale the threat to established scope; a village can fall without summoning a god or revealing an even greater evil\./g, '');
   }
