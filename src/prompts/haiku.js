@@ -11,7 +11,7 @@ import { worldPressureContext } from '../helpers/worldPressures.js';
 import { hasConnectedArc } from '../helpers/storyOptions.js';
 import { CONNECTED_ARC_RULES } from './connectedArc.js';
 import { WORLD_ACTION_BLOCK, WORLD_DYNAMICS_BLOCK } from './worldDynamics.js';
-import { getMainWeapon, effectiveStats, calcAC, profBonus, allItems, effectiveMaxHp, modStr } from '../hooks/useCharacter.js';
+import { getMainWeapon, effectiveStats, armorClassProfile, armorClassContext, profBonus, allItems, effectiveMaxHp, modStr } from '../hooks/useCharacter.js';
 import { coinsToString } from '../constants/currency.js';
 import { RACE_TRAIT_STRINGS } from '../constants/raceTraits.js';
 import { subclassPromptLines } from '../constants/subclasses.js';
@@ -33,7 +33,8 @@ export const buildSystemPrompt = (char) => {
   const crTough = `${lvl + 1}`;
   const crCap   = `${lvl + 3}`;
   const effStats    = effectiveStats(char.stats, char.slots, char.items || {});
-  const ac          = calcAC(char.slots, char.stats, char.items || {});
+  const acProfile   = armorClassProfile(char);
+  const ac          = acProfile.ac;
   const pb          = profBonus(char.level);
   const weapon      = getMainWeapon(char.slots, char.stats, char.items || {});
   const classLevels = char.classLevels || { [char.cls?.name]: char.level };
@@ -229,7 +230,7 @@ When the player resolves the central threat, honor that ending and give room for
 CHARACTER: ${char.name} | ${char.race?.name} ${classDesc} | Total Level ${char.level} | ${char.xp||0} XP
 STATS: STR ${effStats.str}(${modStr(effStats.str)}) DEX ${effStats.dex}(${modStr(effStats.dex)}) CON ${effStats.con}(${modStr(effStats.con)}) INT ${effStats.int}(${modStr(effStats.int)}) WIS ${effStats.wis}(${modStr(effStats.wis)}) CHA ${effStats.cha}(${modStr(effStats.cha)})
 COMBAT: Hit Points ${char.hp}/${effectiveMaxHp(char)} | Armor Class ${ac} | Proficiency Bonus +${pb} | Weapon: ${weaponLine}${naturalLine ? ` | Natural: ${naturalLine}` : ''}${sneakLine}${focusLine}
-COINS: ${coinsToString(char.coins)}  (equipped gear, inventory and item descriptions are listed above)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${playstyle}${beastheartContext(char)}${bindingContext(char)}${clericDeity}${raceContext}${subclassPromptLines(char)}${worldPressureContext(char)}${arcContext(char)}
+COINS: ${coinsToString(char.coins)}  (equipped gear, inventory and item descriptions are listed above)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${playstyle}${beastheartContext(char)}${bindingContext(char)}${armorClassContext(char,acProfile)}${clericDeity}${raceContext}${subclassPromptLines(char)}${worldPressureContext(char)}${arcContext(char)}
 
 ${directivesBlock(char)}
 

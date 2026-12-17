@@ -1109,6 +1109,16 @@ const CATALOG = {
   },
 };
 
+// Permanent racial AC mechanics, separate from temporary transformations.
+// A natural armor formula replaces the ordinary base; it is not an additive bonus.
+export const RACIAL_AC = Object.freeze({
+  Lizardfolk:{base:13,ability:'dex'},
+  'Thri-kreen':{base:13,ability:'dex'},
+  Autognome:{base:13,ability:'dex'},
+  Loxodon:{base:12,ability:'con'},
+  Tortle:{base:17,ability:null,noWornArmor:true},
+  Warforged:{bonus:1},
+});
 // The catalogue is authoritative; compatibility views are derived, not maintained separately.
 export const RACES = Object.entries(CATALOG).map(([name, {traits, family, ancestry, ...metadata}]) => ({
   ...metadata, name, family:family || name, ancestry:ancestry || null,

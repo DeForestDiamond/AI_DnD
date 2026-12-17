@@ -429,7 +429,7 @@ export const SPELL_INFO = {
 
   // ── Barbarian ──────────────────────────────────────────────────────────────
   'Rage':                  { role:'damage',  desc:'Bonus damage on Strength attacks, advantage on Strength checks and saves, and resistance to bludgeoning, piercing and slashing.' },
-  'Unarmored Defense':     { role:'defense', desc:'With no armour, your AC is 10 plus Dexterity plus Constitution.' },
+  'Unarmored Defense':     { role:'defense', desc:'Barbarian: without armor, AC is 10 + Dexterity + Constitution (shield allowed). Monk: without armor or shield, AC is 10 + Dexterity + Wisdom. These are alternative base formulas; the app uses the highest eligible formula.' },
   'Reckless Attack':       { role:'damage',  desc:'Advantage on your Strength attacks this turn — and everything has advantage against you until your next.' },
   'Danger Sense':          { role:'defense', desc:'Advantage on Dexterity saves against effects you can see, like traps and spells.' },
   'Bear Totem - Resistance to all damage while raging': { role:'defense', desc:'While raging you resist every damage type except psychic.' },
@@ -558,7 +558,7 @@ export const SPELL_INFO = {
 
   // ── Monk and Illrigger: entries added in the ten-tier respread ─────────────
   'Martial Arts': { role:'damage', desc:'Unarmed strikes and monk weapons use Dexterity, deal a scaling die, and grant a bonus-action strike.' },
-  'Unarmored Defense':               { role:'defense', desc:'With no armour or shield, your AC is 10 plus Dexterity plus Wisdom.' },
+  'Unarmored Defense':               { role:'defense', desc:'Monk: without armor or shield, AC is 10 + Dexterity + Wisdom. Barbarian: without armor, AC is 10 + Dexterity + Constitution (shield allowed). These are alternative base formulas; the app uses the highest eligible formula.' },
   'Unarmored Movement': { role:'utility', desc:'Extra speed unarmoured, and at higher levels you run up walls and across water.' },
   'Perfect Self': { role:'utility', desc:'Roll initiative with no ki remaining and you regain four points.' },
   "Infernal Ascendancy": { role:'damage', desc:'The borrowed power stops being borrowed. Your interdicts, chains and hellfire no longer answer to anyone.' },

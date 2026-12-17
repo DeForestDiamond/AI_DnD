@@ -9,7 +9,7 @@ import { colors, fonts, btn } from '../../styles/theme.js';
 import { SLOTS } from '../../constants/items.js';
 import { STAT_NAMES } from '../../constants/classes.js';
 import {
-  statMod, modStr, profBonus, calcAC, getMainWeapon, effectiveStats,
+  statMod, modStr, profBonus, armorClassProfile, armorClassBreakdown, getMainWeapon, effectiveStats,
   equippableInSlot, skillBonuses, effectiveMaxHp, gearHpBonus,
 } from '../../hooks/useCharacter.js';
 import { SKILL_ABILITY, SKILL_LIST } from '../../hooks/useGame.js';
@@ -49,7 +49,8 @@ export function CharacterPanel({
   const subclassFeatures=Object.entries(character.subclasses||{}).flatMap(([cls,sub])=>subclassFeaturesAtLevel(cls,sub,classLevels[cls]||0).map(f=>({...f,cls,sub})));
   const effStats = character.stats.dex ? effectiveStats(character.stats, character.slots, character.items||{}) : character.stats;
   const gearSkills = skillBonuses(character.slots, character.items || {});
-  const ac = character.stats.dex ? calcAC(character.slots, character.stats, character.items||{}) : '—';
+  const acProfile = character.stats.dex ? armorClassProfile(character) : null;
+  const ac = acProfile?.ac ?? '—';
   const weapon = character.stats.dex ? getMainWeapon(character.slots, character.stats, character.items||{}) : null;
   const pb = profBonus(character.level);
   const naturalAttacks = getNaturalAttacks(character);
@@ -98,6 +99,11 @@ export function CharacterPanel({
       {statBox('PROF BONUS', `+${pb}`)}
     </div>
 
+    {acProfile && <details style={{fontSize:11,color:colors.textFaint,lineHeight:1.4,marginTop:-4}}>
+      <summary style={{cursor:'pointer'}}>{acProfile.source} · AC breakdown</summary>
+      <div style={{padding:'4px 0',overflowWrap:'anywhere'}}>{armorClassBreakdown(acProfile)}</div>
+      {acProfile.candidates.length>1&&<div>Alternative bases: {acProfile.candidates.filter(c=>c!==acProfile&&c.source!==acProfile.source).map(c=>c.source+' '+c.base).join('; ')}. Only one applies.</div>}
+    </details>}
     {weapon && (
       <div style={{background:colors.bgDark,border:`1px solid ${colors.borderDim}`,borderRadius:4,padding:'6px 8px'}}>
         {sectionLabel('WEAPON')}

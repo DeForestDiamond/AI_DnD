@@ -8,7 +8,7 @@ import { grantedSubclassMagic, subclassChoicesContext } from '../constants/abili
 import { arcContext } from './arcPacing.js';
 import { worldPressureContext } from '../helpers/worldPressures.js';
 import { INTERDICT_BOONS, normalizeInterdictAbilities } from '../constants/interdictBoons.js';
-import { getMainWeapon, effectiveStats, calcAC, profBonus, allItems, effectiveMaxHp, modStr } from '../hooks/useCharacter.js';
+import { getMainWeapon, effectiveStats, armorClassProfile, armorClassContext, profBonus, allItems, effectiveMaxHp, modStr } from '../hooks/useCharacter.js';
 import { coinsToString } from '../constants/currency.js';
 import { RACE_TRAIT_STRINGS } from '../constants/raceTraits.js';
 import { subclassPromptLines } from '../constants/subclasses.js';
@@ -58,7 +58,8 @@ export const playstyleLine = (char) => {
 // dynamic = HP, stats, inventory, equipped, gold, location — changes every message
 export const buildCharBlock = (char) => {
   const effStats    = effectiveStats(char.stats, char.slots, char.items || {});
-  const ac          = calcAC(char.slots, char.stats, char.items || {});
+  const acProfile   = armorClassProfile(char);
+  const ac          = acProfile.ac;
   const pb          = profBonus(char.level);
   const weapon      = getMainWeapon(char.slots, char.stats, char.items || {});
   const classLevels = char.classLevels || { [char.cls?.name]: char.level };
@@ -145,7 +146,7 @@ Level ${char.level} | ${char.xp||0} XP | Coins: ${coinsToString(char.coins)}
 HP: ${char.hp}/${effectiveMaxHp(char)} | AC: ${ac} | Proficiency: +${pb}
 Stats: Strength ${effStats.str}(${modStr(effStats.str)}) Dexterity ${effStats.dex}(${modStr(effStats.dex)}) Constitution ${effStats.con}(${modStr(effStats.con)}) Intelligence ${effStats.int}(${modStr(effStats.int)}) Wisdom ${effStats.wis}(${modStr(effStats.wis)}) Charisma ${effStats.cha}(${modStr(effStats.cha)})
 Weapon: ${weaponLine}${naturalLine ? ` | Natural: ${naturalLine}` : ''}${sneakLine}${focusLine}
-(Equipped gear, inventory and item descriptions are listed above.)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${worldPressureContext(char)}${arcLine}${beastheartContext(char)}${bindingContext(char)}`;
+(Equipped gear, inventory and item descriptions are listed above.)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${worldPressureContext(char)}${arcLine}${beastheartContext(char)}${bindingContext(char)}${armorClassContext(char,acProfile)}`;
 
   return { staticPart, dynamicPart, gearBlock, itemsBlock };
 };

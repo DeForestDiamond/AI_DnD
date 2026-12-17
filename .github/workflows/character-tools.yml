@@ -22,6 +22,8 @@ on:
       - 'src/helpers/bindings.js'
       - 'src/components/sidebar/BindingsPanel.jsx'
       - 'tests/bindings.test.mjs'
+      - 'tests/armorClass.test.mjs'
+      - 'src/hooks/character/items.js'
       - 'tests/bindings.browser.mjs'
       - 'src/constants/skillTraining.js'
       - 'src/helpers/skillTraining.js'
@@ -57,6 +59,8 @@ on:
       - 'src/helpers/bindings.js'
       - 'src/components/sidebar/BindingsPanel.jsx'
       - 'tests/bindings.test.mjs'
+      - 'tests/armorClass.test.mjs'
+      - 'src/hooks/character/items.js'
       - 'tests/bindings.browser.mjs'
       - 'src/constants/skillTraining.js'
       - 'src/helpers/skillTraining.js'
@@ -83,7 +87,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/bindings.test.mjs tests/skillTraining.test.mjs tests/abilityExpansion.test.mjs tests/classExpansion.test.mjs tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
+      - run: node --test tests/armorClass.test.mjs tests/bindings.test.mjs tests/skillTraining.test.mjs tests/abilityExpansion.test.mjs tests/classExpansion.test.mjs tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Mobile and desktop character workflows

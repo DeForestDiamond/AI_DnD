@@ -1,3 +1,4 @@
+import { RACIAL_AC } from '../../constants/raceTraits.js';
 import { unarmedDamageType } from '../../utils/unarmedDamage.js';
 import { hasFeat } from '../../constants/feats.js';
 import { normalizeWeaponDamage } from '../../utils/weaponDamage.js';
@@ -114,28 +115,67 @@ export const skillBonuses = (slots, customItems) => {
   return out;
 };
 
-export const calcAC = (slots, baseStats, customItems) => {
-  const db      = allItems(customItems);
-  const stats   = effectiveStats(baseStats, slots, customItems);
-  const dexMod  = statMod(stats.dex);
-  const armorData = slots.armor ? db[slots.armor] : null;
-  let ac = 10 + dexMod;
-  if (armorData?.type === 'armor') {
-    ac = armorData.ac;
-    if (armorData.dexBonus) ac += armorData.maxDex != null ? Math.min(dexMod, armorData.maxDex) : dexMod;
+// Shared, pure character AC resolver. The same result is used by the sheet
+// and all DM providers. Alternative base formulas never add together.
+// This game's multiclass rules choose the highest currently eligible formula.
+export function armorClassProfile(char) {
+  const slots=char.slots||{},db=allItems(char.items||{});
+  const stats=effectiveStats(char.stats||{},slots,char.items||{});
+  const dex=statMod(stats.dex),con=statMod(stats.con),wis=statMod(stats.wis);
+  const race=typeof char.race==='string'?char.race:char.race?.name;
+  const racial=Object.hasOwn(RACIAL_AC,race)?RACIAL_AC[race]:null;
+  const levels=Object.keys(char.classLevels||{}).length?char.classLevels:
+    char.cls?.name?{[char.cls.name]:char.level||1}:{};
+  const body=slots.armor?db[slots.armor]:null;
+  const ignoredArmor=!!(racial?.noWornArmor&&body?.type==='armor');
+  const armor=body?.type==='armor'&&!ignoredArmor?body:null;
+  const off=slots.offhand?db[slots.offhand]:null;
+  const shield=off?.type==='shield'?off:null;
+  const candidates=[];
+  const add=(source,formula,base)=>candidates.push({source,formula,base});
+  if(armor){
+    const dexPart=armor.dexBonus?(armor.maxDex!=null?Math.min(dex,armor.maxDex):dex):0;
+    const base=Number.isFinite(armor.ac)?armor.ac:10;
+    add(slots.armor,base+(armor.dexBonus?(armor.maxDex!=null?' + DEX (max '+armor.maxDex+')':' + DEX'):''),base+dexPart);
+  }else{
+    if(!racial?.noWornArmor)add('Unarmored','10 + DEX',10+dex);
+    if(racial?.base!=null)add(race+' natural armor',String(racial.base)+(racial.ability?' + '+racial.ability.toUpperCase():''),racial.base+(racial.ability?statMod(stats[racial.ability]):0));
+    if(levels.Barbarian>=1)add('Barbarian Unarmored Defense','10 + DEX + CON',10+dex+con);
+    if(levels.Pugilist>=1&&!shield)add('Pugilist Iron Chin','10 + DEX + CON',10+dex+con);
+    if(levels.Monk>=1&&!shield)add('Monk Unarmored Defense','10 + DEX + WIS',10+dex+wis);
+    if(levels.Sorcerer>=1&&char.subclasses?.Sorcerer==='Draconic Bloodline')add('Draconic Resilience','13 + DEX',13+dex);
   }
-  const offData = slots.offhand ? db[slots.offhand] : null;
-  if (offData?.type === 'shield') ac += offData.ac ?? 2;
-  Object.values(slots).forEach(name => {
-    if (!name) return;
-    const d = db[name];
-    // AC bonuses from any equipped item, including the worn armour itself: its
-    // base AC comes from the `ac` field, so an ac:N in its bonuses is a genuine
-    // addition (masterwork, reinforcement) rather than a duplicate of the base.
-    if (d?.bonuses?.ac) ac += d.bonuses.ac;
-  });
-  return ac;
-};
+  // Prefer the named feature on ties so the sheet explains its actual benefit.
+  const selected=candidates.reduce((best,next)=>next.base>=best.base?next:best);
+  const modifiers=[];
+  const bonus=(source,value)=>{if(Number.isFinite(value)&&value!==0)modifiers.push({source,value});};
+  if(shield)bonus(slots.offhand,shield.ac??2);
+  bonus(race+' Integrated Protection',racial?.bonus);
+  // Existing item bonuses stack independently with the selected base formula.
+  for(const [slot,name] of Object.entries(slots)){
+    if(!name||(slot==='armor'&&ignoredArmor))continue;
+    bonus(name+' AC bonus',db[name]?.bonuses?.ac);
+  }
+  const styles=char.abilities?.martial||[];
+  if(armor&&styles.includes('Fighting Style - Defense')&&['Fighter','Paladin','Ranger'].some(cls=>levels[cls]>=1))bonus('Defense fighting style',1);
+  if(armor&&levels.Warden>=3&&char.subclasses?.Warden==='Stonewarden')bonus('Stonewarden',1);
+  if(armor&&armor.dexBonus===false&&levels.Cleric>=3&&char.subclasses?.Cleric==='Forge Domain')bonus('Soul of the Forge',1);
+  return {...selected,candidates,modifiers,ignoredArmor,ac:selected.base+modifiers.reduce((sum,m)=>sum+m.value,0)};
+}
+// Preserve the existing three-argument API for older callers; character-aware
+// callers supply the full sheet to resolve class and racial defenses.
+export const calcAC=(slots,baseStats,customItems,char={})=>armorClassProfile({...char,slots,stats:baseStats,items:customItems}).ac;
+
+export function armorClassBreakdown(profile){
+  return profile.source+' ('+profile.formula+' = '+profile.base+')'+profile.modifiers.map(m=>' '+(m.value>=0?'+':'−')+Math.abs(m.value)+' '+m.source).join('')+(profile.ignoredArmor?' (worn armor cannot benefit a Tortle)':'');
+}
+export function armorClassContext(char,profile=armorClassProfile(char)){
+  // Normal characters need no extra prompt text; avoid expanding every request.
+  const special=profile.candidates.some(c=>c.source==='Draconic Resilience'||c.source.includes('Unarmored Defense')||c.source.includes('Iron Chin')||c.source.includes('natural armor'))||
+    profile.modifiers.some(m=>['Defense fighting style','Stonewarden','Soul of the Forge'].includes(m.source)||m.source.endsWith('Integrated Protection'))||profile.ignoredArmor;
+  if(!special)return '';
+  return '\nAC calculation: '+armorClassBreakdown(profile)+'. The displayed AC already includes this base formula and listed permanent modifiers. Do not stack alternative formulas or re-add included bonuses. Temporary forms, spells and situational reactions remain DM-adjudicated.';
+}
 
 export const getWeaponInSlot = (slots, stats, customItems, slot = 'mainhand') => {
   const db        = allItems(customItems);
