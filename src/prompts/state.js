@@ -2,7 +2,7 @@ import { naturalAttackLine } from '../helpers/naturalAttacks.js';
 import { expansionClassContext, EXPANSION_CLASSES } from '../constants/expansionClasses.js';
 import { beastheartContext } from '../helpers/beastheart.js';
 import { featsContext } from '../constants/feats.js';
-import { grantedSubclassMagic } from '../constants/abilities.js';
+import { grantedSubclassMagic, subclassChoicesContext } from '../constants/abilities.js';
 import { arcContext } from './arcPacing.js';
 import { worldPressureContext } from '../helpers/worldPressures.js';
 import { INTERDICT_BOONS, normalizeInterdictAbilities } from '../constants/interdictBoons.js';
@@ -125,6 +125,7 @@ export const buildCharBlock = (char) => {
     abilities.subclassOptions?.Sorcerer?.affinity ? `Divine Soul affinity: ${abilities.subclassOptions.Sorcerer.affinity}` : '',
     abilities.subclassOptions?.Druid?.land ? `Circle of the Land terrain: ${abilities.subclassOptions.Druid.land}` : '',
     abilities.interdictBoons?.length ? `Interdict Boons (Baleful Interdict upgrades, not spells): ${abilities.interdictBoons.map(name => `${name}${INTERDICT_BOONS[name] ? ': ' + INTERDICT_BOONS[name].desc : ''}`).join('; ')}` : '',
+    subclassChoicesContext(char) ? `Subclass choices: ${subclassChoicesContext(char)}` : '',
     abilities.martial?.length   ? `Techniques: ${abilities.martial.join(', ')}` : '',
     abilities.cantrips?.length  ? `Cantrips: ${abilities.cantrips.join(', ')}` : '',
     abilities.spells?.length    ? `Spells: ${abilities.spells.join(', ')}` : '',

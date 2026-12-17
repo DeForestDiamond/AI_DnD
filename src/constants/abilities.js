@@ -1,6 +1,8 @@
+import { subclassChoiceFields, validSubclassChoices } from './subclassChoices.js';
+import { expansionCoreTechniques } from './expansionClasses.js';
 import { EXPANSION_ABILITIES } from './expansionClasses.js';
 import { BEASTHEART_ABILITIES } from './beastheart.js';
-import { SUBCLASS_CASTERS, SUBCLASS_EXPANDED_SPELLS, subclassBonusSpells, spellsThrough } from './subclassAbilities.js';
+import { SUBCLASS_CASTERS, expandedSubclassSpells, subclassBonusSpells, spellsThrough } from './subclassAbilities.js';
 // ── Class abilities by level ───────────────────────────────────────────────────
 // Defines what spells, cantrips, and infusions are available per class per level
 
@@ -489,7 +491,7 @@ export const SUBCLASS_SPELL_ACCESS = {
   Sorcerer: { 'Divine Soul': 'Cleric' },
 };
 
-export const getAvailableAbilities = (className, level, deity = null, subclass = null) => {
+export const getAvailableAbilities = (className, level, deity = null, subclass = null, options = {}) => {
   const cls = CLASS_ABILITIES[className];
   if (!cls) return { cantrips: [], spells: [], martial: [], infusions: [] };
   // Show all spells unlocked at or below current level
@@ -514,7 +516,7 @@ export const getAvailableAbilities = (className, level, deity = null, subclass =
     subclassCantrips.push(...(source.cantrips || []));
     spells.push(...spellsThrough(source.spells, tier));
   }
-  spells.push(...spellsThrough(SUBCLASS_EXPANDED_SPELLS[className]?.[subclass], level));
+  spells.push(...expandedSubclassSpells(className, subclass, level, options));
 
   const domainCantrips = [];
   // Cleric - merge deity domain spells
@@ -570,6 +572,53 @@ export const availableMagicalSecrets = level => [...new Set(Object.values(CLASS_
 export function grantedSubclassMagic(char) {
   const levels = char.classLevels || { [char.cls?.name]: char.level };
   const options = char.abilities?.subclassOptions || {};
-  return Object.entries(char.subclasses || {}).flatMap(([cls, sub]) =>
-    subclassBonusSpells(cls, sub, levels[cls] || 0, options[cls] || {}).map(name => ({name, cls, sub})));
+  return Object.entries(char.subclasses || {}).flatMap(([cls, sub]) => {
+    const level=levels[cls] || 0, opts=options[cls] || {};
+    const valid=validSubclassChoices(cls,sub,level,CLASS_ABILITIES,opts);
+    const chosen=subclassChoiceFields(cls,sub,level,CLASS_ABILITIES).filter(f=>f.magic&&valid[f.key]).map(f=>valid[f.key]);
+    return [...new Set([...subclassBonusSpells(cls,sub,level,opts),...chosen])].map(name=>({name,cls,sub}));
+  });
+}
+
+export function characterSubclassChoiceFields(char) {
+  const levels=char.classLevels || {[char.cls?.name]:char.level};
+  return Object.entries(char.subclasses||{}).flatMap(([cls,sub])=>subclassChoiceFields(cls,sub,levels[cls]||0,CLASS_ABILITIES).map(f=>({...f,cls,sub})));
+}
+export function subclassChoicesContext(char) {
+  const levels=char.classLevels||{[char.cls?.name]:char.level};
+  return Object.entries(char.subclasses||{}).flatMap(([cls,sub])=>{
+    const lvl=levels[cls]||0;
+    const fields=subclassChoiceFields(cls,sub,lvl,CLASS_ABILITIES);
+    const valid=validSubclassChoices(cls,sub,lvl,CLASS_ABILITIES,char.abilities?.subclassOptions?.[cls]);
+    return fields.filter(f=>valid[f.key]).map(f=>cls+' '+f.label+': '+valid[f.key]);
+  }).join('; ');
+}
+export function abilityReviewNeeded(char,previous=null) {
+  const levels=char.classLevels||{[char.cls?.name]:char.level};
+  const selected=char.abilities||{};
+  const grants=new Set(grantedSubclassMagic(char).map(x=>x.name));
+  const auto=new Set(expansionCoreTechniques(char));
+  if(characterSubclassChoiceFields(char).some(f=>!f.values.includes(selected.subclassOptions?.[f.cls]?.[f.key])))return true;
+  if(Object.entries(levels).some(([cls,lvl])=>previous && lvl>(previous.classLevels?.[cls]||0)))return true;
+  const totals={cantrips:0,spells:0,martial:0,infusions:0};
+  const choices={cantrips:new Set(),spells:new Set(),martial:new Set(),infusions:new Set()};
+  for(const [cls,lvl] of Object.entries(levels)){
+    const sub=char.subclasses?.[cls];
+    const counts=getAbilityCounts(cls,lvl,sub);
+    const avail=getAvailableAbilities(cls,lvl,['Cleric','Warlock'].includes(cls)?char.deity?.name:null,sub,selected.subclassOptions?.[cls]);
+    for(const key of Object.keys(totals)){
+      totals[key]+=counts[key]||0;
+      for(const name of avail[key]||[])choices[key].add(name);
+    }
+  }
+  for(const key of Object.keys(totals)){
+    const free=key==='martial'?auto:grants;
+    const known=new Set((selected[key]||[]).filter(name=>choices[key].has(name)&&!free.has(name)));
+    const freeCount=[...choices[key]].filter(name=>free.has(name)).length;
+    const target=Math.min(Math.max(0,totals[key]-(key==='martial'?freeCount:0)),choices[key].size-freeCount);
+    // Initial review only, not an unavoidable popup on every load when a
+    // player deliberately leaves some picks unused.
+    if(target>0&&known.size===0&&!(selected.reviewedLevels&&Object.entries(levels).every(([cls,lvl])=>selected.reviewedLevels[cls]>=lvl)))return true;
+  }
+  return false;
 }

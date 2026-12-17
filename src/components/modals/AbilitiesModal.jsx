@@ -1,3 +1,4 @@
+import { expansionCoreTechniques } from '../../constants/expansionClasses.js';
 import { BeastheartBondFields } from '../BeastheartBondFields.jsx';
 import { bondedCompanion } from '../../helpers/beastheart.js';
 import { PRIMAL_EXPLOITS } from '../../constants/beastheart.js';
@@ -7,7 +8,7 @@ import { INTERDICT_BOONS, interdictBoonCount, availableInterdictBoons, normalize
 import { useRef, useState } from 'react';
 import { colors, fonts, btn } from '../../styles/theme.js';
 import { SPELL_INFO, ROLES, ROLE_ORDER } from '../../constants/spellInfo.js';
-import { getAvailableAbilities, getAbilityCounts, magicalSecretsCount, availableMagicalSecrets, grantedSubclassMagic } from '../../constants/abilities.js';
+import { getAvailableAbilities, getAbilityCounts, magicalSecretsCount, availableMagicalSecrets, grantedSubclassMagic, characterSubclassChoiceFields } from '../../constants/abilities.js';
 import { RACE_TRAITS } from '../../constants/raceTraits.js';
 import { SUBCLASSES } from '../../constants/subclasses.js';
 
@@ -27,6 +28,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
     .map(([cls, sub]) => ({ cls, sub, data: SUBCLASSES[cls]?.[sub] }))
     .filter(x => x.data);
 
+  const automaticTechniques = new Set(expansionCoreTechniques(character));
   const [selected, setSelected] = useState({
     ...existing,
     interdictBoons: [...(existing.interdictBoons || [])],
@@ -34,7 +36,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
     subclassOptions: existing.subclassOptions || {},
     cantrips:  [...(existing.cantrips  || [])],
     spells:    [...(existing.spells    || [])],
-    martial:   [...(existing.martial   || [])],
+    martial:   [...new Set([...(existing.martial || []),...automaticTechniques])],
     infusions: [...(existing.infusions || [])],
   });
   const boonSectionRef = useRef(null);
@@ -43,7 +45,8 @@ export function AbilitiesModal({ character, onSave, onClose }) {
   const [showSubclass, setShowSubclass] = useState(false);
   const [showGrantedMagic, setShowGrantedMagic] = useState(false);
   const [showSubclassOptions, setShowSubclassOptions] = useState(true);
-  const hasSubclassOptions = character.subclasses?.Sorcerer === 'Divine Soul' || character.subclasses?.Druid === 'Circle of the Land';
+  const extraChoiceFields = characterSubclassChoiceFields(character);
+  const hasSubclassOptions = extraChoiceFields.length>0 || character.subclasses?.Sorcerer === 'Divine Soul' || character.subclasses?.Druid === 'Circle of the Land';
   const sectionHeading = {fontFamily:fonts.display,fontSize:10,color:colors.gold,letterSpacing:2,marginBottom:6,display:'flex',justifyContent:'space-between',alignItems:'center',cursor:'pointer',userSelect:'none',background:'transparent',border:0,padding:0,width:'100%',textAlign:'left'};
   const optionSelect = {display:'block',width:'100%',boxSizing:'border-box',marginTop:6,background:colors.bgDark,border:`1px solid ${colors.borderDim}`,borderRadius:4,padding:'8px 10px',color:colors.textDim,fontFamily:fonts.body,fontSize:13,colorScheme:'dark'};
 
@@ -60,7 +63,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
     totals.infusions += counts.infusions;
     // Pass deity name for Cleric and Warlock (patron system)
     const deity = (cls === 'Cleric' || cls === 'Warlock') ? deityName : null;
-    const avail = getAvailableAbilities(cls, lvl, deity, character.subclasses?.[cls]);
+    const avail = getAvailableAbilities(cls, lvl, deity, character.subclasses?.[cls], selected.subclassOptions?.[cls]);
     avail.cantrips.forEach(s  => available.cantrips.add(s));
     avail.spells.forEach(s    => available.spells.add(s));
     (avail.martial||[]).forEach(s => available.martial.add(s));
@@ -80,8 +83,10 @@ export function AbilitiesModal({ character, onSave, onClose }) {
   const grantedMagic = grantedSubclassMagic({ ...character, abilities:selected });
   const grantedNames = new Set(grantedMagic.map(x => x.name));
   const selectionCount = (type, names) => names.filter(name => !(['spells','cantrips'].includes(type) && grantedNames.has(name))).length;
+  const choiceError = extraChoiceFields.some(f=>!f.values.includes(selected.subclassOptions?.[f.cls]?.[f.key])) || (character.subclasses?.Cleric==='Arcana Domain' && selected.subclassOptions?.Cleric?.arcanaCantrip1 && selected.subclassOptions.Cleric.arcanaCantrip1===selected.subclassOptions.Cleric.arcanaCantrip2);
   const toggle = (type, name) => {
     setSelected(prev => {
+      if (type === 'martial' && automaticTechniques.has(name)) return prev;
       if (type === 'spells') return toggleSpellChoice(prev, name, available, totals, grantedNames);
       const current = prev[type];
       if (current.includes(name)) {
@@ -135,6 +140,13 @@ export function AbilitiesModal({ character, onSave, onClose }) {
                 <span style={{color:colors.textGhost}}>{showSubclassOptions ? '▲' : '▼'}</span>
               </button>
               {showSubclassOptions && <div id="subclass-options">
+          {extraChoiceFields.map(f=><label key={f.cls+f.key} style={{display:'block',color:colors.gold,fontSize:13,marginBottom:12}}>
+              {f.label}
+              <select aria-label={f.label} style={optionSelect} value={selected.subclassOptions[f.cls]?.[f.key] || ''} onChange={e=>{const value=e.target.value;setSelected(prev=>({...prev,subclassOptions:{...prev.subclassOptions,[f.cls]:{...prev.subclassOptions[f.cls],[f.key]:value}}}));}}>
+                <option value="">Choose {f.label.toLowerCase()}</option>
+                {f.values.map(value=><option key={value} value={value}>{value}</option>)}
+              </select>
+            </label>)}
           {character.subclasses?.Sorcerer === 'Divine Soul' && (
             <label style={{display:'block',color:colors.gold,fontSize:13,marginBottom:12}}>
               Divine Soul affinity
@@ -287,7 +299,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
                         color: isSelected ? colors.gold : isDomain ? 'rgba(201,168,76,0.8)' : atMax ? colors.textDead : colors.textFaint,
                         transition:'all 0.15s',
                       }}>
-                      <span>{isDomain ? '✦ ' : ''}{name}{key === 'interdictBoons' ? ` (Lv ${INTERDICT_BOONS[name]?.level || '?'})` : ''}</span>
+                      <span>{isDomain ? '✦ ' : ''}{name}{key==='martial'&&automaticTechniques.has(name)?' · Granted':''}{key === 'interdictBoons' ? ` (Lv ${INTERDICT_BOONS[name]?.level || '?'})` : ''}</span>
                       {choice && (choice.secretEligible || choice.source === 'magicalSecrets') && <span style={{fontSize:10,color:colors.textGhost}}>{choice.source === 'magicalSecrets' ? 'Secret' : choice.source === 'spells' ? 'Class' : choice.classEligible ? 'Class / Secret' : 'Secret'}</span>}
                       {choice?.source && choice.classEligible && (choice.secretEligible || choice.source === 'magicalSecrets') && <button type="button"
                         disabled={choice.source === 'spells' ? !choice.canUseSecret : !choice.canUseClass}
@@ -327,6 +339,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
           ))}
         </div>
 
+        {choiceError && <div role="alert" style={{color:colors.gold,fontSize:12,marginTop:8}}>Complete the subclass choices above (Arcana cantrips must be distinct).</div>}
         {boonError && (
           <div role="alert" style={{color:colors.gold,fontSize:12,lineHeight:1.5,marginTop:12}}>
             {boonError}
@@ -339,8 +352,8 @@ export function AbilitiesModal({ character, onSave, onClose }) {
         <button
           type="button"
           style={{...btn(true),width:'100%',marginTop:12,fontSize:11,opacity:boonError ? 0.45 : 1,cursor:boonError ? 'not-allowed' : 'pointer'}}
-          disabled={!!boonError || !!incompleteBond}
-          onClick={() => { if (!boonError && !incompleteBond) onSave({...selected,subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}, classLevels.Beastheart > 0 ? bond : null); }}>
+          disabled={!!boonError || !!incompleteBond || !!choiceError}
+          onClick={() => { if (!boonError && !incompleteBond && !choiceError) onSave({...selected,reviewedLevels:{...classLevels},subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}, classLevels.Beastheart > 0 ? bond : null); }}>
           Confirm Abilities
         </button>
         {onClose && (

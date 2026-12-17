@@ -1,3 +1,6 @@
+import { expansionCoreTechniques } from '../../constants/expansionClasses.js';
+import { grantedSubclassMagic } from '../../constants/abilities.js';
+import { subclassFeaturesAtLevel } from '../../constants/subclasses.js';
 import { getNaturalAttacks, describeAttackDamage, attackToHit } from '../../helpers/naturalAttacks.js';
 import { useState } from 'react';
 import { colors, fonts, btn } from '../../styles/theme.js';
@@ -36,6 +39,10 @@ export function CharacterPanel({
   onPromoteConstruct,
 }) {
   const [bankDraft, setBankDraft] = useState('');
+  const techniques=[...new Set([...(character.abilities?.martial||[]),...expansionCoreTechniques(character)])];
+  const subclassMagic=grantedSubclassMagic(character);
+  const classLevels=character.classLevels||{[character.cls?.name]:character.level};
+  const subclassFeatures=Object.entries(character.subclasses||{}).flatMap(([cls,sub])=>subclassFeaturesAtLevel(cls,sub,classLevels[cls]||0).map(f=>({...f,cls,sub})));
   const effStats = character.stats.dex ? effectiveStats(character.stats, character.slots, character.items||{}) : character.stats;
   const gearSkills = skillBonuses(character.slots, character.items || {});
   const ac = character.stats.dex ? calcAC(character.slots, character.stats, character.items||{}) : '—';
@@ -195,6 +202,15 @@ export function CharacterPanel({
       })}
     </CollapsibleSection>
 
+    {techniques.length>0 && <CollapsibleSection title="⚔️ TECHNIQUES" count={techniques.length} defaultOpen={false}>
+      {techniques.map(name=><div key={name} style={{fontSize:12,color:colors.textFaint,padding:'2px 0'}}>· {name}</div>)}
+    </CollapsibleSection>}
+    {subclassFeatures.length>0 && <CollapsibleSection title="🧭 SUBCLASS FEATURES" count={subclassFeatures.length} defaultOpen={false}>
+      {subclassFeatures.map((f,i)=><details key={f.cls+f.name+i} style={{fontSize:12,color:colors.textFaint,padding:'2px 0'}}><summary>{f.name} · {f.sub}</summary><div style={{lineHeight:1.5}}>{f.desc}</div></details>)}
+    </CollapsibleSection>}
+    {subclassMagic.length>0 && <CollapsibleSection title="✨ SUBCLASS MAGIC" count={subclassMagic.length} defaultOpen={false}>
+      {subclassMagic.map(({name,cls,sub})=><div key={cls+name} style={{fontSize:12,color:colors.textFaint,padding:'2px 0'}}>· {name} <span style={{color:colors.textGhost}}>({sub})</span></div>)}
+    </CollapsibleSection>}
     {character.abilities && <>
       {character.abilities.cantrips?.length > 0 && (
         <CollapsibleSection title="✨ CANTRIPS" count={character.abilities.cantrips.length} defaultOpen={false}>

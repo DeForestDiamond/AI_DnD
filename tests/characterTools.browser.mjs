@@ -1,3 +1,11 @@
+// Character creation may now request abilities before adventure selection.
+async function dismissCreationReview(page){
+  const confirm=page.getByRole('button',{name:'Confirm Abilities',exact:true});
+  const start=page.getByText('🎲 How should this adventure begin?',{exact:true});
+  // The initial subclass prompt (if any) must be resolved by its own test.
+  await confirm.or(start).first().waitFor();
+  if(await confirm.isVisible()) await page.getByRole('button',{name:'Cancel',exact:true}).click();
+}
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -61,6 +69,7 @@ try {
     await page.getByText('Storm Goliath Barbarian',{exact:true}).waitFor();
     await page.getByPlaceholder("Enter your hero's name...").fill('Storm Test');
     await page.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
+    await dismissCreationReview(page);
     await page.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
     const created=await waitForSaved(page,'Storm Test');
     assert.equal(created.character.race.name,'Storm Goliath');
@@ -81,6 +90,7 @@ try {
       await oathPage.getByText('Human Paladin',{exact:true}).waitFor();
       await oathPage.getByPlaceholder("Enter your hero's name...").fill('Oath Alone');
       await oathPage.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
+      await dismissCreationReview(oathPage);
       await oathPage.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
       const oathSave=await waitForSaved(oathPage,'Oath Alone');
       assert.equal(oathSave.character.deity,null);
@@ -142,6 +152,7 @@ try {
       await page.screenshot({path:`${process.env.CHARACTER_SCREENSHOT_DIR}/character-tools-${width}.png`});
     }
     await open().getByRole('button',{name:'Create character & choose opening',exact:true}).click();
+    await dismissCreationReview(page);
     await page.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
     state=await saved();assert.equal(state.character.name,'Raphael');assert.equal(state.character.race.name,'Elf');assert.equal(state.character.cls.name,'Rogue');
     assert.equal(state.character.level,1);assert.equal(state.character.xp,1400);

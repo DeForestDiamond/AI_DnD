@@ -26,6 +26,15 @@ export const ROLES = {
 export const ROLE_ORDER = ['damage', 'control', 'defense', 'healing', 'utility'];
 
 export const SPELL_INFO = {
+  "Weird": {"role":"control","desc":"Create terrifying visions in a group; affected creatures make Wisdom saves and suffer fear and psychic damage while the spell lasts."},
+  "Wither and Bloom": {"role":"healing","desc":"Necrotic energy harms chosen creatures in a small area while one creature can spend a Hit Die to heal."},
+  "Summon Undead": {"role":"utility","desc":"Call an undead spirit in ghostly, putrid or skeletal form; it obeys commands while concentration lasts."},
+  "Magic Jar": {"role":"control","desc":"Transfer your soul into a container and attempt to possess a humanoid; your original body and the container remain vulnerable."},
+  "Soul Cage": {"role":"utility","desc":"Trap a dying humanoid's soul temporarily and draw limited knowledge, vitality or sensory information from it."},
+  "Sword Burst": {"role":"damage","desc":"Spectral blades strike creatures around you; Dexterity saves avoid the force damage."},
+  "Lightning Lure": {"role":"control","desc":"Pull a creature closer with a lash of lightning on a failed Strength save; it takes lightning damage if pulled within reach."},
+  "Shadow Blade": {"role":"damage","desc":"Conjure a blade of shadow that deals psychic damage and is especially effective in dim light or darkness."},
+  "Summon Fey": {"role":"utility","desc":"Summon a fey spirit in a chosen mood, commanding it while concentrating; subclass free-cast limits still apply."},
   'Fighting Style - Unarmed Fighting': {role:'damage',desc:'Unarmed strikes use 1d6 + STR, or 1d8 + STR when wielding neither a weapon nor shield. On starting your turn grappling a creature, you may deal 1d4 bludgeoning damage to it (DM adjudicated).'},
   ...EXPANSION_ABILITY_INFO,
   'Aura of Vitality': {role:'defense',desc:'Concentrate on a healing aura for up to a minute. A bonus action restores 2d6 HP to a creature in its 30-foot reach.'},

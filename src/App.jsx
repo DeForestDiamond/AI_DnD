@@ -1,4 +1,4 @@
-import { EXPANSION_SPELLCASTERS } from './constants/expansionClasses.js';
+import { abilityReviewNeeded } from './constants/abilities.js';
 import { BeastheartBondFields } from './components/BeastheartBondFields.jsx';
 import { bondedCompanion, setBeastheartBond, restoreFerocity } from './helpers/beastheart.js';
 import { playerArcOpening, seededArcOpening, prepareConnectedOpening } from './prompts/arcOpening.js';
@@ -204,7 +204,6 @@ export default function App() {
   // ── Unified load handlers ──────────────────────────────────────────────────
   // Every load path (file, legacy code, autosave — welcome or playing phase)
   // funnels through these two so behavior can't drift between entry points.
-  const SPELLCASTER_CLASSES = [...EXPANSION_SPELLCASTERS,'Warmage','Artificer','Cleric','Wizard','Warlock','Sorcerer','Druid','Paladin','Ranger','Bard'];
 
   const queuePostLoadModals = (char) => {
     const needsDeity = char._needsDeitySelection && isClericCharacter(char);
@@ -217,16 +216,7 @@ export default function App() {
       setSubclassQueue(owedSC);
       setShowSubclassModal(true);
     }
-    const hasSpellClass = Object.keys(char.classLevels || {}).some(c => SPELLCASTER_CLASSES.includes(c));
-    const needsAbilities = hasSpellClass && (!char.abilities || (
-      char.abilities.cantrips?.length === 0 &&
-      char.abilities.spells?.length === 0 &&
-      char.abilities.infusions?.length === 0
-    ));
-    if (needsAbilities) {
-      const session = characterSessionRef.current;
-      setTimeout(() => { if (session === characterSessionRef.current) setShowAbilitiesModal(true); }, 500);
-    }
+    if (abilityReviewNeeded(char)) setShowAbilitiesModal(true);
   };
 
   const applyLoadedSettings = (settings) => {
@@ -303,6 +293,7 @@ export default function App() {
       promptLogRef.current = {blocks:{},turns:[]};
       turnsSinceEncounter.current = 0;
       initSummarizedAt(0, '', []);
+      queuePostLoadModals(next);
       setAdventureStartChar(next);
     } else {
       const note = {id:Date.now(),role:'user',text:characterEditNote(before,next)};
@@ -909,7 +900,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
     const newLevels = { ...(cur.classLevels || {}), [className]: ((cur.classLevels || {})[className] || 0) + 1 };
     const projected = { ...cur, level:(cur.level || 1) + 1, classLevels:newLevels };
     spendStatPoint(className, stat);
-    if (className === 'Beastheart' && newLevels.Beastheart <= 2) setShowAbilitiesModal(true);
+    if (abilityReviewNeeded(projected,cur) || (className === 'Beastheart' && newLevels.Beastheart <= 2)) setShowAbilitiesModal(true);
     const owed = owedSubclasses(projected);
     if (owed.length) {
       setSubclassQueue(q => [...new Set([...q, ...owed])]);
@@ -942,6 +933,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
     if (bond && (!bond.name.trim() || !bond.species.trim())) return;
     const char = finalizeCharacter(nameInput, bioInput, appearanceInput, dispInput, bond);
     setPhase('playing');
+    queuePostLoadModals(char);
     beginAdventure(char);
   };
 
@@ -1215,12 +1207,14 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         onExport={save.generateFullSave}
       />}
 
-      {showAbilitiesModal && (
+      {showAbilitiesModal && !showSubclassModal && !showDeityModal && (
         <AbilitiesModal
           character={character}
           onClose={() => setShowAbilitiesModal(false)}
           onSave={(selected, bond) => {
-            updateChar(setBeastheartBond({ ...charRef.current, abilities:selected }, bond));
+            const next=setBeastheartBond({ ...charRef.current, abilities:selected }, bond);
+            updateChar(next);
+            setAdventureStartChar(prev=>prev?{...prev,abilities:next.abilities,companions:next.companions}:prev);
             setShowAbilitiesModal(false);
           }}
         />
@@ -1234,10 +1228,12 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
           onSelect={(subName) => {
             const cls = subclassQueue[0];
             const cur = charRef.current;
-            updateChar({ ...cur, subclasses: { ...(cur.subclasses || {}), [cls]: subName } });
+            const subclasses={...(cur.subclasses||{}),[cls]:subName};
+            updateChar({...cur,subclasses});
+            setAdventureStartChar(prev=>prev?{...prev,subclasses}:prev);
             const rest = subclassQueue.slice(1);
             setSubclassQueue(rest);
-            if (rest.length === 0) setShowSubclassModal(false);
+            if (rest.length === 0) {setShowSubclassModal(false);setShowAbilitiesModal(true);}
           }}
         />
       )}
@@ -1247,7 +1243,12 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
           cls={deityModalClass || patronClassOf(character)}
           onSelectDeity={(deity) => {
             selectDeity(deity);
-            updateChar({ ...charRef.current, deity, _needsDeitySelection: false });
+            const next={...charRef.current,deity,_needsDeitySelection:false};
+            updateChar(next);
+            setAdventureStartChar(prev=>prev?{...prev,deity,_needsDeitySelection:false}:prev);
+            const owed=owedSubclasses(next);
+            if(owed.length){setSubclassQueue(owed);setShowSubclassModal(true);}
+            if(abilityReviewNeeded(next))setShowAbilitiesModal(true);
             setShowDeityModal(false);
             setDeityModalClass(null);
           }}
@@ -1255,7 +1256,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
       )}
 
 
-      {adventureStartChar && (
+      {adventureStartChar && !showAbilitiesModal && !showSubclassModal && !showDeityModal && (
         <AdventureStartModal
           character={adventureStartChar}
           onChangeStoryOptions={options => setAdventureStartChar(c => changeStoryOptions(c, options))}

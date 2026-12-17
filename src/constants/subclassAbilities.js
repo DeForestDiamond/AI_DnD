@@ -1,3 +1,4 @@
+import { GENIE_SPELLS } from './subclassChoices.js';
 import { ADDITIONAL_BONUS_SPELLS, ADDITIONAL_EXPANDED_SPELLS } from './additionalSubclasses.js';
 import { ADDITIONAL_PALADIN_SPELLS } from './paladinOaths.js';
 // Narrative subclass magic for the app's ten-level progression.
@@ -10,6 +11,9 @@ export const SUBCLASS_CASTERS = {
 };
 export const SUBCLASS_BONUS_SPELLS = {
   Bard: ADDITIONAL_BONUS_SPELLS.Bard,
+  Fighter: {'Psi Warrior': {9:['Telekinesis']}},
+  Wizard: {'School of Transmutation': {5:['Polymorph']}},
+  Investigator: {'Occult Detective': {3:['Detect Evil and Good'],9:['Dispel Magic']}},
   Warlock: ADDITIONAL_BONUS_SPELLS.Warlock,
   Cleric: { ...ADDITIONAL_BONUS_SPELLS.Cleric,
     'Life Domain': {1:['Bless','Cure Wounds'],2:['Lesser Restoration','Spiritual Weapon'],3:['Beacon of Hope','Revivify'],4:['Death Ward','Guardian of Faith'],5:['Mass Cure Wounds','Raise Dead']},
@@ -28,9 +32,13 @@ export const SUBCLASS_BONUS_SPELLS = {
     'Battle Smith': {3:['Heroism','Shield'],4:['Branding Smite','Warding Bond'],5:['Aura of Vitality','Conjure Barrage'],7:['Aura of Purity','Fire Shield'],9:['Banishing Smite','Mass Cure Wounds']},
     Armorer: {3:['Magic Missile','Thunderwave'],4:['Mirror Image','Shatter'],5:['Hypnotic Pattern','Lightning Bolt'],7:['Fire Shield','Greater Invisibility'],9:['Passwall','Wall of Force']},
   },
-  Ranger: { ...ADDITIONAL_BONUS_SPELLS.Ranger, 'Gloom Stalker': {3:['Disguise Self'],4:['Rope Trick'],5:['Fear'],7:['Greater Invisibility'],9:['Seeming']} },
+  Ranger: { ...ADDITIONAL_BONUS_SPELLS.Ranger,
+    'Drakewarden': {3:['Thaumaturgy']},
+    'Fey Wanderer': {...ADDITIONAL_BONUS_SPELLS.Ranger['Fey Wanderer'],6:['Summon Fey']},
+    'Gloom Stalker': {3:['Disguise Self'],4:['Rope Trick'],5:['Fear'],7:['Greater Invisibility'],9:['Seeming']} },
   Sorcerer: { ...ADDITIONAL_BONUS_SPELLS.Sorcerer, 'Shadow Magic': {2:['Darkness']} },
   Druid: { ...ADDITIONAL_BONUS_SPELLS.Druid,
+    'Circle of Dreams': {7:['Dream','Scrying','Teleportation Circle']},
     'Circle of the Stars': {2:['Guidance','Guiding Bolt']},
     'Circle of Spores': {2:['Chill Touch','Blindness/Deafness','Gentle Repose'],3:['Animate Dead','Gaseous Form'],4:['Blight','Confusion'],5:['Cloudkill','Contagion']},
   },
@@ -41,6 +49,7 @@ export const SUBCLASS_BONUS_SPELLS = {
 export const SUBCLASS_EXPANDED_SPELLS = {
   Warlock: {
     ...ADDITIONAL_EXPANDED_SPELLS.Warlock,
+    'The Genie': {...ADDITIONAL_EXPANDED_SPELLS.Warlock['The Genie'],9:['Wish']},
     'The Fiend': {1:['Burning Hands','Command'],2:['Blindness/Deafness','Scorching Ray'],3:['Fireball','Stinking Cloud'],4:['Fire Shield','Wall of Fire'],5:['Flame Strike','Hallow']},
     'The Great Old One': {1:['Dissonant Whispers',"Tasha's Hideous Laughter"],2:['Detect Thoughts','Phantasmal Force'],3:['Clairvoyance','Sending'],4:['Dominate Beast',"Evard's Black Tentacles"],5:['Dominate Person','Telekinesis']},
     'The Archfey': {1:['Faerie Fire','Sleep'],2:['Calm Emotions','Phantasmal Force'],3:['Blink','Plant Growth'],4:['Dominate Beast','Greater Invisibility'],5:['Dominate Person','Seeming']},
@@ -63,3 +72,9 @@ export const subclassBonusSpells = (cls, sub, level, options = {}) =>
   cls === 'Sorcerer' && sub === 'Divine Soul' && level >= 1
     ? (DIVINE_AFFINITIES[options.affinity] ? [DIVINE_AFFINITIES[options.affinity]] : [])
     : spellsThrough(cls === 'Druid' && sub === 'Circle of the Land' ? LAND_SPELLS[options.land] : SUBCLASS_BONUS_SPELLS[cls]?.[sub], level);
+
+// Genie patron spells expand choices; they are not automatically known.
+export const expandedSubclassSpells = (cls,sub,level,options={}) => [...new Set([
+  ...spellsThrough(SUBCLASS_EXPANDED_SPELLS[cls]?.[sub],level),
+  ...(cls==='Warlock'&&sub==='The Genie'?spellsThrough(GENIE_SPELLS[options.genie],level):[])
+])];
