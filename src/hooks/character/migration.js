@@ -1,3 +1,4 @@
+import { normalizeBardTechniques } from '../../helpers/spellSelection.js';
 import { reviewSkillTraining } from '../../helpers/skillTraining.js';
 import { normalizeFeatRecords } from '../../helpers/feats.js';
 import { normalizeInterdictAbilities } from '../../constants/interdictBoons.js';
@@ -284,6 +285,7 @@ export const migrateCharacter = (char) => {
   // load as well as preventing new orphans below.
   c = pruneDeadItemDefinitions(c);
   c.abilities = normalizeInterdictAbilities(c.abilities || {}, c.classLevels || { [c.cls?.name]: c.level });
+  c.abilities = normalizeBardTechniques(c.abilities,c.classLevels||{[c.cls?.name]:c.level});
   c.feats = normalizeFeatRecords(c);
   // v23: no proficiency change for pre-existing sheets. Missing training is
   // the legacy mode; validated explicit selections survive import/export.

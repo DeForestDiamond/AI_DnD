@@ -26,6 +26,26 @@ export const ROLES = {
 export const ROLE_ORDER = ['damage', 'control', 'defense', 'healing', 'utility'];
 
 export const SPELL_INFO = {
+  // Bard spell and technique references
+  "Otto's Irresistible Dance": {"role":"control","desc":"Force a creature to dance in place, spending its movement dancing and suffering disadvantage on attacks and Dexterity saves. It can use an action to attempt a Wisdom save to end the effect."},
+  "Glibness": {"role":"utility","desc":"For one hour, treat a d20 roll of 14 or lower on Charisma checks as 15. Magic that determines whether you are telling the truth indicates that you are truthful."},
+  "Power Word Heal": {"role":"healing","desc":"Touch a creature to restore all its hit points and end charm, fear, paralysis and stun. If prone, it can use its reaction to stand."},
+  "Bardic Inspiration (d6)": {"role":"utility","desc":"As a bonus action, inspire another creature within 60 feet that can hear you. Within ten minutes it can add a d6 to one ability check, attack roll or saving throw. Charisma modifier uses per long rest (minimum one)."},
+  "Bardic Inspiration (d8)": {"role":"utility","desc":"Your Bardic Inspiration die increases to d8; this replaces the d6 rather than adding a second die."},
+  "Bardic Inspiration (d10)": {"role":"utility","desc":"Your Bardic Inspiration die increases to d10; use it instead of the lower inspiration die."},
+  "Bardic Inspiration (d12)": {"role":"utility","desc":"Your Bardic Inspiration die increases to d12; use it instead of the lower inspiration die."},
+  "Jack of All Trades": {"role":"utility","desc":"Add half your proficiency bonus, rounded down, to ability checks that do not already include proficiency. The app applies this when class-based skill training is enabled."},
+  "Song of Rest": {"role":"healing","desc":"During a short rest, perform to help allies recover extra hit points when they spend Hit Dice, starting with an additional d6."},
+  "Font of Inspiration": {"role":"utility","desc":"Regain spent Bardic Inspiration uses on a short or long rest."},
+  "Countercharm": {"role":"defense","desc":"Use an action to perform until the end of your next turn, giving you and nearby friendly creatures that can hear you advantage on saves against being frightened or charmed."},
+  "Magical Secrets": {"role":"utility","desc":"Learn spells from other class lists through the separate Magical Secrets allowance. These count as Bard spells for your casting."},
+  "Additional Expertise": {"role":"utility","desc":"Choose two further proficient skills for double proficiency. Manage Abilities tracks these selections with class-based skill training enabled."},
+  "Additional Magical Secrets": {"role":"utility","desc":"Gain additional choices from other class spell lists as the Bard's Magical Secrets allowance increases."},
+  "Improved Song of Rest": {"role":"healing","desc":"Your Song of Rest reaches its strongest form, adding d12 healing for eligible creatures during a short rest."},
+  "Superior Inspiration": {"role":"utility","desc":"When you roll initiative with no remaining Bardic Inspiration uses, regain one use."},
+  "Peerless Bard": {"role":"utility","desc":"The app's level-10 Bard capstone: your full compressed Bard progression, including d12 inspiration, Magical Secrets and Superior Inspiration, is available."},
+  "Magical Secrets Mastery": {"role":"utility","desc":"Access the full range of unlocked spell tiers when choosing your remaining Magical Secrets. This does not grant every spell automatically."},
+  "Superior Inspiration Perfected": {"role":"utility","desc":"The app's capstone improvement to Superior Inspiration; enter combat with inspiration available. The DM adjudicates this narrative capstone without granting unlimited uses."},
   "Cause Fear": {"role":"control","desc":"Awaken fear in a visible creature on a failed Wisdom save; it can repeat the save at the end of its turns."},
   "Mind Blank": {"role":"defense","desc":"Protect a willing creature for 24 hours from psychic damage, charm, mind reading and divination targeting its mind."},
   "Vicious Mockery": {"role":"damage","desc":"A creature that hears your magically charged insult makes a Wisdom save or takes psychic damage and has disadvantage on its next attack."},

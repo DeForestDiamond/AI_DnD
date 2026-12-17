@@ -1,3 +1,4 @@
+import { normalizeBardTechniques } from '../src/helpers/spellSelection.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLASSES } from '../src/constants/classes.js';
@@ -67,4 +68,17 @@ test('expansion features remain automatic and review is offered at creation and 
   assert.ok(abilityReviewNeeded(char('Warlock',1,'The Genie')));
   const saved=char('Witch',1);saved.abilities.reviewedLevels={Witch:1};
   assert.equal(abilityReviewNeeded(saved),false);
+});
+
+
+test('every Bard spell, cantrip and technique has a valid role and description',()=>{
+ const bard=CLASS_ABILITIES.Bard;
+ const names=[...new Set([...bard.cantrips,...Object.values(bard.spells).flat(),...Object.values(bard.martial).flat()])];
+ for(const name of names){assert.ok(SPELL_INFO[name]?.desc?.trim(),name+' missing info');assert.ok(['damage','control','defense','healing','utility'].includes(SPELL_INFO[name].role),name+' invalid category');}
+ for(const name of ['Magical Secrets - all tiers','Superior Inspiration','Peerless Bard'])assert.ok(!getAvailableAbilities('Bard',10).spells.includes(name));
+});
+
+test('old Bard capstone spell selections move to techniques without dropping real spells',()=>{
+ const a={spells:['Power Word Heal','Magical Secrets - all tiers','Superior Inspiration','Peerless Bard'],martial:['Bardic Inspiration (d12)','Superior Inspiration']};
+ const next=normalizeBardTechniques(a,{Bard:10});assert.deepEqual(next.spells,['Power Word Heal']);assert.deepEqual(next.martial,['Bardic Inspiration (d12)','Superior Inspiration','Magical Secrets Mastery','Peerless Bard']);assert.deepEqual(normalizeBardTechniques(next,{Bard:10}),next);
 });
