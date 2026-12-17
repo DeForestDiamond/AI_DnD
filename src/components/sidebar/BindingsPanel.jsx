@@ -30,6 +30,7 @@ export function BindingsPanel({character,onBindingChange,disabled=false}){
      </div>
      <div style={{height:6,borderRadius:3,background:colors.borderDim,margin:'6px 0',overflow:'hidden'}}><div style={{height:'100%',width:(status.capacity?Math.min(100,status.used/status.capacity*100):0)+'%',background:status.overCapacity?colors.red:colors.gold}}/></div>
      <div style={{fontSize:11,marginBottom:8}}>{status.base} base + {status.extra} earned slots. Binder level {status.level}.</div>
+     {!!character.bindingTagErrors?.length&&<div role="alert" style={{color:colors.red,marginBottom:8}}><strong>Binding registration rejected</strong>{character.bindingTagErrors.map((e,i)=><div key={e.id||i}>{e.entity}{e.gift?' / '+e.gift:''}: {e.message}</div>)}<div>Ask the DM to correct the complete registration tags without repeating the ritual.</div></div>}
      {status.overCapacity&&<div role="alert" style={{color:colors.red}}>Over capacity — all gifts dormant.</div>}
      {armed&&<div style={{padding:6,border:'1px solid '+colors.gold,borderRadius:4,marginBottom:8}}>Armed: {armed.entity} · {armed.gift} ({armed.mode==='manifested'?'Manifested Gift':'next hit'}) <button type="button" style={{...small,marginTop:5}} disabled={disabled} onClick={()=>act({type:'disarm'})}>Disarm</button></div>}
      {!status.entries.length&&<div style={{fontStyle:'italic',marginBottom:8}}>No pacts recorded. Establish a binding in the story first.</div>}

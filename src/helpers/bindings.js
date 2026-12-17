@@ -11,6 +11,9 @@ const int=(v,min,max)=>Number.isSafeInteger(Number(v))&&String(v??'').trim()!=='
 export const BINDING_KINDS=['vestige','monster','soul'];
 export const BINDING_RECHARGES=['none','short','long'];
 export const BINDING_SCOPES=['attack','unarmed'];
+const BIND_FORMAT='[BIND: Entity | monster | Vessel | slots:2 | type:cold | legendary:yes | Description]';
+const GIFT_FORMAT='[BIND GIFT: Entity | Gift | uses:3 | recharge:long | attack:0 | damage:none | scope:attack | Description]';
+const feedbackKey=(tag,entity,gift)=>[tag,key(entity),key(gift)].join(':');
 const baseCapacity=level=>level>=10?4:level>=7?3:level>=4?2:level>=1?1:0;
 export function bindingAllowed(char,kind,legendary=false){
  const level=binderLevel(char);
@@ -170,33 +173,54 @@ export function consumeBindingAttack(char,use){
 // over-capacity requests never create a usable pact or silently refill it.
 export function applyBindingTags(text,char,log){
  let current=char;
- for(const m of String(text||'').matchAll(/\[(BIND(?: GIFT| USE| RELEASE| CAPACITY| REST)?):\s*([^\]\r\n]+)\]/gi)){
+ let errors=Array.isArray(char.bindingTagErrors)?char.bindingTagErrors.slice(-12):[];
+ let touched=false;
+ for(const m of String(text||'').matchAll(/\[(BIND(?: GIFT| USE| RELEASE| CAPACITY| REST)?):\s*([^\]\r\n]*)\]/gi)){
    const tag=m[1].toUpperCase(),p=m[2].split('|').map(s=>s.trim());
+   const id=feedbackKey(tag,p[0],tag==='BIND GIFT'||tag==='BIND USE'?p[1]:'');
+   const reject=message=>{
+     log?.('[BINDING] '+message+' — '+m[0]);
+     // Preserve existing pact data; keep only concise diagnostic metadata.
+     errors=[...errors.filter(e=>e.id!==id),{id,tag,entity:clean(p[0],100),gift:tag==='BIND GIFT'||tag==='BIND USE'?clean(p[1],100):'',message:clean(message,350)}].slice(-12);
+     touched=true;
+   };
    let action;
    if(tag==='BIND'){
-     if(p.length!==7)continue;
+     if(p.length!==7){reject('BIND requires all seven fields: entity, kind, vessel, slots, type, legendary, description.');continue;}
      const [,kind,vessel,slots,type,legendary,desc]=p;
      action={type:'record',entry:{name:p[0],kind,vessel,slots:slots.replace(/^slots:/i,''),type:type.replace(/^type:/i,''),legendary:legendary.toLowerCase()==='legendary:yes',desc}};
-     if(!/^slots:\d+$/i.test(slots)||!/^type:/i.test(type)||!/^legendary:(yes|no)$/i.test(legendary))continue;
+     if(!/^slots:\d+$/i.test(slots)||!/^type:/i.test(type)||!/^legendary:(yes|no)$/i.test(legendary)){reject('Invalid BIND fields: require slots:N, type:damageType and legendary:yes/no.');continue;}
    }else if(tag==='BIND GIFT'){
-     if(p.length!==8)continue;
+     if(p.length!==8){reject('BIND GIFT requires all eight fields, including attack:0, damage:none and scope:attack for nonattack gifts.');continue;}
      const [,name,uses,recharge,attack,damage,scope,desc]=p;
-     if(!/^uses:\d+$/i.test(uses)||!/^recharge:/i.test(recharge)||!/^attack:\d+$/i.test(attack)||!/^damage:/i.test(damage)||!/^scope:/i.test(scope))continue;
+     if(!/^uses:\d+$/i.test(uses)||!/^recharge:/i.test(recharge)||!/^attack:\d+$/i.test(attack)||!/^damage:/i.test(damage)||!/^scope:/i.test(scope)){reject('Invalid BIND GIFT fields: uses, recharge, attack, damage and scope are mandatory.');continue;}
      const d=damage.replace(/^damage:/i,'').trim();
      action={type:'gift',entity:p[0],gift:{name,uses:uses.replace(/^uses:/i,''),recharge:recharge.replace(/^recharge:/i,''),attack:attack.replace(/^attack:/i,''),damage:d.toLowerCase()==='none'?null:d,scope:scope.replace(/^scope:/i,''),desc}};
    }else if(tag==='BIND USE'&&p.length===2)action={type:'use',entity:p[0],gift:p[1]};
    else if(tag==='BIND RELEASE'&&p.length===1)action={type:'release',entity:p[0]};
    else if(tag==='BIND CAPACITY'&&p.length===1)action={type:'capacity',extra:p[0]};
    else if(tag==='BIND REST'&&p.length===1)action={type:'rest',rest:p[0].toLowerCase()};
-   if(!action){log?.('[BINDING] Invalid tag: '+m[0]);continue;}
+   if(!action){reject('Invalid binding state tag.');continue;}
    const result=editBinding(current,action);
-   if(result.error)log?.('[BINDING] '+result.error+' — '+m[0]);
-   else current=result.char;
+   if(result.error){
+     // Only creation/definition failures persist as repair requests; never
+     // encourage the DM to replay a failed use, release, rest or capacity change.
+     if(tag==='BIND'||tag==='BIND GIFT')reject(result.error);
+     else log?.('[BINDING] '+result.error+' — '+m[0]);
+   }else{
+     current=result.char;
+     const before=errors.length;
+     errors=errors.filter(e=>e.id!==id);
+     if(tag==='BIND RELEASE')errors=errors.filter(e=>key(e.entity)!==key(p[0]));
+     touched=touched||before!==errors.length;
+   }
  }
- return current;
+ if(!touched)return current;
+ return {...current,bindingTagErrors:errors};
 }
 export function bindingContext(char){
  const s=bindingStatus(char);
+ const errors=Array.isArray(char.bindingTagErrors)?char.bindingTagErrors.slice(-12):[];
  if(!s.level)return s.entries.length?'\nBINDINGS: Recorded pacts are dormant without Binder levels. Do not grant their powers.':'';
  const lines=s.entries.map(e=>{
    const dormant=s.overCapacity||!bindingAllowed(char,e.kind,e.legendary);
@@ -207,5 +231,6 @@ export function bindingContext(char){
  return '\nBINDER: level '+s.level+'; ritual save DC '+bindingDC(char)+'; pact capacity '+s.used+'/'+s.capacity+' ('+s.base+' base + '+s.extra+' earned). '+(s.overCapacity?'Over capacity; all gifts dormant. ':'')+
    '\n'+(lines.join('\n')||'No recorded pacts.')+
    (a?'\nARMED NEXT HIT: '+a.entity+' / '+a.gift+' ('+a.mode+'). The player selected this channel; do not activate another. For a declared qualifying attack request the normal named attack ROLL (or form ROLL); the app adds the armed bonus and spends it on a confirmed hit. Respect once-per-turn Manifested Gift. Do not add the bonus again or emit BIND USE for an attack gift.':'')+
-   '\nBINDING TAGS (only after an actual completed ritual, agreed gift, release or rest; never grant for mere inspection). Confirm containment, eligible subclass, saves, legendary defenses and sufficient slots. Use BIND for the entity, not a duplicate construct ITEM; a real vessel can be an item. [BIND: Ember Drake | monster | Ruby Seal | slots:1 | type:fire | legendary:no | Contained drake and seal terms] then [BIND GIFT: Ember Drake | Flame Fist | uses:3 | recharge:long | attack:0 | damage:2d6 fire | scope:unarmed | Channel its flame on a hit]. Nonattack gift: attack:0, damage:none, scope:attack; uses:0 recharge:none means at will. Scope attack or unarmed. Use [BIND USE: Ember Drake | Gift Name] only after a narrative gift is actually used; app tracks charges. Attack gifts require player arming in Bindings and an app roll. [BIND REST: short] or long only on completed rest. [BIND RELEASE: Ember Drake] only after actual release/broken pact. [BIND CAPACITY: 2] sets total earned extra slots, never base or increment; only after qualifying research/artifact. Do not restate existing pacts or refill charges. Other effects, conditional restrictions and escape are DM-adjudicated.';
+   (errors.length?'\nBINDING REGISTRATION ERRORS (these tags were rejected; no corresponding state change occurred): '+errors.map(e=>clean(e.tag,30)+' / '+clean(e.entity,100)+(e.gift?' / '+clean(e.gift,100):'')+' — '+clean(e.message,350)).join('; ')+'. Repair rejected BIND/BIND GIFT records using the established facts and complete tags, in entity-before-gift order. Do not repeat a completed ritual, invent gifts, bypass capacity or replay use/rest/release tags. If the facts or eligibility are missing, resolve them explicitly before registering.':'')+
+   '\nBINDING TAGS — MANDATORY STATE UPDATES: whenever a binding successfully completes, emit a full BIND tag in that SAME reply, followed by one full BIND GIFT tag for each agreed gift. Narrative alone never registers a binding. Never abbreviate, omit fields or send names alone. Required BIND format: '+BIND_FORMAT+'. Required BIND GIFT format: '+GIFT_FORMAT+'. Both examples are illustrative; use established facts, exact vessel name and actual gift terms. For a passive gift use uses:0 | recharge:none | attack:0 | damage:none | scope:attack | description. For a limited narrative gift use the agreed uses/recharge with attack:0 | damage:none | scope:attack. There is no narrative scope. At level 8 or higher and at least two slots a second gift may be registered; otherwise only one. Only after an actual completed ritual, agreed gift, release or rest; never grant for mere inspection. Confirm containment, eligible subclass, saves, legendary defenses and sufficient slots. Use BIND for the entity, not a duplicate construct ITEM; a real vessel can be an item. [BIND: Ember Drake | monster | Ruby Seal | slots:1 | type:fire | legendary:no | Contained drake and seal terms] then [BIND GIFT: Ember Drake | Flame Fist | uses:3 | recharge:long | attack:0 | damage:2d6 fire | scope:unarmed | Channel its flame on a hit]. Nonattack gift: attack:0, damage:none, scope:attack; uses:0 recharge:none means at will. Scope attack or unarmed. Use [BIND USE: Ember Drake | Gift Name] only after a narrative gift is actually used; app tracks charges. Attack gifts require player arming in Bindings and an app roll. [BIND REST: short] or long only on completed rest. [BIND RELEASE: Ember Drake] only after actual release/broken pact. [BIND CAPACITY: 2] sets total earned extra slots, never base or increment; only after qualifying research/artifact. Do not restate existing pacts or refill charges. Other effects, conditional restrictions and escape are DM-adjudicated.';
 }

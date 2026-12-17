@@ -13,11 +13,11 @@ test('Binder capacity is class level based; only eligible legendary bindings and
  for(const [level,slots] of [[1,1],[3,1],[4,2],[7,3],[10,4]])assert.equal(bindingStatus(c(level)).capacity,slots);
  const low=c(3);
  assert.equal(editBinding(low,{type:'capacity',extra:5}).char,low);
- assert.equal(applyBindingTags('[BIND: Tarrasque | monster | Gem | slots:2 | type:force | legendary:yes | Contained]',low),low);
+ assert.equal(bindingStatus(applyBindingTags('[BIND: Tarrasque | monster | Gem | slots:2 | type:force | legendary:yes | Contained]',low)).used,0);
  let char=applyBindingTags('[BIND CAPACITY: 3]\n[BIND: Tarrasque | monster | Gem | slots:5 | type:force | legendary:yes | Contained]',c(9));
  assert.equal(bindingStatus(char).used,5);assert.equal(bindingStatus(char).capacity,6);
  assert.equal(bindingDC(char),8+1+Math.ceil(char.level/4)+4);
- assert.equal(applyBindingTags('[BIND: Extra | monster | Jar | slots:2 | type:force | legendary:no | Pact]',char),char);
+ assert.deepEqual(bindingStatus(applyBindingTags('[BIND: Extra | monster | Jar | slots:2 | type:force | legendary:no | Pact]',char)).entries,bindingStatus(char).entries);
 });
 test('recording is idempotent, gift charges persist, and only qualifying rests restore uses',()=>{
  let char=applyBindingTags(add,c());
@@ -70,4 +70,19 @@ test('narrative gift use, scope and save migration are separate from attack auto
    assert.match(JSON.stringify(p),/ARMED NEXT HIT/);
    assert.match(JSON.stringify(p),/BIND GIFT/);
  }
+});
+
+test('abbreviated dragon tags are rejected visibly and corrected without repeating a ritual',()=>{
+ let char=applyBindingTags('[BIND: Adult White Dragon]\n[BIND GIFT: Adult White Dragon | Cold Breath]\n[BIND GIFT: Adult White Dragon | Ice Walk]',c());
+ assert.equal(bindingStatus(char).used,0);
+ assert.equal(char.bindingTagErrors.length,3);
+ assert.match(bindingContext(char),/BINDING REGISTRATION ERRORS/);
+ assert.match(bindingContext(char),/MANDATORY STATE UPDATES/);
+ assert.match(bindingContext(char),/There is no narrative scope/);
+ char=applyBindingTags('[BIND: Adult White Dragon | monster | Absolute Seal Casket | slots:2 | type:cold | legendary:yes | Contained]\n[BIND GIFT: Adult White Dragon | Cold Breath | uses:3 | recharge:long | attack:0 | damage:none | scope:attack | Exhale freezing breath]\n[BIND GIFT: Adult White Dragon | Ice Walk | uses:0 | recharge:none | attack:0 | damage:none | scope:attack | Walk on ice]',char);
+ assert.equal(bindingStatus(char).used,2);
+ assert.equal(bindingStatus(char).entries[0].gifts.length,2);
+ assert.deepEqual(char.bindingTagErrors,[]);
+ assert.doesNotMatch(bindingContext(char),/BINDING REGISTRATION ERRORS/);
+ for(const build of [buildSystemPrompt,buildSystemPromptSol,buildSystemPromptTerra,buildSystemPromptSonnet,buildSystemPromptGrok43,buildSystemPromptGrok46])assert.match(JSON.stringify(build(char)),/MANDATORY STATE UPDATES/);
 });
