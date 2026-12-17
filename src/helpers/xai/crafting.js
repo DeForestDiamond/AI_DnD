@@ -27,7 +27,7 @@ export const singleItemSchema = {
         required: ['name', 'type', 'slot', 'damage', 'bonus', 'range', 'finesse', 'ac', 'heavy', 'maxDex', 'bonuses', 'label', 'count', 'consumes', 'reason'],
         properties: {
           name: { type: 'string' },
-          type: { type: 'string', enum: ['weapon', 'armor', 'magic', 'consumable', 'construct', 'misc'] },
+          type: { type: 'string', enum: ['weapon', 'armor', 'clothing', 'magic', 'consumable', 'construct', 'misc'] },
           slot: { type: ['string', 'null'], enum: [...CRAFTING_SLOTS, null] },
           damage: { type: ['string', 'null'] }, bonus: { type: ['number', 'null'] }, range: { type: ['string', 'null'], enum: ['melee', 'ranged', null] }, finesse: { type: ['boolean', 'null'] }, ac: { type: ['number', 'null'] },
           heavy: { type: ['boolean', 'null'] }, maxDex: { type: ['number', 'null'] },
@@ -55,7 +55,7 @@ export const setSchema = {
               type: 'object', additionalProperties: false,
               required: ['name', 'type', 'slot', 'damage', 'bonus', 'range', 'finesse', 'ac', 'heavy', 'maxDex', 'bonuses', 'label'],
               properties: {
-                name: { type: 'string' }, type: { type: 'string', enum: ['weapon', 'armor', 'magic'] },
+                name: { type: 'string' }, type: { type: 'string', enum: ['weapon', 'armor', 'clothing', 'magic'] },
                 slot: { type: ['string', 'null'], enum: [...CRAFTING_SLOTS, null] },
                 damage: { type: ['string', 'null'] }, bonus: { type: ['number', 'null'] }, range: { type: ['string', 'null'], enum: ['melee', 'ranged', null] }, finesse: { type: ['boolean', 'null'] }, ac: { type: ['number', 'null'] },
                 heavy: { type: ['boolean', 'null'] }, maxDex: { type: ['number', 'null'] },
@@ -119,7 +119,8 @@ UPGRADING FINISHED ITEMS — ADD OR IMPROVE, NEVER TRADE AWAY
 
 ITEM TYPE IS STRICT
 - weapon: wielded weapon.
-- armor: ONLY main chest/body armour. Its ac replaces base armour.
+- armor: actual protective main body armour. Its ac replaces base armour.
+- Use clothing/armor for actual unarmored body garments (robes, great kilts, dresses, tunics worn instead of armor, mundane or enchanted). Clothing never counts as armor and has no replacement base AC: ac, heavy, maxDex, damage and weapon bonus fields are null or omitted; put protection in bonuses as ac:N. Use armor/armor only for actual protective light, medium or heavy armor, even if made of cloth or hide. A garment's material alone does not determine its category. Armor and clothing compete for the same body slot.
 - magic: every other wearable magical item, including shields/foci.
 - consumable: one-use preparations.
 - construct: things the player owns/commands rather than wears or carries: golems, animated/bound entities, WAR MACHINES, VEHICLES, SHIPS, SPELLJAMMERS, mobile fortresses, and similar major machines. Vehicles and ships are construct, NOT misc.
@@ -127,7 +128,7 @@ ITEM TYPE IS STRICT
 - Do not use misc as an uncertainty/default bucket. Classify by what the result actually is.
 
 SLOTS
-Use only mainhand, offhand, armor, face, head, neck, shoulders, cloak, torso, arms, hands, waist, ring, feet. Ring items ALWAYS use ring, never ring1/ring2. Main chest armour is armor/armor; other wearables are magic. Shield/focus is magic/offhand. Constructs and misc have null slot.
+Use only mainhand, offhand, armor, face, head, neck, shoulders, cloak, torso, arms, hands, waist, ring, feet. Ring items ALWAYS use ring, never ring1/ring2. Main body slot uses armor/armor or clothing/armor; other wearables are magic. Shield/focus is magic/offhand. Constructs and misc have null slot.
 
 MECHANICS
 - bonuses is comma-separated calculable keys only: ac,str,dex,con,int,wis,cha,unarmedattack,unarmeddamage, or skill names. Example ac:2,con:1.
@@ -162,7 +163,7 @@ const SET_RULES = `MATCHED SET RULES
 - PLAYER-REQUESTED PIECE COUNTS OVERRIDE THE DEFAULT. If the player asks for a specific set size — e.g. "make this a 10-piece set" — make each proposed set that many pieces when the available slots/materials plausibly support it. Do not force a requested 10-piece set back down to 6 pieces just because 3-6 is the normal default.
 - A requested larger set may use up to 20 pieces. If the requested count cannot be supported by available wearable/weapon slots or materials, make the largest coherent set you can and explain the limitation briefly in reason.
 - SET count means the number of COMPLETE SETS being crafted, never the number of pieces. Normally return count:1. A 9-piece set is pieces.length = 9 and count = 1, NOT count = 9. Only use count greater than 1 if the PLAYER REQUEST explicitly asks for multiple complete identical sets.
-- At most one armor chest piece; other wearables are magic; weapons may be included.
+- At most one body piece (armor or clothing); other wearables are magic; weapons may be included.
 - Legendary materials should make genuinely legendary pieces; do not arbitrarily dilute every piece.
 - Names share a coherent lineage/motif.
 - Existing finished set pieces are bases: consume and upgrade them. Every old mechanic, function and effect is a floor; add or improve, never remove or trade one away unless the player explicitly requests that replacement.`;

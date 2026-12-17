@@ -214,6 +214,7 @@ export const equippableInSlot = (char, slotId) => {
     if (!data) return slot.accepts.includes('magic');
     if (slotId === 'offhand' && data.type === 'shield') return true;
     if (!slot.accepts.includes(data.type)) return false;
+    if (data.type === 'clothing') return slotId === 'armor';
     if (data.type === 'magic' && data.slot) {
       if (/^ring[12]?$/.test(data.slot)) return slotId === 'ring1' || slotId === 'ring2';
       if (validSlotIds.includes(data.slot)) return data.slot === slotId;

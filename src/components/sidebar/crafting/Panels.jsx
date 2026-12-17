@@ -263,7 +263,7 @@ export function CraftingPanel({ character, db, onProposeCrafting, onExecuteCraft
       </div>
 
       <div style={{display:'flex',gap:4,marginBottom:4}}>
-        <input value={intent} onChange={e=>setIntent(e.target.value)} placeholder="What do you want made? (optional)"
+        <input value={intent} onChange={e=>setIntent(e.target.value)} placeholder="What to make? (e.g. unarmored great kilt)"
           style={{...npcInput, flex:1}}/>
         <div style={{display:'flex',alignItems:'center',gap:3,flexShrink:0}}>
           <span style={{fontSize:11,color:colors.textGhost}}>×</span>

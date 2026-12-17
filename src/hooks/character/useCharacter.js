@@ -262,7 +262,7 @@ export function useCharacter(log) {
 
       const slotFromType = () => {
         if (data?.type === 'weapon') return 'mainhand';
-        if (data?.type === 'armor')  return 'armor';
+        if (data?.type === 'armor' || data?.type === 'clothing') return 'armor';
         if (data?.type === 'shield') return 'offhand';
         if (data?.type === 'magic' && data?.slot) return data.slot;
         // Item not in the DB (DM equipped something it never granted, or a name
@@ -282,7 +282,7 @@ export function useCharacter(log) {
         if (/\bring\b/.test(n)) return 'ring1';
         if (/amulet|necklace|pendant|torc|collar/.test(n)) return 'neck';
         if (/knife|dagger|sword|blade|axe|mace|hammer|spear|staff|wand|bow|crossbow|club|flail|scimitar|rapier|glaive|halberd|whip|sickle|pistol|gun|cannon|katana|sabre|saber|dirk|kukri|falchion/.test(n)) return 'mainhand';
-        if (/armor|armour|mail|plate|breastplate|cuirass|robe|leather|hide|brigandine|chain/.test(n)) return 'armor';
+        if (/armor|armour|mail|plate|breastplate|cuirass|robe|kilt|dress|garment|outfit|clothing|leather|hide|brigandine|chain/.test(n)) return 'armor';
         return 'neck';
       };
 
@@ -303,7 +303,7 @@ export function useCharacter(log) {
         return;
       }
 
-      let slotId = targetIsSlot ? target.toLowerCase() : slotFromType();
+      let slotId = data?.type === 'clothing' ? 'armor' : targetIsSlot ? target.toLowerCase() : slotFromType();
       if (!SLOTS.find(s => s.id === slotId)) slotId = slotFromType();
       const prev = c.slots[slotId];
       c.inventory = takeStack(c.inventory, name, 1).stacks;

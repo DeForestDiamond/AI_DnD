@@ -47,7 +47,11 @@ Weapon fields: name | weapon | damage | finesse or empty | melee or ranged | lab
 
 Armor fields: name | armor | base AC | dexBonus true/false | maxDex number/null | label | optional stat:N pairs
 [ITEM: Breastplate of Fortitude | armor | 14 | true | 2 | reinforced plate | con:2]
-Only main chest/body armor uses armor type and base AC. dexBonus controls adding Dexterity; maxDex caps that bonus or is null. Heavy armor normally uses false. Trailing ability/AC bonuses are additions, not replacement base AC.
+Only actual protective body armor (light, medium, heavy) uses armor type and base AC. dexBonus controls adding Dexterity; maxDex caps that bonus or is null. Heavy armor normally uses false. Trailing ability/AC bonuses are additions, not replacement base AC.
+
+Clothing fields: name | clothing | armor | bonuses or empty | label
+[ITEM: Great Kilt of the Blood-Claw | clothing | armor | ac:2,con:2,unarmeddamage:3 | enchanted great kilt; does not count as armor]
+- Robes, kilts and other non-armored body garments use clothing, even when magically protective. They occupy the armor/body slot, do not replace base AC, and preserve Unarmored Defense. Use the same bonus keys as magic items. Actual cloth or hide ARMOR remains armor. Do not automatically convert existing armor into clothing without an established modification.
 
 Magic fields: name | magic | slot | bonuses or empty | label
 [ITEM: Ring of Protection | magic | ring1 | ac:1 | wards against harm]

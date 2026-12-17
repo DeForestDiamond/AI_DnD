@@ -258,6 +258,9 @@ export const createItemManager = ({ apiKey, openAiApiKey, xAiApiKey, charRef, up
       if (o.type === 'weapon') {
         return `[ITEM: ${o.name} | weapon | ${o.damage || '1d6'} | ${o.finesse ? 'finesse' : ''} | ${o.range === 'ranged' ? 'ranged' : 'melee'} | ${o.label || ''} | bonus:${Number(o.bonus) || 0}${o.bonuses ? ` | ${o.bonuses}` : ''}]`;
       }
+      if (o.type === 'clothing') {
+        return `[ITEM: ${o.name} | clothing | armor | ${o.bonuses || ''} | ${o.label || ''}]`;
+      }
       if (o.type === 'armor') {
         const dexBonus = o.heavy === true || o.heavy === 'true' ? 'false' : 'true';
         const maxDex = (o.maxDex === null || o.maxDex === undefined || o.maxDex === '') ? 'null' : o.maxDex;
