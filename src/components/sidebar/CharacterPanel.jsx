@@ -1,3 +1,4 @@
+import { movementProfile } from '../../helpers/movement.js';
 import { BindingsPanel } from './BindingsPanel.jsx';
 import { skillCheckProfile, skillTrainingMode } from '../../helpers/skillTraining.js';
 import { expansionCoreTechniques } from '../../constants/expansionClasses.js';
@@ -51,6 +52,7 @@ export function CharacterPanel({
   const gearSkills = skillBonuses(character.slots, character.items || {});
   const acProfile = character.stats.dex ? armorClassProfile(character) : null;
   const ac = acProfile?.ac ?? '—';
+  const movement=movementProfile(character);
   const weapon = character.stats.dex ? getMainWeapon(character.slots, character.stats, character.items||{}) : null;
   const pb = profBonus(character.level);
   const naturalAttacks = getNaturalAttacks(character);
@@ -97,8 +99,11 @@ export function CharacterPanel({
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:5}}>
       {statBox('ARMOR CLASS', ac)}
       {statBox('PROF BONUS', `+${pb}`)}
+      {statBox('SPEED', movement.walk+' ft')}
+      {Object.entries(movement.modes).filter(([mode])=>mode!=='walk').map(([mode,n])=><div key={mode}>{statBox(mode.toUpperCase(),n+' ft')}</div>)}
     </div>
 
+    <details style={{fontSize:11,color:colors.textFaint,lineHeight:1.4,marginTop:-4}}><summary style={{cursor:'pointer'}}>Movement breakdown</summary><div>Racial walking base: {movement.base} ft</div>{movement.bonuses.map((b,i)=><div key={i}>{b.source}: {b.value>=0?'+':''}{b.value} ft ({b.modes.join(', ')})</div>)}</details>
     {acProfile && <details style={{fontSize:11,color:colors.textFaint,lineHeight:1.4,marginTop:-4}}>
       <summary style={{cursor:'pointer'}}>{acProfile.source} · AC breakdown</summary>
       <div style={{padding:'4px 0',overflowWrap:'anywhere'}}>{armorClassBreakdown(acProfile)}</div>

@@ -137,11 +137,11 @@ export const CLASS_ABILITIES = {
   Monk: {
     cantrips: [],
     martial: {
-      1: ['Martial Arts', 'Unarmored Defense', 'Flurry of Blows', 'Patient Defense', 'Step of the Wind'],
+      1: ['Martial Arts', 'Unarmored Defense', 'Unarmored Movement', 'Flurry of Blows', 'Patient Defense', 'Step of the Wind'],
       2: ['Deflect Missiles', 'Slow Fall'],
       3: ['Extra Attack', 'Stunning Strike', 'Ki-Empowered Strikes'],
       4: ['Evasion', 'Stillness of Mind'],
-      5: ['Unarmored Movement', 'Purity of Body'],
+      5: ['Purity of Body'],
       6: ['Quickened Healing', 'Focused Aim'],
       7: ['Tongue of the Sun and Moon', 'Diamond Soul'],
       8: ['Timeless Body'],

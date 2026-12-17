@@ -1111,6 +1111,17 @@ const CATALOG = {
 
 // Permanent racial AC mechanics, separate from temporary transformations.
 // A natural armor formula replaces the ordinary base; it is not an additive bonus.
+export const RACIAL_MOVEMENT = Object.freeze({
+  Dwarf:{walk:25}, 'Gold Dwarf':{walk:25}, 'Shield Dwarf':{walk:25},
+  Gnome:{walk:25}, 'Forest Gnome':{walk:25}, 'Rock Gnome':{walk:25},
+  Halfling:{walk:25}, 'Lightfoot Halfling':{walk:25}, 'Stout Halfling':{walk:25}, 'Ghostwise Halfling':{walk:25},
+  'Wood Elf':{walk:35}, 'Wood Half-Elf':{walk:35}, Goliath:{walk:35},
+  'Cloud Goliath':{walk:35}, 'Fire Goliath':{walk:35}, 'Frost Goliath':{walk:35}, 'Hill Goliath':{walk:35}, 'Stone Goliath':{walk:35}, 'Storm Goliath':{walk:35},
+  Centaur:{walk:40}, Satyr:{walk:35}, Leonin:{walk:35}, 'Thri-kreen':{walk:30},
+  Dhampir:{walk:35,climb:'walk',climbLevel:3}, Tabaxi:{climb:'walk'}, Hadozee:{climb:'walk'},
+  'Sea Elf':{swim:'walk'}, 'Water Genasi':{swim:'walk'}, Lizardfolk:{swim:'walk'}, Triton:{swim:'walk'}, Giff:{swim:'walk'}, 'Sea Half-Elf':{swim:30},
+  Aarakocra:{fly:'walk',lightOnly:true}, Fairy:{fly:'walk',lightOnly:true}, Owlin:{fly:'walk',lightOnly:true}, Cambion:{fly:30,lightOnly:true},
+});
 export const RACIAL_AC = Object.freeze({
   Lizardfolk:{base:13,ability:'dex'},
   'Thri-kreen':{base:13,ability:'dex'},

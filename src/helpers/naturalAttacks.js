@@ -38,7 +38,7 @@ export function getNaturalAttacks(char) {
   const slots=char.slots || {}, items=char.items || {};
   const stats=effectiveStats(char.stats,slots,items), levels=levelsFor(char);
   const monk=levels.Monk || 0, pugilist=levels.Pugilist || 0;
-  const armored=items[slots.armor]?.type==='armor' || !!slots.armor;
+  const armored=!!slots.armor && (!items[slots.armor] || items[slots.armor].type==='armor');
   const shield=items[slots.offhand]?.type==='shield';
   // Martial Arts also requires no shield and only monk-compatible weapons.
   // Simple melee weapons without heavy/two-handed properties, plus shortswords.

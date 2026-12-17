@@ -137,6 +137,7 @@ export const MULTICLASS_OPTIONS = {
       1: [
         'Unarmored Defense - WIS mod added to AC when unarmored',
         'Martial Arts - unarmed strikes use DEX, deal 1d4 damage',
+        'Unarmored Movement - +10 ft without armor or shield, scales to +30 ft at level 10',
       ],
       2: ['Ki Points - spend to Flurry of Blows, Patient Defense, or Step of the Wind'],
       3: ['Deflect Missiles - catch and redirect ranged attacks', 'Monastic Tradition subclass'],
@@ -159,9 +160,9 @@ export const MULTICLASS_OPTIONS = {
         'Unarmored Defense - CON mod added to AC when unarmored',
       ],
       2: ['Reckless Attack - advantage on attacks, enemies get advantage back', 'Danger Sense'],
-      3: ['Primal Path subclass', 'Bear Totem - resistance to ALL damage while raging'],
+      3: ['Primal Path subclass', 'Bear Totem - resistance to ALL damage while raging', 'Fast Movement - +10ft speed when not in heavy armor'],
       4: ['Ability Score Improvement'],
-      5: ['Extra Attack', 'Fast Movement - +10ft speed when not in heavy armor'],
+      5: ['Extra Attack'],
     
       6: ['Feral Instinct - advantage on initiative and resist being surprised'],
       7: ['Brutal Critical - deal an additional weapon die on critical hits'],

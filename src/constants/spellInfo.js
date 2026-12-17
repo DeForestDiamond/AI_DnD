@@ -559,7 +559,7 @@ export const SPELL_INFO = {
   // ── Monk and Illrigger: entries added in the ten-tier respread ─────────────
   'Martial Arts': { role:'damage', desc:'Unarmed strikes and monk weapons use Dexterity, deal a scaling die, and grant a bonus-action strike.' },
   'Unarmored Defense':               { role:'defense', desc:'Monk: without armor or shield, AC is 10 + Dexterity + Wisdom. Barbarian: without armor, AC is 10 + Dexterity + Constitution (shield allowed). These are alternative base formulas; the app uses the highest eligible formula.' },
-  'Unarmored Movement': { role:'utility', desc:'Extra speed unarmoured, and at higher levels you run up walls and across water.' },
+  'Unarmored Movement': { role:'utility', desc:'Without armor or shield, gain +10 ft movement at Monk level 1, +15 at 5, +20 at 7, +25 at 9 and +30 at 10. Higher-level wall and water running remains narrative.' },
   'Perfect Self': { role:'utility', desc:'Roll initiative with no ki remaining and you regain four points.' },
   "Infernal Ascendancy": { role:'damage', desc:'The borrowed power stops being borrowed. Your interdicts, chains and hellfire no longer answer to anyone.' },
 

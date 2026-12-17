@@ -52,11 +52,12 @@ SLOTS
 Use only mainhand, offhand, armor, face, head, neck, shoulders, cloak, torso, arms, hands, waist, ring, feet. Ring items ALWAYS use ring. Main body slot uses armor/armor or clothing/armor; other wearables are magic. Shield/focus is magic/offhand. Constructs and misc have null slot.
 
 MECHANICS
-- bonuses is comma-separated calculable keys only: ac,str,dex,con,int,wis,cha,unarmedattack,unarmeddamage, or skill names.
+- Permanent movement bonuses use speed:N (walking), swimspeed:N, climbspeed:N or flyspeed:N in feet; the latter three can grant a new movement mode. These are additive, not replacement speeds. Do not repeat numerical bonuses in label. Conditional flight, teleportation, temporary effects and terrain permissions belong in label.
+- bonuses is comma-separated calculable keys only: ac,str,dex,con,int,wis,cha,speed,swimspeed,climbspeed,flyspeed,unarmedattack,unarmeddamage, or skill names.
 - ${UNARMED_EQUIPMENT_RULES}
 - INSTRUMENTS AND BARDIC FOCUSES: use the existing magic type for musical instruments, mundane or magical, including bardic spellcasting focuses. Do not introduce an instrument type. Use slot mainhand or offhand for the hand holding it. Put calculable ability/skill bonuses in bonuses (empty if none); describe its musical use, bardic spellcasting focus function, magical effects and limitations in label. Set damage, bonus, range and finesse to null; occupying a hand slot does not make it an attacking weapon. Preserve existing musical/focus capabilities when upgrading.
 - WEAPON MECHANICS: damage uses base dice plus DAMAGE-ONLY flat modifier and typed dice, e.g. "2d6+9 plus 3d8 necrotic plus 3d8 fire". The +9 NEVER changes attack rolls. bonus is the separate numeric enchantment added to BOTH attack and damage (0 if none); do not include it again in damage. range is "ranged" for pistols/bows and ranged arcane weapons, otherwise "melee". finesse is a boolean. Always return bonus, range and finesse for weapons; null for other types. Keep all rolled damage in damage, never only in label. Preserve existing enchantment bonuses separately when upgrading.
-- Resistances, immunities, senses, movement and narrative powers go in label, not fake bonus keys. Armour protection uses armor.ac; non-armour wearable protection may use ac:N.
+- Resistances, immunities, senses and narrative powers go in label, not fake bonus keys. Armour protection uses armor.ac; non-armour wearable protection may use ac:N.
 - Weapon damage canonical form: ONE untyped base dice expression with modifier, then at most ONE typed bonus expression per damage type. Consolidate mixed base dice and duplicate typed groups while preserving approximate average damage. Never type the base expression; every bonus expression must have a type.
 - Do NOT put attack-roll bonuses or ordinary weapon-property boilerplate in label. Accessories/armour do not get attack damage dice. Non-applicable fields are null or empty string.
 
