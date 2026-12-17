@@ -1,5 +1,5 @@
 import { movementContext } from '../helpers/movement.js';
-import { bindingContext } from '../helpers/bindings.js';
+import { bindingContext, bindingRules } from '../helpers/bindings.js';
 import { skillTrainingContext } from '../helpers/skillTraining.js';
 import { naturalAttackLine } from '../helpers/naturalAttacks.js';
 import { beastheartContext } from '../helpers/beastheart.js';
@@ -156,7 +156,7 @@ NOT EVERYTHING IS A MYSTERY: Do not turn every threat into a puzzle to investiga
 
 ${bioSection}${dispositionSection}${objectivesSection}${companionSection}${npcSection}${townsSection}${abilitiesLine}
 
-${TAGS_BLOCK}
+${TAGS_BLOCK}${bindingRules(char)}
 
 ── HEALING ──
 Natural healing (rest, non-magical): narrate it, no tag needed.

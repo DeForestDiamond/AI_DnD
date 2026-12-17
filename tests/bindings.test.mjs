@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EMPTY_CHAR } from '../src/hooks/character/defaults.js';
 import { migrateCharacter } from '../src/hooks/character/migration.js';
-import { bindingStatus, bindingDC, editBinding, applyBindingTags, bindingAttackProfile, consumeBindingAttack, bindingContext, armedBinding } from '../src/helpers/bindings.js';
+import { bindingStatus, bindingDC, editBinding, applyBindingTags, bindingAttackProfile, consumeBindingAttack, bindingContext, bindingRules, armedBinding } from '../src/helpers/bindings.js';
 import { useGame, buildSystemPrompt, buildSystemPromptSol, buildSystemPromptTerra, buildSystemPromptSonnet, buildSystemPromptGrok43, buildSystemPromptGrok46 } from '../src/hooks/useGame.js';
 const c=(level=9)=>({...structuredClone(EMPTY_CHAR),name:'Aukan',cls:{name:'Binder'},classLevels:{Binder:level,Pugilist:10},subclasses:{Binder:'Monster Binder'},level:level+10,stats:{str:20,dex:14,con:18,int:10,wis:10,cha:18},race:{name:'Goliath'}});
 const add='[BIND: Ember Drake | monster | Ruby Seal | slots:1 | type:fire | legendary:no | Contained drake]\n[BIND GIFT: Ember Drake | Flame Fist | uses:3 | recharge:long | attack:2 | damage:2d6 fire | scope:unarmed | Fire on hit]';
@@ -77,12 +77,38 @@ test('abbreviated dragon tags are rejected visibly and corrected without repeati
  assert.equal(bindingStatus(char).used,0);
  assert.equal(char.bindingTagErrors.length,3);
  assert.match(bindingContext(char),/BINDING REGISTRATION ERRORS/);
- assert.match(bindingContext(char),/MANDATORY STATE UPDATES/);
- assert.match(bindingContext(char),/There is no narrative scope/);
+ assert.match(bindingRules(char),/MANDATORY STATE UPDATES/);
+ assert.match(bindingRules(char),/There is no narrative scope/);
  char=applyBindingTags('[BIND: Adult White Dragon | monster | Absolute Seal Casket | slots:2 | type:cold | legendary:yes | Contained]\n[BIND GIFT: Adult White Dragon | Cold Breath | uses:3 | recharge:long | attack:0 | damage:none | scope:attack | Exhale freezing breath]\n[BIND GIFT: Adult White Dragon | Ice Walk | uses:0 | recharge:none | attack:0 | damage:none | scope:attack | Walk on ice]',char);
  assert.equal(bindingStatus(char).used,2);
  assert.equal(bindingStatus(char).entries[0].gifts.length,2);
  assert.deepEqual(char.bindingTagErrors,[]);
  assert.doesNotMatch(bindingContext(char),/BINDING REGISTRATION ERRORS/);
  for(const build of [buildSystemPrompt,buildSystemPromptSol,buildSystemPromptTerra,buildSystemPromptSonnet,buildSystemPromptGrok43,buildSystemPromptGrok46])assert.match(JSON.stringify(build(char)),/MANDATORY STATE UPDATES/);
+});
+
+// Exercise the actual outgoing request, not only the prompt builder. The
+// compact OpenAI/xAI transport strips the old arc suffix and appends its own.
+test('Sol and both Grok profiles send binding rules and live pact state with an active arc',async()=>{
+ const char=arm(applyBindingTags(add,{...c(),arc:{antagonist:'Ghouls',status:'active'}}));
+ const original=globalThis.fetch;
+ try{
+  for(const [build,provider] of [[buildSystemPromptSol,'openai'],[buildSystemPromptGrok43,'xai'],[buildSystemPromptGrok46,'xai']]){
+   const prompt=build(char);
+   assert.match(prompt.static,/MANDATORY STATE UPDATES/);
+   assert.doesNotMatch(prompt.dynamic,/MANDATORY STATE UPDATES/);
+   assert.ok(prompt.dynamic.indexOf('ACTIVE ARC ANTAGONIST')>prompt.dynamic.indexOf('ARMED NEXT HIT'));
+   let request;
+   globalThis.fetch=async (url,init)=>{request=JSON.parse(init.body);return {ok:true,json:async()=>({output:[],usage:{}})};};
+   const g=useGame({charRef:{current:char},apiKey:'test',openAiApiKey:'test',xAiApiKey:'test'});
+   await g.callDM([{role:'user',content:'I punch.'}],prompt,{provider,model:'test',max_tokens:100});
+   const rules=request.input[0].content.map(x=>x.text).join('\\n');
+   const state=request.input.at(-1).content.map(x=>x.text).join('\\n');
+   assert.match(rules,/MANDATORY STATE UPDATES/);
+   assert.match(state,/ARMED NEXT HIT: Ember Drake/);
+   assert.match(state,/Movement:/);
+   assert.match(state,/ACTIVE ARC ANTAGONIST/);
+   assert.equal(state.split('ACTIVE ARC ANTAGONIST').length-1,1);
+  }
+ }finally{globalThis.fetch=original;}
 });
