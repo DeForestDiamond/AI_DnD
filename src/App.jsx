@@ -300,7 +300,7 @@ export default function App() {
       const messages = [...fullLogRef.current,note];
       setFullLog(messages); fullLogRef.current = messages;
       initSummarizedAt(messages.length,storySummaryRef.current,messages);
-      if (resetLevels) queuePostLoadModals(next);
+      if (resetLevels || abilityReviewNeeded(next)) queuePostLoadModals(next);
     }
     setShowCharacterTools(false);
     void save.autoSave(next, fullLogRef.current);

@@ -2,7 +2,7 @@ import { SKILL_KEYS, SKILL_LIST, CLASS_TRAINING, normalizeSkillKey } from '../co
 import { RACE_TRAITS } from '../constants/raceTraits.js';
 import { subclassFeaturesAtLevel, SUBCLASS_PICK_LEVEL } from '../constants/subclasses.js';
 import { featName } from '../constants/feats.js';
-import { effectiveStats, skillBonuses } from '../hooks/character/items.js';
+import { effectiveStats, skillBonuses, allItems } from '../hooks/character/items.js';
 import { profBonus, statMod } from '../hooks/character/stats.js';
 
 export const pendingSkillTraining=()=>({mode:'pending',picks:{}});
@@ -112,7 +112,10 @@ export function skillCheckProfile(char,key,{save=false,ability}={}){
  const k=normalizeSkillKey(key),a=ability||SKILL_LIST.find(s=>s.key===k)?.ability||k;
  const stats=effectiveStats(char.stats||{},char.slots||{},char.items||{});
  const p=checkProficiency(char,k,{save,ability:a});
- const gear=save?0:Object.entries(skillBonuses(char.slots||{},char.items||{})).filter(([name])=>normalizeSkillKey(name)===k).reduce((n,[,v])=>n+v,0);
+ const legacy=skillTrainingMode(char)==='legacy';
+ const db=allItems(char.items||{});
+ const legacyGear=()=>Object.values(char.slots||{}).reduce((n,name)=>{const v=db[name]?.bonuses?.[k];return n+(typeof v==='number'?v:0);},0);
+ const gear=legacy&&(save||!validSkill(k))?legacyGear():save?0:Object.entries(skillBonuses(char.slots||{},char.items||{})).filter(([name])=>normalizeSkillKey(name)===k).reduce((n,[,v])=>n+v,0);
  let feature=0;
  if(!save&&skillTrainingMode(char)==='trained'&&a==='cha'&&active(char,'Ranger','Fey Wanderer',3))feature+=statMod(stats.wis);
  const mod=statMod(stats[a]),total=mod+p.bonus+gear+feature;

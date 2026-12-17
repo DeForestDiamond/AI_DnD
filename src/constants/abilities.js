@@ -600,7 +600,7 @@ export function abilityReviewNeeded(char,previous=null) {
   if(skillTrainingReviewNeeded(char))return true;
   const grants=new Set(grantedSubclassMagic(char).map(x=>x.name));
   const auto=new Set(expansionCoreTechniques(char));
-  if(characterSubclassChoiceFields(char).some(f=>!f.values.includes(selected.subclassOptions?.[f.cls]?.[f.key])))return true;
+  if(characterSubclassChoiceFields(char).some(f=>!Object.hasOwn(validSubclassChoices(f.cls,f.sub,levels[f.cls]||0,CLASS_ABILITIES,selected.subclassOptions?.[f.cls]),f.key)))return true;
   if(Object.entries(levels).some(([cls,lvl])=>previous && lvl>(previous.classLevels?.[cls]||0)))return true;
   const totals={cantrips:0,spells:0,martial:0,infusions:0};
   const choices={cantrips:new Set(),spells:new Set(),martial:new Set(),infusions:new Set()};

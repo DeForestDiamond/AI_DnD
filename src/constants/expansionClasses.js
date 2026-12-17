@@ -775,7 +775,8 @@ export const EXPANSION_CLASSES = {
       "Thaumaturgy",
       "Message",
       "Frostbite",
-      "Create Bonfire"
+      "Create Bonfire",
+      "Vicious Mockery"
     ],
     "spells": {
       "1": [
@@ -794,7 +795,8 @@ export const EXPANSION_CLASSES = {
         "Protection from Evil and Good",
         "Speak with Animals",
         "Tasha's Hideous Laughter",
-        "Unseen Servant"
+        "Unseen Servant",
+        "Cause Fear"
       ],
       "2": [
         "Invisibility",
@@ -883,7 +885,8 @@ export const EXPANSION_CLASSES = {
         "Antimagic Field",
         "Demiplane",
         "Feeblemind",
-        "Power Word Stun"
+        "Power Word Stun",
+        "Mind Blank"
       ],
       "9": [
         "Foresight",
@@ -1082,7 +1085,8 @@ export const EXPANSION_CLASSES = {
         "Mage Armor",
         "Protection from Evil and Good",
         "Unseen Servant",
-        "Hex"
+        "Hex",
+        "Cause Fear"
       ],
       "2": [
         "Blindness/Deafness",
@@ -1771,7 +1775,8 @@ export const EXPANSION_CLASSES = {
       "Shape Water",
       "Sword Burst",
       "True Strike",
-      "Word of Radiance"
+      "Word of Radiance",
+      "Vicious Mockery"
     ],
     "spells": {}
   },
@@ -2631,7 +2636,8 @@ export const EXPANSION_CLASSES = {
         "Protection from Evil and Good",
         "Sanctuary",
         "Searing Smite",
-        "Wrathful Smite"
+        "Wrathful Smite",
+        "Divine Favor"
       ],
       "2": [
         "Lesser Restoration",

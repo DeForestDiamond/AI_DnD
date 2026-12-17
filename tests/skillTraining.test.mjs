@@ -54,3 +54,10 @@ test('old saves preserve their old full proficiency bonus; explicit training rou
  const migrated=migrateCharacter(trained).char;assert.deepEqual(migrated.abilities.skillTraining,reviewSkillTraining(trained,trained.abilities.skillTraining));assert.equal(checkProficiency(migrated,'athletics').bonus,0);
  assert.ok(skillTrainingReviewNeeded(c('Fighter',1,'pending')));
 });
+
+
+test('legacy ability roll bonuses are retained; trained rolls do not double-count ability score gear',()=>{
+ const char=c('Fighter',1,'legacy');char.slots.hands='Gloves';char.items.Gloves={type:'magic',slot:'hands',bonuses:{str:2}};
+ const old=skillCheckProfile(char,'str',{ability:'str',save:true});assert.equal(old.mod,3);assert.equal(old.gear,2);
+ char.abilities.skillTraining.mode='trained';const trained=skillCheckProfile(char,'str',{ability:'str',save:true});assert.equal(trained.mod,3);assert.equal(trained.gear,0);
+});

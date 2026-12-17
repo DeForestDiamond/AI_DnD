@@ -26,6 +26,10 @@ export const ROLES = {
 export const ROLE_ORDER = ['damage', 'control', 'defense', 'healing', 'utility'];
 
 export const SPELL_INFO = {
+  "Cause Fear": {"role":"control","desc":"Awaken fear in a visible creature on a failed Wisdom save; it can repeat the save at the end of its turns."},
+  "Mind Blank": {"role":"defense","desc":"Protect a willing creature for 24 hours from psychic damage, charm, mind reading and divination targeting its mind."},
+  "Vicious Mockery": {"role":"damage","desc":"A creature that hears your magically charged insult makes a Wisdom save or takes psychic damage and has disadvantage on its next attack."},
+  "Divine Favor": {"role":"damage","desc":"Concentrate on a divine blessing that adds 1d4 radiant damage to your weapon hits."},
   "Weird": {"role":"control","desc":"Create terrifying visions in a group; affected creatures make Wisdom saves and suffer fear and psychic damage while the spell lasts."},
   "Wither and Bloom": {"role":"healing","desc":"Necrotic energy harms chosen creatures in a small area while one creature can spend a Hit Die to heal."},
   "Summon Undead": {"role":"utility","desc":"Call an undead spirit in ghostly, putrid or skeletal form; it obeys commands while concentration lasts."},

@@ -44,6 +44,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
   });
   const skillChar={...character,abilities:selected};
   const training=skillTrainingPlan(skillChar,selected.skillTraining);
+  const trainingIncomplete=selected.skillTraining.mode==='trained'&&training.groups.some(g=>g.selected.length<g.count);
   const [showTraining,setShowTraining]=useState(existing.skillTraining?.mode==='pending');
   const toggleTraining=(group,key)=>setSelected(prev=>{
     const before=group.selected;
@@ -376,6 +377,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
           ))}
         </div>
 
+        {trainingIncomplete && <div style={{color:colors.gold,fontSize:12,marginTop:8}}>Some skill training choices are unassigned. Open Skill Training &amp; Expertise to finish them, or turn off class-based training to keep legacy bonuses.</div>}
         {choiceError && <div role="alert" style={{color:colors.gold,fontSize:12,marginTop:8}}>Complete the subclass choices above. Arcana cantrips and Arcane Shots must be distinct.</div>}
         {boonError && (
           <div role="alert" style={{color:colors.gold,fontSize:12,lineHeight:1.5,marginTop:12}}>
@@ -389,8 +391,8 @@ export function AbilitiesModal({ character, onSave, onClose }) {
         <button
           type="button"
           style={{...btn(true),width:'100%',marginTop:12,fontSize:11,opacity:boonError ? 0.45 : 1,cursor:boonError ? 'not-allowed' : 'pointer'}}
-          disabled={!!boonError || !!incompleteBond || !!choiceError}
-          onClick={() => { if (!boonError && !incompleteBond && !choiceError) onSave({...selected,skillTraining:reviewSkillTraining(skillChar,selected.skillTraining),reviewedLevels:{...classLevels},subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}, classLevels.Beastheart > 0 ? bond : null); }}>
+          disabled={!!boonError || !!incompleteBond || !!choiceError || trainingIncomplete}
+          onClick={() => { if (!boonError && !incompleteBond && !choiceError && !trainingIncomplete) onSave({...selected,skillTraining:reviewSkillTraining(skillChar,selected.skillTraining),reviewedLevels:{...classLevels},subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}, classLevels.Beastheart > 0 ? bond : null); }}>
           Confirm Abilities
         </button>
         {onClose && (
