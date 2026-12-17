@@ -22,7 +22,10 @@ const cases=[
   [buildSystemPromptSol,fullChoices,61618],
   [buildSystemPromptTerra,'give exactly four numbered suggestions this character could act on now',55899],
   // Since consolidation, horror guidance added 1,705 characters and the length rule added 920.
-  [buildSystemPromptGrok43,null,37798 + 1705 + 920],
+  // The class/skill expansion and additional state/AC instructions deliberately
+  // increase the compact prompt. Retain a bounded 2,000-character allowance
+  // for these additions, while testing all safeguard counts above.
+  [buildSystemPromptGrok43,null,37798 + 1705 + 920 + 2000],
   [buildSystemPromptGrok46,fullChoices,45467],
 ];
 
