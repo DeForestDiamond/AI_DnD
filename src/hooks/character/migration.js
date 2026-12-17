@@ -1,3 +1,4 @@
+import { reviewSkillTraining } from '../../helpers/skillTraining.js';
 import { normalizeFeatRecords } from '../../helpers/feats.js';
 import { normalizeInterdictAbilities } from '../../constants/interdictBoons.js';
 import { ITEM_DB, EMPTY_SLOTS } from '../../constants/items.js';
@@ -284,6 +285,10 @@ export const migrateCharacter = (char) => {
   c = pruneDeadItemDefinitions(c);
   c.abilities = normalizeInterdictAbilities(c.abilities || {}, c.classLevels || { [c.cls?.name]: c.level });
   c.feats = normalizeFeatRecords(c);
+  // v23: no proficiency change for pre-existing sheets. Missing training is
+  // the legacy mode; validated explicit selections survive import/export.
+  if (c.abilities.skillTraining) c.abilities={...c.abilities,skillTraining:reviewSkillTraining(c,c.abilities.skillTraining)};
+  if (v<23) notes.push('Skill training available; legacy check bonuses preserved until enabled');
   c._v = SAVE_VERSION;
   return { char: c, notes };
 };

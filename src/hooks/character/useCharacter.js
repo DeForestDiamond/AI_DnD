@@ -1,3 +1,4 @@
+import { pendingSkillTraining } from '../../helpers/skillTraining.js';
 import { setBeastheartBond, applyFerocity } from '../../helpers/beastheart.js';
 import { hasFeat } from '../../constants/feats.js';
 import { hasAntagonistArc, hasConnectedArc } from '../../helpers/storyOptions.js';
@@ -521,7 +522,7 @@ export function useCharacter(log) {
 
   const finalizeCharacter = (name, bio = '', appearance = '', disposition = null, bond = null) => {
     const char = setBeastheartBond({ ...charRef.current, name: name.trim() || 'Adventurer', bio: bio.trim(), appearance: appearance.trim(),
-      ...(disposition ? { disposition } : {}), xp:0, _v:SAVE_VERSION }, bond);
+      ...(disposition ? { disposition } : {}), abilities:{...charRef.current.abilities,skillTraining:pendingSkillTraining()}, xp:0, _v:SAVE_VERSION }, bond);
     updateChar(char);
     return char;
   };

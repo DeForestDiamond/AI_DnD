@@ -1,3 +1,4 @@
+import { skillCheckProfile, skillTrainingMode } from '../../helpers/skillTraining.js';
 import { expansionCoreTechniques } from '../../constants/expansionClasses.js';
 import { grantedSubclassMagic } from '../../constants/abilities.js';
 import { subclassFeaturesAtLevel } from '../../constants/subclasses.js';
@@ -129,18 +130,17 @@ export function CharacterPanel({
 
     {character.stats.dex && (
       <CollapsibleSection title="SKILLS" count={Object.keys(gearSkills).length || undefined} defaultOpen={false}>
+        {skillTrainingMode(character)==='legacy'&&<div style={{fontSize:11,color:colors.textGhost,marginBottom:5}}>Legacy proficiency rules. Change in Manage Abilities.</div>}
         {SKILL_LIST.map(({ key, label, ability }) => {
-          const gear = Object.entries(gearSkills)
-            .filter(([g]) => g.toLowerCase() === key || SKILL_ABILITY[g.toLowerCase()] === ability && g.toLowerCase().replace(/\s+/g,'') === key)
-            .reduce((sum, [, v]) => sum + v, 0);
-          const total = statMod(effStats[ability]) + pb + gear;
+          const profile=skillCheckProfile(character,key,{ability});
+          const total=profile.total,gear=profile.gear;
           return (
             <div key={key} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'2px 0',borderBottom:`1px solid ${colors.borderFaint}`}}>
               <span style={{fontSize:12,color:gear?colors.text:colors.textFaint}}>
-                {label}<span style={{color:colors.textGhost,fontSize:10}}> {ability.toUpperCase()}</span>
+                {label}<span style={{color:colors.textGhost,fontSize:10}}> {ability.toUpperCase()}{skillTrainingMode(character)==='trained'&&profile.rank>0?' · '+(profile.rank===2?'Expertise':profile.rank===1?'Proficient':'½ proficiency'):''}</span>
               </span>
               <span style={{fontFamily:fonts.mono,fontSize:13,color:gear?colors.gold:colors.text,fontWeight:gear?'bold':'normal'}}>
-                {total >= 0 ? `+${total}` : total}{gear > 0 && <span style={{color:colors.textDead,fontSize:11}}> (+{gear} gear)</span>}
+                {total >= 0 ? `+${total}` : total}{gear !== 0 && <span style={{color:colors.textDead,fontSize:11}}> ({gear>0?'+':''}{gear} gear)</span>}
               </span>
             </div>
           );

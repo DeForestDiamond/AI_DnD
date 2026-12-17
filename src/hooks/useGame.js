@@ -1,3 +1,5 @@
+import { SKILL_LIST, SKILL_ABILITY } from '../constants/skillTraining.js';
+import { skillCheckProfile } from '../helpers/skillTraining.js';
 import { declaredNaturalAttack, resolveAttackProfile, parseFormAttack, needsFormAdjudication } from '../helpers/naturalAttacks.js';
 import { declaredAttackHands } from '../helpers/attackHands.js';
 import { arcContext } from '../prompts/arcPacing.js';
@@ -31,39 +33,12 @@ export const cleanDisplayText = (text) => text.replace(/\[[^\]]+\]/g, '').trim()
 // The canonical 18 5e skills, in display order, with their governing ability.
 // SKILL_ABILITY below also carries aliases (sleight/sleightofhand) for parsing
 // roll requests; this list is what the character sheet shows.
-export const SKILL_LIST = [
-  { key: 'athletics',      label: 'Athletics',       ability: 'str' },
-  { key: 'acrobatics',     label: 'Acrobatics',      ability: 'dex' },
-  { key: 'sleightofhand',  label: 'Sleight of Hand', ability: 'dex' },
-  { key: 'stealth',        label: 'Stealth',         ability: 'dex' },
-  { key: 'arcana',         label: 'Arcana',          ability: 'int' },
-  { key: 'history',        label: 'History',         ability: 'int' },
-  { key: 'investigation',  label: 'Investigation',   ability: 'int' },
-  { key: 'nature',         label: 'Nature',          ability: 'int' },
-  { key: 'religion',       label: 'Religion',        ability: 'int' },
-  { key: 'animalhandling', label: 'Animal Handling', ability: 'wis' },
-  { key: 'insight',        label: 'Insight',         ability: 'wis' },
-  { key: 'medicine',       label: 'Medicine',        ability: 'wis' },
-  { key: 'perception',     label: 'Perception',      ability: 'wis' },
-  { key: 'survival',       label: 'Survival',        ability: 'wis' },
-  { key: 'deception',      label: 'Deception',       ability: 'cha' },
-  { key: 'intimidation',   label: 'Intimidation',    ability: 'cha' },
-  { key: 'performance',    label: 'Performance',     ability: 'cha' },
-  { key: 'persuasion',     label: 'Persuasion',      ability: 'cha' },
-];
-
-export const SKILL_ABILITY = {
-  athletics:'str',
-  acrobatics:'dex', stealth:'dex', sleight:'dex', sleightofhand:'dex', initiative:'dex',
-  arcana:'int', history:'int', investigation:'int', nature:'int', religion:'int',
-  animal:'wis', animalhandling:'wis', insight:'wis', medicine:'wis', perception:'wis', survival:'wis',
-  deception:'cha', intimidation:'cha', performance:'cha', persuasion:'cha',
-};
+export { SKILL_LIST, SKILL_ABILITY };
 
 export const performSkillCheck = (statValue, difficulty, addProfBonus = false, level = 1, gearBonus = 0) => {
   const d20    = rollDie(20);
   const mod    = statMod(statValue);
-  const prof   = addProfBonus ? profBonus(level) : 0;
+  const prof   = typeof addProfBonus==='number' ? addProfBonus : addProfBonus ? profBonus(level) : 0;
   const total  = d20 + mod + prof + gearBonus;
   const hit    = total >= difficulty;
   return { d20, mod, prof, gearBonus, total, difficulty, hit };
@@ -622,21 +597,14 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
     if (!statMap[statName] && !SKILL_ABILITY[statName] && !['str','dex','con','int','wis','cha'].includes(statKey)) {
       log?.(`[ROLL] WARNING: "${statLabel}" is not a known ability or skill — rolling against a default of 10 (+0). Tell the DM to name an ability or a 5e skill.`);
     }
-    const effStats = effectiveStats(char.stats, char.slots, char.items || {});
-    const statVal  = effStats[statKey] || 10;
-    // Equipped gear with a bonus for this exact skill (e.g. stealth:+3) adds flat
-    const db = allItems(char.items || {});
-    let gearBonus = 0;
-    Object.values(char.slots || {}).forEach(itemName => {
-      const b = itemName && db[itemName]?.bonuses;
-      if (b && typeof b[statName] === 'number') gearBonus += b[statName];
-    });
-    const check    = performSkillCheck(statVal, diff, true, char.level, gearBonus);
+    const profile=skillCheckProfile(char,statName,{save:isSave,ability:statKey});
+    const gearBonus=profile.gear;
+    const check=performSkillCheck(profile.statValue,diff,profile.bonus,char.level,gearBonus+profile.feature);
     const kind     = isSave ? 'saving throw' : 'check';
 
     log?.(`[ROLL] ${statLabel} ${kind} (${statKey}): d20=${check.d20}+${check.mod}+${check.prof}${gearBonus?`+${gearBonus}gear`:''}=${check.total} vs DC${diff} — ${check.hit?'SUCCESS':'FAILURE'}`);
 
-    const resultText = `[ROLL RESULT: ${statLabel} ${kind} — d20 rolled ${check.d20} + ${check.mod} ${statKey.toUpperCase()} modifier + ${check.prof} proficiency${gearBonus ? ` + ${gearBonus} equipment` : ''} = ${check.total} vs difficulty ${diff} — ${check.hit ? 'SUCCESS' : 'FAILURE'}]`;
+    const resultText = `[ROLL RESULT: ${statLabel} ${kind} — d20 rolled ${check.d20} + ${check.mod} ${statKey.toUpperCase()} modifier + ${check.prof} ${profile.label==='expertise'?'expertise':profile.label==='Jack of All Trades'?'half proficiency':'proficiency'}${gearBonus ? ` + ${gearBonus} equipment` : ''}${profile.feature ? ` + ${profile.feature} class feature` : ''} = ${check.total} vs difficulty ${diff} — ${check.hit ? 'SUCCESS' : 'FAILURE'}]`;
     const rollResult = {
       label: `${statName.charAt(0).toUpperCase() + statName.slice(1)} Check`,
       value: check.total,

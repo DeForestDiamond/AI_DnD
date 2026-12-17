@@ -1,3 +1,4 @@
+import { skillTrainingReviewNeeded } from '../helpers/skillTraining.js';
 import { subclassChoiceFields, validSubclassChoices } from './subclassChoices.js';
 import { expansionCoreTechniques } from './expansionClasses.js';
 import { EXPANSION_ABILITIES } from './expansionClasses.js';
@@ -596,6 +597,7 @@ export function subclassChoicesContext(char) {
 export function abilityReviewNeeded(char,previous=null) {
   const levels=char.classLevels||{[char.cls?.name]:char.level};
   const selected=char.abilities||{};
+  if(skillTrainingReviewNeeded(char))return true;
   const grants=new Set(grantedSubclassMagic(char).map(x=>x.name));
   const auto=new Set(expansionCoreTechniques(char));
   if(characterSubclassChoiceFields(char).some(f=>!f.values.includes(selected.subclassOptions?.[f.cls]?.[f.key])))return true;

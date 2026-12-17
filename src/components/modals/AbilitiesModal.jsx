@@ -1,3 +1,5 @@
+import { skillTrainingPlan, reviewSkillTraining } from '../../helpers/skillTraining.js';
+import { SKILL_LIST } from '../../constants/skillTraining.js';
 import { expansionCoreTechniques } from '../../constants/expansionClasses.js';
 import { BeastheartBondFields } from '../BeastheartBondFields.jsx';
 import { bondedCompanion } from '../../helpers/beastheart.js';
@@ -34,10 +36,19 @@ export function AbilitiesModal({ character, onSave, onClose }) {
     interdictBoons: [...(existing.interdictBoons || [])],
     magicalSecrets: [...(existing.magicalSecrets || [])],
     subclassOptions: existing.subclassOptions || {},
+    skillTraining: {mode:existing.skillTraining?.mode==='pending'?'trained':existing.skillTraining?.mode||'legacy',picks:existing.skillTraining?.picks||{}},
     cantrips:  [...(existing.cantrips  || [])],
     spells:    [...(existing.spells    || [])],
     martial:   [...new Set([...(existing.martial || []),...automaticTechniques])],
     infusions: [...(existing.infusions || [])],
+  });
+  const skillChar={...character,abilities:selected};
+  const training=skillTrainingPlan(skillChar,selected.skillTraining);
+  const [showTraining,setShowTraining]=useState(existing.skillTraining?.mode==='pending');
+  const toggleTraining=(group,key)=>setSelected(prev=>{
+    const before=group.selected;
+    const next=before.includes(key)?before.filter(k=>k!==key):before.length<group.count?[...before,key]:before;
+    return {...prev,skillTraining:{...prev.skillTraining,picks:{...prev.skillTraining.picks,[group.id]:next}}};
   });
   const boonSectionRef = useRef(null);
   const [showRaceTraits, setShowRaceTraits] = useState(false);
@@ -83,7 +94,8 @@ export function AbilitiesModal({ character, onSave, onClose }) {
   const grantedMagic = grantedSubclassMagic({ ...character, abilities:selected });
   const grantedNames = new Set(grantedMagic.map(x => x.name));
   const selectionCount = (type, names) => names.filter(name => !(['spells','cantrips'].includes(type) && grantedNames.has(name))).length;
-  const choiceError = extraChoiceFields.some(f=>!f.values.includes(selected.subclassOptions?.[f.cls]?.[f.key])) || (character.subclasses?.Cleric==='Arcana Domain' && selected.subclassOptions?.Cleric?.arcanaCantrip1 && selected.subclassOptions.Cleric.arcanaCantrip1===selected.subclassOptions.Cleric.arcanaCantrip2);
+  const arcaneShots=extraChoiceFields.filter(f=>f.key.startsWith('arcaneShot')).map(f=>selected.subclassOptions?.[f.cls]?.[f.key]);
+  const choiceError = new Set(arcaneShots).size!==arcaneShots.length || extraChoiceFields.some(f=>!f.values.includes(selected.subclassOptions?.[f.cls]?.[f.key])) || (character.subclasses?.Cleric==='Arcana Domain' && selected.subclassOptions?.Cleric?.arcanaCantrip1 && selected.subclassOptions.Cleric.arcanaCantrip1===selected.subclassOptions.Cleric.arcanaCantrip2);
   const toggle = (type, name) => {
     setSelected(prev => {
       if (type === 'martial' && automaticTechniques.has(name)) return prev;
@@ -108,7 +120,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
 
   return (
     <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.9)',zIndex:160,display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
-      <div style={{background:colors.bgPanel,border:`1px solid ${colors.border}`,borderRadius:4,padding:20,maxWidth:480,width:'100%',maxHeight:'85vh',display:'flex',flexDirection:'column'}}>
+      <div role="dialog" aria-label="Manage Abilities" style={{background:colors.bgPanel,border:`1px solid ${colors.border}`,borderRadius:4,padding:20,maxWidth:480,width:'100%',maxHeight:'85vh',display:'flex',flexDirection:'column'}}>
         <div style={{fontFamily:fonts.display,color:colors.gold,fontSize:15,marginBottom:4,textAlign:'center'}}>
           📚 SELECT ABILITIES
         </div>
@@ -133,6 +145,31 @@ export function AbilitiesModal({ character, onSave, onClose }) {
             <BeastheartBondFields character={character} choice={bond} onChange={setBond} />
             {currentBond && <p>{currentBond[0]} · Ferocity {currentBond[1].ferocity || 0}</p>}
           </>}
+          <div style={{marginBottom:16}}>
+            <button type="button" aria-expanded={showTraining} aria-controls="skill-training" onClick={()=>setShowTraining(v=>!v)} style={sectionHeading}>
+              <span>🎯 SKILL TRAINING & EXPERTISE</span><span>{showTraining?'▲':'▼'}</span>
+            </button>
+            {showTraining&&<div id="skill-training">
+              <label style={{display:'flex',gap:8,alignItems:'center',fontSize:12,color:colors.text}}>
+                <input type="checkbox" checked={selected.skillTraining.mode==='trained'} onChange={e=>{const mode=e.target.checked?'trained':'legacy';setSelected(prev=>({...prev,skillTraining:{...prev.skillTraining,mode}}));}}/>
+                Use class-based skill training
+              </label>
+              <div style={{fontSize:11,lineHeight:1.5,color:colors.textFaint,margin:'5px 0 10px'}}>Untrained checks use the ability modifier; proficiency adds your proficiency bonus; expertise doubles it. Legacy mode preserves the previous full proficiency bonus on all checks and saves.</div>
+              {selected.skillTraining.mode==='trained'&&<>
+                <div style={{fontSize:11,color:colors.gold,marginBottom:8}}>Saving throw proficiencies: {training.saves.map(s=>s.toUpperCase()).join(', ')||'None'}</div>
+                {training.groups.map(g=><fieldset key={g.id} style={{margin:'0 0 10px',padding:8,border:'1px solid '+colors.borderDim,borderRadius:4}}>
+                  <legend style={{color:colors.gold,fontSize:11}}>{g.label} · {g.selected.length}/{g.count}</legend>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(115px,1fr))',gap:5}}>
+                  {g.options.map(key=><label key={key} style={{display:'flex',alignItems:'center',gap:4,fontSize:12,color:colors.textFaint}}>
+                    <input type="checkbox" aria-label={g.label+': '+SKILL_LIST.find(s=>s.key===key)?.label} checked={g.selected.includes(key)} disabled={!g.selected.includes(key)&&g.selected.length>=g.count} onChange={()=>toggleTraining(g,key)}/>
+                    {SKILL_LIST.find(s=>s.key===key)?.label||key}
+                  </label>)}
+                  </div>
+                </fieldset>)}
+                <div style={{fontSize:11,lineHeight:1.5,color:colors.textFaint}}>Proficient: {training.proficiency.filter(k=>!training.expertise.includes(k)).map(k=>SKILL_LIST.find(s=>s.key===k)?.label).join(', ')||'None'}. Expertise: {training.expertise.map(k=>SKILL_LIST.find(s=>s.key===k)?.label).join(', ')||'None'}.</div>
+              </>}
+            </div>}
+          </div>
           {hasSubclassOptions && (
             <div style={{marginBottom:16}}>
               <button type="button" aria-expanded={showSubclassOptions} aria-controls="subclass-options" onClick={()=>setShowSubclassOptions(v=>!v)} style={sectionHeading}>
@@ -339,7 +376,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
           ))}
         </div>
 
-        {choiceError && <div role="alert" style={{color:colors.gold,fontSize:12,marginTop:8}}>Complete the subclass choices above (Arcana cantrips must be distinct).</div>}
+        {choiceError && <div role="alert" style={{color:colors.gold,fontSize:12,marginTop:8}}>Complete the subclass choices above. Arcana cantrips and Arcane Shots must be distinct.</div>}
         {boonError && (
           <div role="alert" style={{color:colors.gold,fontSize:12,lineHeight:1.5,marginTop:12}}>
             {boonError}
@@ -353,7 +390,7 @@ export function AbilitiesModal({ character, onSave, onClose }) {
           type="button"
           style={{...btn(true),width:'100%',marginTop:12,fontSize:11,opacity:boonError ? 0.45 : 1,cursor:boonError ? 'not-allowed' : 'pointer'}}
           disabled={!!boonError || !!incompleteBond || !!choiceError}
-          onClick={() => { if (!boonError && !incompleteBond && !choiceError) onSave({...selected,reviewedLevels:{...classLevels},subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}, classLevels.Beastheart > 0 ? bond : null); }}>
+          onClick={() => { if (!boonError && !incompleteBond && !choiceError) onSave({...selected,skillTraining:reviewSkillTraining(skillChar,selected.skillTraining),reviewedLevels:{...classLevels},subclassSpells:[...new Set(grantedMagic.map(x => x.name))]}, classLevels.Beastheart > 0 ? bond : null); }}>
           Confirm Abilities
         </button>
         {onClose && (

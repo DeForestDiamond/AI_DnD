@@ -1,3 +1,4 @@
+import { skillTrainingContext } from '../helpers/skillTraining.js';
 import { naturalAttackLine } from '../helpers/naturalAttacks.js';
 import { beastheartContext } from '../helpers/beastheart.js';
 import { grantedSubclassMagic, subclassChoicesContext } from '../constants/abilities.js';
@@ -116,6 +117,7 @@ export const buildSystemPrompt = (char) => {
   const grantedMagic = grantedSubclassMagic(char);
   const abilitiesSection = [
     grantedMagic.length ? `Subclass granted magic (not charged against known selections; subclass costs apply): ${grantedMagic.map(x=>`${x.name} (${x.sub})`).join(', ')}` : '',
+    skillTrainingContext(char),
     subclassChoicesContext(char) ? `Subclass choices: ${subclassChoicesContext(char)}` : '',
     abilities.martial?.length   ? `Techniques: ${abilities.martial.join(', ')}` : '',
     abilities.cantrips?.length  ? `Cantrips: ${abilities.cantrips.join(', ')}` : '',

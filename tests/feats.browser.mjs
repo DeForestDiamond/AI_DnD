@@ -13,11 +13,14 @@ try {
     const page=await browser.newPage({viewport:{width,height:900}}), errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     let calls=0;await page.route(/https:\/\/api\.(anthropic\.com|openai\.com|x\.ai)\//,route=>{calls++;return route.abort();});
+    const dismissReview=async()=>{const dialog=page.getByRole('dialog',{name:'Manage Abilities',exact:true});if(await dialog.isVisible())await dialog.getByRole('button',{name:'Cancel',exact:true}).click();};
     const load=async character=>{
       await page.goto(base);
       await page.locator('input[type="password"]').first().fill('test-only');
       await page.getByRole('button',{name:/Load \/ Import/}).click();
       await page.locator('input[type="file"][accept=".json"]').setInputFiles({name:'feat-test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(makeSave(character)))});
+      await page.getByRole('button',{name:/^⭐ LEVEL(?: ·|$)/}).waitFor();
+      await dismissReview();
       await page.getByRole('button',{name:/^⭐ LEVEL(?: ·|$)/}).click();
     };
     const saved=()=>page.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return (await browserSaveStore.load())?.character || null;});
@@ -33,6 +36,7 @@ try {
     await page.getByRole('heading',{name:'✦ FEATS · 0 available',exact:true}).waitFor();
     await page.getByText('Fighter',{exact:true}).click();
     await page.getByText('STRENGTH',{exact:true}).click();
+    await dismissReview();
     await page.getByRole('heading',{name:'✦ FEATS · 1 available',exact:true}).waitFor();
     const warCaster=page.getByLabel('Choose feat',{exact:true}).locator('option[value="War Caster"]');
     assert.equal(await warCaster.evaluate(el=>el.disabled),true,await warCaster.evaluate(el=>el.outerHTML));
@@ -47,6 +51,7 @@ try {
     c.xp=1400;await load(c);
     await page.getByText('Fighter',{exact:true}).click();
     await page.getByText('STRENGTH',{exact:true}).click();
+    await dismissReview();
     c=await waitForSave(c=>c.level===5);
     assert.equal(c.maxHp,46);assert.equal(c.hp,56);assert.equal(c.stats.str,initial.stats.str+2);assert.equal(c.xp,1400);
     await page.getByText('Tough',{exact:true}).click();
@@ -77,6 +82,7 @@ try {
     await dialog.getByRole('button',{name:'Apply character changes',exact:true}).click();
     c=await waitForSave(c=>c.level===1 && c.feats.length===0);
     assert.equal(c.xp,1400);assert.equal(c.stats.con,initial.stats.con);
+    await dismissReview();
     await page.getByRole('button',{name:/^⭐ LEVEL(?: ·|$)/}).click();
     await page.getByRole('heading',{name:'✦ FEATS · 1 available',exact:true}).waitFor();
     assert.equal(calls,0);assert.deepEqual(errors,[]);

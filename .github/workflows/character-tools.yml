@@ -18,6 +18,11 @@ on:
       - 'src/constants/abilities.js'
       - 'src/components/modals/AbilitiesModal.jsx'
       - 'tests/abilityExpansion.test.mjs'
+      - 'tests/skillTraining.test.mjs'
+      - 'src/constants/skillTraining.js'
+      - 'src/helpers/skillTraining.js'
+      - 'src/hooks/useGame.js'
+      - 'src/components/sidebar/CharacterPanel.jsx'
       - 'tests/subclassExpansion.test.mjs'
       - 'src/constants/expansionClasses.js'
       - 'src/constants/multiclass.js'
@@ -44,6 +49,11 @@ on:
       - 'src/constants/abilities.js'
       - 'src/components/modals/AbilitiesModal.jsx'
       - 'tests/abilityExpansion.test.mjs'
+      - 'tests/skillTraining.test.mjs'
+      - 'src/constants/skillTraining.js'
+      - 'src/helpers/skillTraining.js'
+      - 'src/hooks/useGame.js'
+      - 'src/components/sidebar/CharacterPanel.jsx'
       - 'tests/subclassExpansion.test.mjs'
       - 'src/constants/expansionClasses.js'
       - 'src/constants/multiclass.js'
@@ -65,7 +75,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/abilityExpansion.test.mjs tests/classExpansion.test.mjs tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
+      - run: node --test tests/skillTraining.test.mjs tests/abilityExpansion.test.mjs tests/classExpansion.test.mjs tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Mobile and desktop character workflows

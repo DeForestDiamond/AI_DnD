@@ -1,3 +1,4 @@
+import { skillTrainingContext } from '../helpers/skillTraining.js';
 import { naturalAttackLine } from '../helpers/naturalAttacks.js';
 import { expansionClassContext, EXPANSION_CLASSES } from '../constants/expansionClasses.js';
 import { beastheartContext } from '../helpers/beastheart.js';
@@ -125,6 +126,7 @@ export const buildCharBlock = (char) => {
     abilities.subclassOptions?.Sorcerer?.affinity ? `Divine Soul affinity: ${abilities.subclassOptions.Sorcerer.affinity}` : '',
     abilities.subclassOptions?.Druid?.land ? `Circle of the Land terrain: ${abilities.subclassOptions.Druid.land}` : '',
     abilities.interdictBoons?.length ? `Interdict Boons (Baleful Interdict upgrades, not spells): ${abilities.interdictBoons.map(name => `${name}${INTERDICT_BOONS[name] ? ': ' + INTERDICT_BOONS[name].desc : ''}`).join('; ')}` : '',
+    skillTrainingContext(char),
     subclassChoicesContext(char) ? `Subclass choices: ${subclassChoicesContext(char)}` : '',
     abilities.martial?.length   ? `Techniques: ${abilities.martial.join(', ')}` : '',
     abilities.cantrips?.length  ? `Cantrips: ${abilities.cantrips.join(', ')}` : '',

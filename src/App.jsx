@@ -934,6 +934,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
     const char = finalizeCharacter(nameInput, bioInput, appearanceInput, dispInput, bond);
     setPhase('playing');
     queuePostLoadModals(char);
+    void save.autoSave(char,[]);
     beginAdventure(char);
   };
 
@@ -1214,6 +1215,7 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
           onSave={(selected, bond) => {
             const next=setBeastheartBond({ ...charRef.current, abilities:selected }, bond);
             updateChar(next);
+            void save.autoSave(next,fullLogRef.current);
             setAdventureStartChar(prev=>prev?{...prev,abilities:next.abilities,companions:next.companions}:prev);
             setShowAbilitiesModal(false);
           }}
