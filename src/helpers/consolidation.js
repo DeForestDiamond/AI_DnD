@@ -123,7 +123,7 @@ export function validateConsolidationGroups(rawGroups, items, definitions = {}) 
     if (members.some(it => {
       const d = definitions[it.name] || {};
       const meaningful = value => value && !['none', 'null', '0'].includes(String(value).toLowerCase());
-      return ['weapon', 'armor', 'shield', 'construct', 'bag'].includes(d.type) || meaningful(d.slot) || meaningful(d.damage) || Number(d.ac) > 0;
+      return ['weapon', 'armor', 'clothing', 'shield', 'construct', 'bag'].includes(d.type) || meaningful(d.slot) || meaningful(d.damage) || Number(d.ac) > 0;
     })) continue;
     groups.push({ name, items: members.map(({name, count}) => ({name, count})), reason: String(group.reason || '').trim() });
     names.forEach(n => used.add(n));

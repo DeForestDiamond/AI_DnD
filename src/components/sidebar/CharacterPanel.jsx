@@ -1,10 +1,16 @@
+import { movementProfile } from '../../helpers/movement.js';
+import { BindingsPanel } from './BindingsPanel.jsx';
+import { skillCheckProfile, skillTrainingMode } from '../../helpers/skillTraining.js';
+import { expansionCoreTechniques } from '../../constants/expansionClasses.js';
+import { grantedSubclassMagic } from '../../constants/abilities.js';
+import { subclassFeaturesAtLevel } from '../../constants/subclasses.js';
 import { getNaturalAttacks, describeAttackDamage, attackToHit } from '../../helpers/naturalAttacks.js';
 import { useState } from 'react';
 import { colors, fonts, btn } from '../../styles/theme.js';
 import { SLOTS } from '../../constants/items.js';
 import { STAT_NAMES } from '../../constants/classes.js';
 import {
-  statMod, modStr, profBonus, calcAC, getMainWeapon, effectiveStats,
+  statMod, modStr, profBonus, armorClassProfile, armorClassBreakdown, getMainWeapon, effectiveStats,
   equippableInSlot, skillBonuses, effectiveMaxHp, gearHpBonus,
 } from '../../hooks/useCharacter.js';
 import { SKILL_ABILITY, SKILL_LIST } from '../../hooks/useGame.js';
@@ -18,6 +24,8 @@ export function CharacterPanel({
   character,
   db,
   onAbilitiesClick,
+  onBindingChange,
+  bindingDisabled,
   onSlotClick,
   onCompanionSlotClick,
   onCompanionUnequip,
@@ -36,9 +44,15 @@ export function CharacterPanel({
   onPromoteConstruct,
 }) {
   const [bankDraft, setBankDraft] = useState('');
+  const techniques=[...new Set([...(character.abilities?.martial||[]),...expansionCoreTechniques(character)])];
+  const subclassMagic=grantedSubclassMagic(character);
+  const classLevels=character.classLevels||{[character.cls?.name]:character.level};
+  const subclassFeatures=Object.entries(character.subclasses||{}).flatMap(([cls,sub])=>subclassFeaturesAtLevel(cls,sub,classLevels[cls]||0).map(f=>({...f,cls,sub})));
   const effStats = character.stats.dex ? effectiveStats(character.stats, character.slots, character.items||{}) : character.stats;
   const gearSkills = skillBonuses(character.slots, character.items || {});
-  const ac = character.stats.dex ? calcAC(character.slots, character.stats, character.items||{}) : '—';
+  const acProfile = character.stats.dex ? armorClassProfile(character) : null;
+  const ac = acProfile?.ac ?? '—';
+  const movement=movementProfile(character);
   const weapon = character.stats.dex ? getMainWeapon(character.slots, character.stats, character.items||{}) : null;
   const pb = profBonus(character.level);
   const naturalAttacks = getNaturalAttacks(character);
@@ -85,8 +99,16 @@ export function CharacterPanel({
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:5}}>
       {statBox('ARMOR CLASS', ac)}
       {statBox('PROF BONUS', `+${pb}`)}
+      {statBox('SPEED', movement.walk+' ft')}
+      {Object.entries(movement.modes).filter(([mode])=>mode!=='walk').map(([mode,n])=><div key={mode}>{statBox(mode.toUpperCase(),n+' ft')}</div>)}
     </div>
 
+    <details style={{fontSize:11,color:colors.textFaint,lineHeight:1.4,marginTop:-4}}><summary style={{cursor:'pointer'}}>Movement breakdown</summary><div>Racial walking base: {movement.base} ft</div>{movement.bonuses.map((b,i)=><div key={i}>{b.source}: {b.value>=0?'+':''}{b.value} ft ({b.modes.join(', ')})</div>)}</details>
+    {acProfile && <details style={{fontSize:11,color:colors.textFaint,lineHeight:1.4,marginTop:-4}}>
+      <summary style={{cursor:'pointer'}}>{acProfile.source} · AC breakdown</summary>
+      <div style={{padding:'4px 0',overflowWrap:'anywhere'}}>{armorClassBreakdown(acProfile)}</div>
+      {acProfile.candidates.length>1&&<div>Alternative bases: {acProfile.candidates.filter(c=>c!==acProfile&&c.source!==acProfile.source).map(c=>c.source+' '+c.base).join('; ')}. Only one applies.</div>}
+    </details>}
     {weapon && (
       <div style={{background:colors.bgDark,border:`1px solid ${colors.borderDim}`,borderRadius:4,padding:'6px 8px'}}>
         {sectionLabel('WEAPON')}
@@ -122,18 +144,17 @@ export function CharacterPanel({
 
     {character.stats.dex && (
       <CollapsibleSection title="SKILLS" count={Object.keys(gearSkills).length || undefined} defaultOpen={false}>
+        {skillTrainingMode(character)==='legacy'&&<div style={{fontSize:11,color:colors.textGhost,marginBottom:5}}>Legacy proficiency rules. Change in Manage Abilities.</div>}
         {SKILL_LIST.map(({ key, label, ability }) => {
-          const gear = Object.entries(gearSkills)
-            .filter(([g]) => g.toLowerCase() === key || SKILL_ABILITY[g.toLowerCase()] === ability && g.toLowerCase().replace(/\s+/g,'') === key)
-            .reduce((sum, [, v]) => sum + v, 0);
-          const total = statMod(effStats[ability]) + pb + gear;
+          const profile=skillCheckProfile(character,key,{ability});
+          const total=profile.total,gear=profile.gear;
           return (
             <div key={key} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'2px 0',borderBottom:`1px solid ${colors.borderFaint}`}}>
               <span style={{fontSize:12,color:gear?colors.text:colors.textFaint}}>
-                {label}<span style={{color:colors.textGhost,fontSize:10}}> {ability.toUpperCase()}</span>
+                {label}<span style={{color:colors.textGhost,fontSize:10}}> {ability.toUpperCase()}{skillTrainingMode(character)==='trained'&&profile.rank>0?' · '+(profile.rank===2?'Expertise':profile.rank===1?'Proficient':'½ proficiency'):''}</span>
               </span>
               <span style={{fontFamily:fonts.mono,fontSize:13,color:gear?colors.gold:colors.text,fontWeight:gear?'bold':'normal'}}>
-                {total >= 0 ? `+${total}` : total}{gear > 0 && <span style={{color:colors.textDead,fontSize:11}}> (+{gear} gear)</span>}
+                {total >= 0 ? `+${total}` : total}{gear !== 0 && <span style={{color:colors.textDead,fontSize:11}}> ({gear>0?'+':''}{gear} gear)</span>}
               </span>
             </div>
           );
@@ -195,6 +216,16 @@ export function CharacterPanel({
       })}
     </CollapsibleSection>
 
+    <BindingsPanel character={character} onBindingChange={onBindingChange} disabled={bindingDisabled}/>
+    {techniques.length>0 && <CollapsibleSection title="⚔️ TECHNIQUES" count={techniques.length} defaultOpen={false}>
+      {techniques.map(name=><div key={name} style={{fontSize:12,color:colors.textFaint,padding:'2px 0'}}>· {name}</div>)}
+    </CollapsibleSection>}
+    {subclassFeatures.length>0 && <CollapsibleSection title="🧭 SUBCLASS FEATURES" count={subclassFeatures.length} defaultOpen={false}>
+      {subclassFeatures.map((f,i)=><details key={f.cls+f.name+i} style={{fontSize:12,color:colors.textFaint,padding:'2px 0'}}><summary>{f.name} · {f.sub}</summary><div style={{lineHeight:1.5}}>{f.desc}</div></details>)}
+    </CollapsibleSection>}
+    {subclassMagic.length>0 && <CollapsibleSection title="✨ SUBCLASS MAGIC" count={subclassMagic.length} defaultOpen={false}>
+      {subclassMagic.map(({name,cls,sub})=><div key={cls+name} style={{fontSize:12,color:colors.textFaint,padding:'2px 0'}}>· {name} <span style={{color:colors.textGhost}}>({sub})</span></div>)}
+    </CollapsibleSection>}
     {character.abilities && <>
       {character.abilities.cantrips?.length > 0 && (
         <CollapsibleSection title="✨ CANTRIPS" count={character.abilities.cantrips.length} defaultOpen={false}>

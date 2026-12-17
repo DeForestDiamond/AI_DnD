@@ -1,12 +1,15 @@
+import { movementContext } from '../helpers/movement.js';
+import { bindingContext } from '../helpers/bindings.js';
+import { skillTrainingContext } from '../helpers/skillTraining.js';
 import { naturalAttackLine } from '../helpers/naturalAttacks.js';
 import { expansionClassContext, EXPANSION_CLASSES } from '../constants/expansionClasses.js';
 import { beastheartContext } from '../helpers/beastheart.js';
 import { featsContext } from '../constants/feats.js';
-import { grantedSubclassMagic } from '../constants/abilities.js';
+import { grantedSubclassMagic, subclassChoicesContext } from '../constants/abilities.js';
 import { arcContext } from './arcPacing.js';
 import { worldPressureContext } from '../helpers/worldPressures.js';
 import { INTERDICT_BOONS, normalizeInterdictAbilities } from '../constants/interdictBoons.js';
-import { getMainWeapon, effectiveStats, calcAC, profBonus, allItems, effectiveMaxHp, modStr } from '../hooks/useCharacter.js';
+import { getMainWeapon, effectiveStats, armorClassProfile, armorClassContext, profBonus, allItems, effectiveMaxHp, modStr } from '../hooks/useCharacter.js';
 import { coinsToString } from '../constants/currency.js';
 import { RACE_TRAIT_STRINGS } from '../constants/raceTraits.js';
 import { subclassPromptLines } from '../constants/subclasses.js';
@@ -56,7 +59,8 @@ export const playstyleLine = (char) => {
 // dynamic = HP, stats, inventory, equipped, gold, location — changes every message
 export const buildCharBlock = (char) => {
   const effStats    = effectiveStats(char.stats, char.slots, char.items || {});
-  const ac          = calcAC(char.slots, char.stats, char.items || {});
+  const acProfile   = armorClassProfile(char);
+  const ac          = acProfile.ac;
   const pb          = profBonus(char.level);
   const weapon      = getMainWeapon(char.slots, char.stats, char.items || {});
   const classLevels = char.classLevels || { [char.cls?.name]: char.level };
@@ -125,6 +129,8 @@ export const buildCharBlock = (char) => {
     abilities.subclassOptions?.Sorcerer?.affinity ? `Divine Soul affinity: ${abilities.subclassOptions.Sorcerer.affinity}` : '',
     abilities.subclassOptions?.Druid?.land ? `Circle of the Land terrain: ${abilities.subclassOptions.Druid.land}` : '',
     abilities.interdictBoons?.length ? `Interdict Boons (Baleful Interdict upgrades, not spells): ${abilities.interdictBoons.map(name => `${name}${INTERDICT_BOONS[name] ? ': ' + INTERDICT_BOONS[name].desc : ''}`).join('; ')}` : '',
+    skillTrainingContext(char),
+    subclassChoicesContext(char) ? `Subclass choices: ${subclassChoicesContext(char)}` : '',
     abilities.martial?.length   ? `Techniques: ${abilities.martial.join(', ')}` : '',
     abilities.cantrips?.length  ? `Cantrips: ${abilities.cantrips.join(', ')}` : '',
     abilities.spells?.length    ? `Spells: ${abilities.spells.join(', ')}` : '',
@@ -141,7 +147,7 @@ Level ${char.level} | ${char.xp||0} XP | Coins: ${coinsToString(char.coins)}
 HP: ${char.hp}/${effectiveMaxHp(char)} | AC: ${ac} | Proficiency: +${pb}
 Stats: Strength ${effStats.str}(${modStr(effStats.str)}) Dexterity ${effStats.dex}(${modStr(effStats.dex)}) Constitution ${effStats.con}(${modStr(effStats.con)}) Intelligence ${effStats.int}(${modStr(effStats.int)}) Wisdom ${effStats.wis}(${modStr(effStats.wis)}) Charisma ${effStats.cha}(${modStr(effStats.cha)})
 Weapon: ${weaponLine}${naturalLine ? ` | Natural: ${naturalLine}` : ''}${sneakLine}${focusLine}
-(Equipped gear, inventory and item descriptions are listed above.)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${worldPressureContext(char)}${arcLine}${beastheartContext(char)}`;
+(Equipped gear, inventory and item descriptions are listed above.)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${worldPressureContext(char)}${arcLine}${beastheartContext(char)}${bindingContext(char)}${armorClassContext(char,acProfile)}${movementContext(char)}`;
 
   return { staticPart, dynamicPart, gearBlock, itemsBlock };
 };

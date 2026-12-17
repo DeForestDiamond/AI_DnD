@@ -1,5 +1,6 @@
 import { UNARMED_EQUIPMENT_RULES, UNARMED_ITEM_TAG_EXAMPLE } from '../src/helpers/unarmedEquipmentRules.js';
 import { naturalAttackLine } from '../src/helpers/naturalAttacks.js';
+import { movementContext } from '../src/helpers/movement.js';
 import { featsContext } from '../src/constants/feats.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +22,10 @@ const cases=[
   [buildSystemPromptSol,fullChoices,61618],
   [buildSystemPromptTerra,'give exactly four numbered suggestions this character could act on now',55899],
   // Since consolidation, horror guidance added 1,705 characters and the length rule added 920.
-  [buildSystemPromptGrok43,null,37798 + 1705 + 920],
+  // The class/skill expansion and additional state/AC instructions deliberately
+  // increase the compact prompt. Retain a bounded 2,000-character allowance
+  // for these additions, while testing all safeguard counts above.
+  [buildSystemPromptGrok43,null,37798 + 1705 + 920 + 2000],
   [buildSystemPromptGrok46,fullChoices,45467],
 ];
 
@@ -72,7 +76,9 @@ for(const [build,choices,before] of cases) {
     assert.equal(copies(p.static,UNARMED_ITEM_TAG_EXAMPLE),1);
     // Restore the old opening for this historical size comparison; dmRole tests
     // separately verify the expanded referee policy remains first and present.
-    assert.ok(Object.values(p).join('').replace(featsContext(character()),'').replace(' | Natural: '+naturalAttackLine(character()),'').replace(`\n- ${UNARMED_EQUIPMENT_RULES}\n${UNARMED_ITEM_TAG_EXAMPLE}`,'').replace('; explicit unarmed-only modifiers: unarmedattack:N, unarmeddamage:N','').replace(' and supported typed unarmed dice keys','').replace(DM_ROLE_BLOCK,originalOpening).replace(`${WEAPON_ATTACK_RULES}\n`,'').replace(`\n\n${MORALIZING_RULES}`,'').replace(`\n\n${PRACTICAL_DECISION_RULES}`,'').replace(`\n\n${fullDelegation}`,'').replace(`\n\n${leanDelegation}`,'').replace(`${FIRST_CONTACT_ROLL_RULES}\n`,'').replace(`${ROLL_RESOLUTION_RULES}\n`,'').length < before);
+    assert.equal(copies(p.static,'Clothing fields: name | clothing | armor | bonuses or empty | label'),1);
+    assert.equal(copies(Object.values(p).join(''),movementContext(character())),1);
+    assert.ok(Object.values(p).join('').replace(movementContext(character()),'').replace(/Clothing fields: name \| clothing \| armor \| bonuses or empty \| label[\s\S]*?(?=Magic fields:)/,'').replace(' Permanent movement bonuses use speed:N (walking), swimspeed:N, climbspeed:N or flyspeed:N in feet; the latter three can grant a new movement mode. These are additive, not replacement speeds. Do not repeat numerical bonuses in label. Conditional flight, teleportation, temporary effects and terrain permissions belong in label.;',';').replace(',speed,swimspeed,climbspeed,flyspeed:N',':N').replace(featsContext(character()),'').replace(' | Natural: '+naturalAttackLine(character()),'').replace(`\n- ${UNARMED_EQUIPMENT_RULES}\n${UNARMED_ITEM_TAG_EXAMPLE}`,'').replace('; explicit unarmed-only modifiers: unarmedattack:N, unarmeddamage:N','').replace(' and supported typed unarmed dice keys','').replace(DM_ROLE_BLOCK,originalOpening).replace(`${WEAPON_ATTACK_RULES}\n`,'').replace(`\n\n${MORALIZING_RULES}`,'').replace(`\n\n${PRACTICAL_DECISION_RULES}`,'').replace(`\n\n${fullDelegation}`,'').replace(`\n\n${leanDelegation}`,'').replace(`${FIRST_CONTACT_ROLL_RULES}\n`,'').replace(`${ROLL_RESOLUTION_RULES}\n`,'').length < before);
   });
 }
 

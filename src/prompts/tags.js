@@ -43,11 +43,15 @@ Weapon fields: name | weapon | damage | finesse or empty | melee or ranged | lab
 - Damage contains base dice, an optional DAMAGE-ONLY flat modifier, and typed extra dice. Here +3 is damage-only; bonus:2 separately adds +2 to BOTH attack and damage. Never count enchantment twice or assume a damage-field +N changes attack rolls. Use bonus:0 for no enchantment.
 - Write extra damage as plus <dice> <type>, e.g. 1d6 plus 1d4 lightning plus 1d4 thunder. These dice are rolled and doubled on critical hits; damage hidden in labels is not rolled.
 - Only the literal finesse enables finesse; leave that field empty for an ordinary weapon. Use ranged for bows/firearms/ranged arcane weapons, melee otherwise.
-- Optional trailing ac,str,dex,con,int,wis,cha:N bonuses apply while equipped; separate pairs with commas.
+- Optional trailing ac,str,dex,con,int,wis,cha,speed,swimspeed,climbspeed,flyspeed:N bonuses apply while equipped; separate pairs with commas.
 
 Armor fields: name | armor | base AC | dexBonus true/false | maxDex number/null | label | optional stat:N pairs
 [ITEM: Breastplate of Fortitude | armor | 14 | true | 2 | reinforced plate | con:2]
-Only main chest/body armor uses armor type and base AC. dexBonus controls adding Dexterity; maxDex caps that bonus or is null. Heavy armor normally uses false. Trailing ability/AC bonuses are additions, not replacement base AC.
+Only actual protective body armor (light, medium, heavy) uses armor type and base AC. dexBonus controls adding Dexterity; maxDex caps that bonus or is null. Heavy armor normally uses false. Trailing ability/AC bonuses are additions, not replacement base AC.
+
+Clothing fields: name | clothing | armor | bonuses or empty | label
+[ITEM: Great Kilt of the Blood-Claw | clothing | armor | ac:2,con:2,unarmeddamage:3 | enchanted great kilt; does not count as armor]
+- Robes, kilts and other non-armored body garments use clothing, even when magically protective. They occupy the armor/body slot, do not replace base AC, and preserve Unarmored Defense. Use the same bonus keys as magic items. Actual cloth or hide ARMOR remains armor. Do not automatically convert existing armor into clothing without an established modification.
 
 Magic fields: name | magic | slot | bonuses or empty | label
 [ITEM: Ring of Protection | magic | ring1 | ac:1 | wards against harm]
@@ -56,7 +60,7 @@ ${UNARMED_ITEM_TAG_EXAMPLE}
 [ITEM: Boots of the Tundra | magic | feet | | walk on ice without tracks]
 - Slot is ONE bare id: mainhand, offhand, armor, face, head, neck, shoulders, cloak, torso, arms, hands, waist, ring1, ring2, feet; ring is accepted for either ring slot. Never put phrases like main hand when used here.
 - Non-body wearables use magic, not armor: face=goggles/lenses/masks; head=helm/circlet; neck=amulet/torc; shoulders=pauldrons/mantle (separate from cloak); torso=shirt/vest under armor; arms=bracers; hands=gloves; waist=belt/sash; feet=boots/greaves. Choose the anatomically correct slot.
-- Bonuses contain ONLY comma-separated stat:N or skill:N pairs and supported typed unarmed dice keys, never effect prose. Supported stats: ac,str,dex,con,int,wis,cha; explicit unarmed-only modifiers: unarmedattack:N, unarmeddamage:N. Magic-item skill bonuses apply to checks while equipped: athletics, acrobatics, stealth, sleightofhand, arcana, history, investigation, nature, religion, animalhandling, insight, medicine, perception, survival, deception, intimidation, performance, persuasion.
+- Bonuses contain ONLY comma-separated stat:N or skill:N pairs and supported typed unarmed dice keys, never effect prose. Supported stats: ac,str,dex,con,int,wis,cha; Permanent movement bonuses use speed:N (walking), swimspeed:N, climbspeed:N or flyspeed:N in feet; the latter three can grant a new movement mode. These are additive, not replacement speeds. Do not repeat numerical bonuses in label. Conditional flight, teleportation, temporary effects and terrain permissions belong in label.; explicit unarmed-only modifiers: unarmedattack:N, unarmeddamage:N. Magic-item skill bonuses apply to checks while equipped: athletics, acrobatics, stealth, sleightofhand, arcana, history, investigation, nature, religion, animalhandling, insight, medicine, perception, survival, deception, intimidation, performance, persuasion.
 [ITEM: Silver Lyre | magic | mainhand | performance:2 | musical instrument; bardic spellcasting focus]
 - Instruments and bardic focuses, mundane or magical, use this existing magic format, mainhand or offhand. No new instrument type and no weapon damage merely for occupying a hand slot. Put musical/focus functions, effects, and limitations in the label.
 - Effects belong in the label; retain the empty bonus field when there is no numeric bonus. Charges/per-day powers are narrative text honored by the DM, not app counters, e.g. Cone of Cold; 3 charges; recharges at dawn.

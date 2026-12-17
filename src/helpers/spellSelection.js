@@ -31,3 +31,17 @@ export const switchSpellSource = (selected, name, available, totals, grantedName
   if (!target) return selected;
   return { ...selected, [choice.source]:selected[choice.source].filter(n=>n!==name), [target]:[...selected[target],name] };
 };
+
+// Older Bard saves could select level-10 technique labels as spells. Preserve
+// those choices in their correct category rather than losing them on import.
+export function normalizeBardTechniques(abilities,classLevels={}) {
+  if(!classLevels.Bard)return abilities;
+  const aliases={'Magical Secrets - all tiers':'Magical Secrets Mastery','Superior Inspiration':'Superior Inspiration','Peerless Bard':'Peerless Bard'};
+  const martial=new Set(abilities.martial||[]);
+  const spells=(abilities.spells||[]).filter(name=>{
+    if(!Object.hasOwn(aliases,name))return true;
+    martial.add(aliases[name]);return false;
+  });
+  if(spells.length===(abilities.spells||[]).length)return abilities;
+  return {...abilities,spells,martial:[...martial]};
+}

@@ -26,6 +26,39 @@ export const ROLES = {
 export const ROLE_ORDER = ['damage', 'control', 'defense', 'healing', 'utility'];
 
 export const SPELL_INFO = {
+  // Bard spell and technique references
+  "Otto's Irresistible Dance": {"role":"control","desc":"Force a creature to dance in place, spending its movement dancing and suffering disadvantage on attacks and Dexterity saves. It can use an action to attempt a Wisdom save to end the effect."},
+  "Glibness": {"role":"utility","desc":"For one hour, treat a d20 roll of 14 or lower on Charisma checks as 15. Magic that determines whether you are telling the truth indicates that you are truthful."},
+  "Power Word Heal": {"role":"healing","desc":"Touch a creature to restore all its hit points and end charm, fear, paralysis and stun. If prone, it can use its reaction to stand."},
+  "Bardic Inspiration (d6)": {"role":"utility","desc":"As a bonus action, inspire another creature within 60 feet that can hear you. Within ten minutes it can add a d6 to one ability check, attack roll or saving throw. Charisma modifier uses per long rest (minimum one)."},
+  "Bardic Inspiration (d8)": {"role":"utility","desc":"Your Bardic Inspiration die increases to d8; this replaces the d6 rather than adding a second die."},
+  "Bardic Inspiration (d10)": {"role":"utility","desc":"Your Bardic Inspiration die increases to d10; use it instead of the lower inspiration die."},
+  "Bardic Inspiration (d12)": {"role":"utility","desc":"Your Bardic Inspiration die increases to d12; use it instead of the lower inspiration die."},
+  "Jack of All Trades": {"role":"utility","desc":"Add half your proficiency bonus, rounded down, to ability checks that do not already include proficiency. The app applies this when class-based skill training is enabled."},
+  "Song of Rest": {"role":"healing","desc":"During a short rest, perform to help allies recover extra hit points when they spend Hit Dice, starting with an additional d6."},
+  "Font of Inspiration": {"role":"utility","desc":"Regain spent Bardic Inspiration uses on a short or long rest."},
+  "Countercharm": {"role":"defense","desc":"Use an action to perform until the end of your next turn, giving you and nearby friendly creatures that can hear you advantage on saves against being frightened or charmed."},
+  "Magical Secrets": {"role":"utility","desc":"Learn spells from other class lists through the separate Magical Secrets allowance. These count as Bard spells for your casting."},
+  "Additional Expertise": {"role":"utility","desc":"Choose two further proficient skills for double proficiency. Manage Abilities tracks these selections with class-based skill training enabled."},
+  "Additional Magical Secrets": {"role":"utility","desc":"Gain additional choices from other class spell lists as the Bard's Magical Secrets allowance increases."},
+  "Improved Song of Rest": {"role":"healing","desc":"Your Song of Rest reaches its strongest form, adding d12 healing for eligible creatures during a short rest."},
+  "Superior Inspiration": {"role":"utility","desc":"When you roll initiative with no remaining Bardic Inspiration uses, regain one use."},
+  "Peerless Bard": {"role":"utility","desc":"The app's level-10 Bard capstone: your full compressed Bard progression, including d12 inspiration, Magical Secrets and Superior Inspiration, is available."},
+  "Magical Secrets Mastery": {"role":"utility","desc":"Access the full range of unlocked spell tiers when choosing your remaining Magical Secrets. This does not grant every spell automatically."},
+  "Superior Inspiration Perfected": {"role":"utility","desc":"The app's capstone improvement to Superior Inspiration; enter combat with inspiration available. The DM adjudicates this narrative capstone without granting unlimited uses."},
+  "Cause Fear": {"role":"control","desc":"Awaken fear in a visible creature on a failed Wisdom save; it can repeat the save at the end of its turns."},
+  "Mind Blank": {"role":"defense","desc":"Protect a willing creature for 24 hours from psychic damage, charm, mind reading and divination targeting its mind."},
+  "Vicious Mockery": {"role":"damage","desc":"A creature that hears your magically charged insult makes a Wisdom save or takes psychic damage and has disadvantage on its next attack."},
+  "Divine Favor": {"role":"damage","desc":"Concentrate on a divine blessing that adds 1d4 radiant damage to your weapon hits."},
+  "Weird": {"role":"control","desc":"Create terrifying visions in a group; affected creatures make Wisdom saves and suffer fear and psychic damage while the spell lasts."},
+  "Wither and Bloom": {"role":"healing","desc":"Necrotic energy harms chosen creatures in a small area while one creature can spend a Hit Die to heal."},
+  "Summon Undead": {"role":"utility","desc":"Call an undead spirit in ghostly, putrid or skeletal form; it obeys commands while concentration lasts."},
+  "Magic Jar": {"role":"control","desc":"Transfer your soul into a container and attempt to possess a humanoid; your original body and the container remain vulnerable."},
+  "Soul Cage": {"role":"utility","desc":"Trap a dying humanoid's soul temporarily and draw limited knowledge, vitality or sensory information from it."},
+  "Sword Burst": {"role":"damage","desc":"Spectral blades strike creatures around you; Dexterity saves avoid the force damage."},
+  "Lightning Lure": {"role":"control","desc":"Pull a creature closer with a lash of lightning on a failed Strength save; it takes lightning damage if pulled within reach."},
+  "Shadow Blade": {"role":"damage","desc":"Conjure a blade of shadow that deals psychic damage and is especially effective in dim light or darkness."},
+  "Summon Fey": {"role":"utility","desc":"Summon a fey spirit in a chosen mood, commanding it while concentrating; subclass free-cast limits still apply."},
   'Fighting Style - Unarmed Fighting': {role:'damage',desc:'Unarmed strikes use 1d6 + STR, or 1d8 + STR when wielding neither a weapon nor shield. On starting your turn grappling a creature, you may deal 1d4 bludgeoning damage to it (DM adjudicated).'},
   ...EXPANSION_ABILITY_INFO,
   'Aura of Vitality': {role:'defense',desc:'Concentrate on a healing aura for up to a minute. A bonus action restores 2d6 HP to a creature in its 30-foot reach.'},
@@ -396,7 +429,7 @@ export const SPELL_INFO = {
 
   // ── Barbarian ──────────────────────────────────────────────────────────────
   'Rage':                  { role:'damage',  desc:'Bonus damage on Strength attacks, advantage on Strength checks and saves, and resistance to bludgeoning, piercing and slashing.' },
-  'Unarmored Defense':     { role:'defense', desc:'With no armour, your AC is 10 plus Dexterity plus Constitution.' },
+  'Unarmored Defense':     { role:'defense', desc:'Barbarian: without armor, AC is 10 + Dexterity + Constitution (shield allowed). Monk: without armor or shield, AC is 10 + Dexterity + Wisdom. These are alternative base formulas; the app uses the highest eligible formula.' },
   'Reckless Attack':       { role:'damage',  desc:'Advantage on your Strength attacks this turn — and everything has advantage against you until your next.' },
   'Danger Sense':          { role:'defense', desc:'Advantage on Dexterity saves against effects you can see, like traps and spells.' },
   'Bear Totem - Resistance to all damage while raging': { role:'defense', desc:'While raging you resist every damage type except psychic.' },
@@ -525,8 +558,8 @@ export const SPELL_INFO = {
 
   // ── Monk and Illrigger: entries added in the ten-tier respread ─────────────
   'Martial Arts': { role:'damage', desc:'Unarmed strikes and monk weapons use Dexterity, deal a scaling die, and grant a bonus-action strike.' },
-  'Unarmored Defense':               { role:'defense', desc:'With no armour or shield, your AC is 10 plus Dexterity plus Wisdom.' },
-  'Unarmored Movement': { role:'utility', desc:'Extra speed unarmoured, and at higher levels you run up walls and across water.' },
+  'Unarmored Defense':               { role:'defense', desc:'Monk: without armor or shield, AC is 10 + Dexterity + Wisdom. Barbarian: without armor, AC is 10 + Dexterity + Constitution (shield allowed). These are alternative base formulas; the app uses the highest eligible formula.' },
+  'Unarmored Movement': { role:'utility', desc:'Without armor or shield, gain +10 ft movement at Monk level 1, +15 at 5, +20 at 7, +25 at 9 and +30 at 10. Higher-level wall and water running remains narrative.' },
   'Perfect Self': { role:'utility', desc:'Roll initiative with no ki remaining and you regain four points.' },
   "Infernal Ascendancy": { role:'damage', desc:'The borrowed power stops being borrowed. Your interdicts, chains and hellfire no longer answer to anyone.' },
 

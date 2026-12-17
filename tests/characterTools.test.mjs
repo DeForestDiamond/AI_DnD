@@ -34,7 +34,7 @@ test('profile edits preserve progression, possessions and story without mutating
 test('level reset clears all selected class choices, recalculates HP and banks retained XP', () => {
   const s=fixture(), next=buildCharacterRevision(s,options(s,{resetLevels:true}));
   assert.equal(next.level,1);assert.deepEqual(next.classLevels,{Fighter:1});
-  assert.deepEqual(next.subclasses,{});assert.deepEqual(next.abilities,EMPTY_CHAR.abilities);
+  assert.deepEqual(next.subclasses,{});assert.deepEqual(next.abilities,{...EMPTY_CHAR.abilities,skillTraining:{mode:'pending',picks:{}}});
   assert.deepEqual(next.stats,startingStats(race,cls));assert.equal(levelUpsAvailable(next),4);
   assert.equal(next.hp,effectiveMaxHp(next));assert.deepEqual(next.inventory,s.inventory);
   assert.equal(buildCharacterRevision(s,options(s,{resetLevels:true,keepXp:false})).xp,0);

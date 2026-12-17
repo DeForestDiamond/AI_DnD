@@ -60,7 +60,7 @@ export const SLOTS = [
   // accepts magic and focus items the same way the offhand already does.
   { id:'mainhand',  label:'Main Hand', emoji:'⚔️',  accepts:['weapon','focus','magic']  },
   { id:'offhand',   label:'Off Hand',  emoji:'🛡️',  accepts:['weapon','shield','focus','magic']  },
-  { id:'armor',     label:'Armor',     emoji:'🥋',  accepts:['armor']                    },
+  { id:'armor',     label:'Armor / Clothes', emoji:'🥋', accepts:['armor','clothing']                    },
   { id:'face',      label:'Face',      emoji:'👓',  accepts:['magic']                    },
   { id:'head',      label:'Head',      emoji:'⛑️',  accepts:['magic']                    },
   { id:'neck',      label:'Necklace',  emoji:'📿',  accepts:['magic']                    },
@@ -95,7 +95,7 @@ export const slotFromItemName = (name) => {
   if (/\bring\b/.test(n)) return 'ring1';
   if (/amulet|necklace|pendant|torc|collar/.test(n)) return 'neck';
   if (/knife|dagger|sword|blade|axe|mace|hammer|spear|staff|wand|bow|crossbow|club|flail|scimitar|rapier|glaive|halberd|whip|sickle|pistol|gun|cannon|katana|sabre|saber|dirk|kukri|falchion|rod/.test(n)) return 'mainhand';
-  if (/armor|armour|mail|plate|breastplate|cuirass|robe|leather|hide|brigandine|chain/.test(n)) return 'armor';
+  if (/armor|armour|mail|plate|breastplate|cuirass|robe|kilt|dress|garment|outfit|clothing|leather|hide|brigandine|chain/.test(n)) return 'armor';
   return null;
 };
 
@@ -121,14 +121,14 @@ export const parseDMItem = (raw) => {
     const bonuses = {};
     parts.slice(3).forEach(part => {
       part.split(/[\s,]+/).forEach(tok => {
-        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage):(-?\d+)$/i);
+        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha|speed|swimspeed|climbspeed|flyspeed|unarmedattack|unarmeddamage):(-?\d+)$/i);
         if (m) bonuses[m[1].toLowerCase()] = parseInt(m[2]);
       });
     });
     // Keep the label readable: drop any stat tokens that landed inside it,
     // without disturbing the surrounding punctuation.
     const cleanLabel = label
-      .replace(/\b(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage):-?\d+\b/gi, '')
+      .replace(/\b(ac|str|dex|con|int|wis|cha|speed|swimspeed|climbspeed|flyspeed|unarmedattack|unarmeddamage):-?\d+\b/gi, '')
       .replace(/\s{2,}/g, ' ')
       .replace(/\s+([,.;])/g, '$1')
       .trim();
@@ -146,7 +146,7 @@ export const parseDMItem = (raw) => {
     const bonuses = {};
     parts.slice(4).forEach(p => {
       p.split(',').forEach(tok => {
-        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage):(-?\d+)$/i);
+        const m = tok.trim().match(/^(ac|str|dex|con|int|wis|cha|speed|swimspeed|climbspeed|flyspeed|unarmedattack|unarmeddamage):(-?\d+)$/i);
         if (m) bonuses[m[1].toLowerCase()] = parseInt(m[2]);
       });
     });
@@ -155,8 +155,8 @@ export const parseDMItem = (raw) => {
   if (kind === 'shield') {
     return { name, data: { type:'shield', ac: parseInt(parts[2]) || 2 } };
   }
-  if (kind === 'magic') {
-    const BONUS_RE = /^(ac|str|dex|con|int|wis|cha|unarmedattack|unarmeddamage|athletics|acrobatics|stealth|sleightofhand|sleight|arcana|history|investigation|nature|religion|animalhandling|animal|insight|medicine|perception|survival|deception|intimidation|performance|persuasion):(-?\d+)$/i;
+  if (kind === 'magic' || kind === 'clothing') {
+    const BONUS_RE = /^(ac|str|dex|con|int|wis|cha|speed|swimspeed|climbspeed|flyspeed|unarmedattack|unarmeddamage|athletics|acrobatics|stealth|sleightofhand|sleight|arcana|history|investigation|nature|religion|animalhandling|animal|insight|medicine|perception|survival|deception|intimidation|performance|persuasion):(-?\d+)$/i;
 
     // — Slot: the DM sometimes writes prose here ("main hand when used",
     //   "equipped on ring1 currently"). Clean it to a real slot id: exact match,
@@ -169,7 +169,8 @@ export const parseDMItem = (raw) => {
                    || (/main\s*hand/.test(rawSlot) ? 'mainhand'
                      : /off\s*hand/.test(rawSlot) ? 'offhand'
                      : /ring/.test(rawSlot) ? 'ring1' : null);
-    if (!slot) slot = slotFromItemName(name) || 'neck';
+    if (kind === 'clothing') slot = 'armor';
+    else if (!slot) slot = slotFromItemName(name) || 'neck';
 
     // — Bonuses field: parse stat:N pairs. If the field is present but contains
     //   NO valid pairs, it's actually a description the DM misplaced — capture it
@@ -187,7 +188,7 @@ export const parseDMItem = (raw) => {
     // bonus field (so a misformatted item still shows its effect).
     const label = (parts[4] || '').trim() || stray;
 
-    return { name, data: { type:'magic', slot, bonuses, label } };
+    return { name, data: { type:kind, slot, bonuses, label } };
   }
   if (kind === 'construct') {
     // Constructs, golems and bound entities: owned and commanded, never worn.

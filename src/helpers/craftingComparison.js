@@ -6,8 +6,8 @@ const clean = (value, max=400) => typeof value === 'string' ? value.trim().slice
 const finite = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
 const prose = item => ['label','abilities','desc','role','appearance'].map(k=>clean(item?.[k],100000)).filter(Boolean).join('\n');
 const pieces = option => list(option.pieces).length ? option.pieces : [option];
-const slot = item => (typeof item.slot==='string' ? item.slot.replace(/^ring[12]$/, 'ring') : '') || (item.type === 'armor' ? 'armor' : item.type === 'weapon' ? 'mainhand' : '');
-const isBase = item => ['weapon','armor','magic','construct'].includes(item?.type);
+const slot = item => (typeof item.slot==='string' ? item.slot.replace(/^ring[12]$/, 'ring') : '') || (['armor','clothing'].includes(item.type) ? 'armor' : item.type === 'weapon' ? 'mainhand' : '');
+const isBase = item => ['weapon','armor','clothing','magic','construct'].includes(item?.type);
 const bonusEntries = value => {
   const entries=value && typeof value==='object' && !Array.isArray(value)
     ? Object.entries(value) : [...String(value||'').matchAll(/([a-z][a-z _-]*):\s*([^,\s]+)/gi)].map(m=>[m[1],m[2]]);
@@ -24,7 +24,7 @@ const supported = (refs, sources) => refs.length > 0 && refs.every(r=>r.quote.le
 
 export function itemMetrics(item) {
   const out = [];
-  if (finite(item.ac)) out.push(`Base AC ${Number(item.ac)}`);
+  if (item.type!=='clothing' && finite(item.ac)) out.push(`Base AC ${Number(item.ac)}`);
   if (item.damage) out.push(`Damage ${item.damage}${item.damageBonus ? ` ${Number(item.damageBonus)>=0?'+':''}${item.damageBonus}` : ''}`);
   if (finite(item.bonus) && Number(item.bonus)) out.push(`Weapon enchantment +${item.bonus}`);
   for (const [key,n] of Object.entries(bonusEntries(item.bonuses))) out.push(bonusMetric(key,n));
@@ -34,7 +34,7 @@ export function itemMetrics(item) {
 
 export function setMetrics(items) {
   const out = [];
-  const armor = items.filter(i=>finite(i.ac));
+  const armor = items.filter(i=>i.type!=='clothing'&&finite(i.ac));
   if (armor.length) out.push(armor.map(i=>`${i.name}: base AC ${i.ac}`).join('; '));
   const totals = {};
   const typed={};

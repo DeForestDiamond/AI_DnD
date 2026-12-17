@@ -1,3 +1,16 @@
+// Character creation may now request abilities before adventure selection.
+async function dismissCreationReview(page){
+  const confirm=page.getByRole('button',{name:'Confirm Abilities',exact:true});
+  const start=page.getByText('🎲 How should this adventure begin?',{exact:true});
+  // The initial subclass prompt (if any) must be resolved by its own test.
+  await confirm.or(start).first().waitFor();
+  if(await confirm.isVisible()) await page.getByRole('button',{name:'Cancel',exact:true}).click();
+}
+async function dismissLoadedReview(page){
+  const dialog=page.getByRole('dialog',{name:'Manage Abilities',exact:true});
+  await page.getByRole('button',{name:/⚙️ SET/}).waitFor();
+  if(await dialog.isVisible())await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+}
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -24,15 +37,20 @@ try {
       await page.locator('input[type="password"]').first().fill('test-only');
       await page.getByRole('button',{name:/Load \/ Import/}).click();
       await page.locator('input[type="file"][accept=".json"]').setInputFiles({name:'original.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(snapshot))});
+      await dismissLoadedReview(page);
       await page.getByRole('button',{name:/⚙️ SET/}).click();
       await page.getByText('🧬 CHARACTER TOOLS',{exact:true}).click();
       await page.getByRole('button',{name:'Edit / create character',exact:true}).click();
       await page.getByRole('dialog',{name:'Character Tools',exact:true}).waitFor();
     };
     const saved=()=>page.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
-    const waitForSaved=async(p,name)=>{
-      await p.waitForFunction(async expected=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return (await browserSaveStore.load())?.character?.name===expected;},name);
-      return p.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
+    const waitForSaved=async(p,name,predicate=()=>true)=>{
+      for(let attempt=0;attempt<120;attempt++){
+        const result=await p.evaluate(async()=>{const {browserSaveStore}=await import('/src/helpers/browserSave.js');return browserSaveStore.load();});
+        if(result?.character?.name===name&&predicate(result.character))return result;
+        await p.waitForTimeout(100);
+      }
+      throw new Error('Autosave did not reach '+name);
     };
     const open=()=>page.getByRole('dialog',{name:'Character Tools',exact:true});
     // Initial creation and Character Tools share the same ancestry selector.
@@ -61,8 +79,14 @@ try {
     await page.getByText('Storm Goliath Barbarian',{exact:true}).waitFor();
     await page.getByPlaceholder("Enter your hero's name...").fill('Storm Test');
     await page.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
+    const training=page.getByRole('dialog',{name:'Manage Abilities',exact:true});
+    await training.getByRole('checkbox',{name:'Use class-based skill training'}).waitFor();
+    await training.getByRole('checkbox',{name:'Barbarian — class skills: Athletics',exact:true}).check();
+    await training.getByRole('checkbox',{name:'Barbarian — class skills: Survival',exact:true}).check();
+    await training.getByRole('button',{name:'Confirm Abilities',exact:true}).click();
     await page.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
-    const created=await waitForSaved(page,'Storm Test');
+    const created=await waitForSaved(page,'Storm Test',c=>c.abilities.skillTraining?.mode==='trained');
+    assert.deepEqual(created.character.abilities.skillTraining.picks['class:Barbarian'],['athletics','survival']);
     assert.equal(created.character.race.name,'Storm Goliath');
     assert.equal(created.character.race.family,'Goliath');
     assert.deepEqual(created.character.stats,startingStats(RACES.find(r=>r.name==='Storm Goliath'),CLASSES.find(c=>c.name==='Barbarian')));
@@ -81,6 +105,7 @@ try {
       await oathPage.getByText('Human Paladin',{exact:true}).waitFor();
       await oathPage.getByPlaceholder("Enter your hero's name...").fill('Oath Alone');
       await oathPage.getByRole('button',{name:'BEGIN THE ADVENTURE →',exact:true}).click();
+      await dismissCreationReview(oathPage);
       await oathPage.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
       const oathSave=await waitForSaved(oathPage,'Oath Alone');
       assert.equal(oathSave.character.deity,null);
@@ -89,7 +114,7 @@ try {
     await open().getByLabel('Race',{exact:true}).selectOption('Dwarf');
     await open().getByLabel('Subrace / Ancestry',{exact:true}).selectOption('Gold Dwarf');
     await open().getByRole('button',{name:'Apply character changes',exact:true}).click();
-    const edited=await saved();
+    const edited=await waitForSaved(page,'Original',c=>c.race.name==='Gold Dwarf');
     assert.equal(edited.character.race.name,'Gold Dwarf');
     assert.equal(edited.character.level,5);
     for(const key of Object.keys(source.stats)) assert.equal(edited.character.stats[key],source.stats[key]-(source.race.bonus[key]||0)+(edited.character.race.bonus[key]||0));
@@ -111,7 +136,7 @@ try {
     assert.equal(JSON.parse(await readFile(await download.path(),'utf8')).character.name,'Original');
     await open().getByLabel('Name',{exact:true}).fill('Renamed');
     await open().getByRole('button',{name:'Apply character changes',exact:true}).click();
-    let state=await saved();
+    let state=await waitForSaved(page,'Renamed');
     assert.equal(state.character.name,'Renamed');assert.equal(state.character.level,5);
     assert.equal(state.messages.length,3);assert.match(state.messages[2].text,/OOC CHARACTER SHEET UPDATE/);
     assert.equal(state.character.worldPressures.siege.current,'Old siege');
@@ -119,7 +144,7 @@ try {
     await loadOriginal();
     await open().getByLabel('Reset levels and class choices to level 1',{exact:true}).check();
     await open().getByRole('button',{name:'Apply character changes',exact:true}).click();
-    state=await saved();assert.equal(state.character.level,1);assert.equal(state.character.xp,1400);
+    state=await waitForSaved(page,'Original',c=>c.level===1);assert.equal(state.character.level,1);assert.equal(state.character.xp,1400);
     assert.deepEqual(state.character.classLevels,{Fighter:1});assert.deepEqual(state.character.subclasses,{});
     assert.equal(state.character.inventory[0].name,'Travel Bag');assert.equal(state.messages.length,3);
 
@@ -127,7 +152,7 @@ try {
     await open().getByLabel('Reset levels and class choices to level 1',{exact:true}).check();
     await open().getByLabel(/Keep current XP/).uncheck();
     await open().getByRole('button',{name:'Apply character changes',exact:true}).click();
-    state=await saved();assert.equal(state.character.xp,0);
+    state=await waitForSaved(page,'Original',c=>c.level===1&&c.xp===0);assert.equal(state.character.xp,0);
 
     await loadOriginal();
     await open().getByLabel('Action',{exact:true}).selectOption('carry');
@@ -142,8 +167,9 @@ try {
       await page.screenshot({path:`${process.env.CHARACTER_SCREENSHOT_DIR}/character-tools-${width}.png`});
     }
     await open().getByRole('button',{name:'Create character & choose opening',exact:true}).click();
+    await dismissCreationReview(page);
     await page.getByText('🎲 How should this adventure begin?',{exact:true}).waitFor();
-    state=await saved();assert.equal(state.character.name,'Raphael');assert.equal(state.character.race.name,'Elf');assert.equal(state.character.cls.name,'Rogue');
+    state=await waitForSaved(page,'Raphael');assert.equal(state.character.name,'Raphael');assert.equal(state.character.race.name,'Elf');assert.equal(state.character.cls.name,'Rogue');
     assert.equal(state.character.level,1);assert.equal(state.character.xp,1400);
     assert.equal(state.character.items['Rare Bone'].label,'Rare source');assert.equal(state.character.stash[0].qty,100000);
     assert.ok(state.character.npcs.Jessa);assert.ok(state.character.towns.Calimport);
@@ -158,7 +184,8 @@ try {
     await open().getByLabel('Name',{exact:true}).fill('Fresh');
     assert.equal(await open().getByLabel('Use new class starting equipment',{exact:true}).isChecked(),true);
     await open().getByRole('button',{name:'Create character & choose opening',exact:true}).click();
-    state=await saved();assert.equal(state.character.name,'Fresh');assert.equal(state.character.xp,0);assert.equal(state.character.level,1);
+    await dismissCreationReview(page);
+    state=await waitForSaved(page,'Fresh');assert.equal(state.character.name,'Fresh');assert.equal(state.character.xp,0);assert.equal(state.character.level,1);
     assert.deepEqual(state.character.npcs,{});assert.deepEqual(state.character.stash,[]);
     assert.equal(state.character.items['Rare Bone'],undefined);assert.equal(state.character.slots.mainhand,'Shortsword');
     assert.equal(providerCalls,0);assert.deepEqual(errors,[]);

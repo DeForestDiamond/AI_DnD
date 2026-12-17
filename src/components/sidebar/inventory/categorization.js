@@ -14,7 +14,7 @@ export const categorizeItem = (name, data) => {
   if (wornSlots.has(slot)) return 'worn';
   if (data?.type === 'construct') return 'constructs';
   if (data?.type === 'weapon' || data?.type === 'shield' || data?.type === 'focus') return 'weapons';
-  if (data?.type === 'armor') return 'worn';
+  if (data?.type === 'armor' || data?.type === 'clothing') return 'worn';
   if (data?.type === 'bag') return 'gear';
   if (data?.type === 'consumable' || data?.type === 'potion') return 'consumables';
 

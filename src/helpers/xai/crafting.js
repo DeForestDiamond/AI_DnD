@@ -27,7 +27,7 @@ export const singleItemSchema = {
         required: ['name', 'type', 'slot', 'damage', 'bonus', 'range', 'finesse', 'ac', 'heavy', 'maxDex', 'bonuses', 'label', 'count', 'consumes', 'reason'],
         properties: {
           name: { type: 'string' },
-          type: { type: 'string', enum: ['weapon', 'armor', 'magic', 'consumable', 'construct', 'misc'] },
+          type: { type: 'string', enum: ['weapon', 'armor', 'clothing', 'magic', 'consumable', 'construct', 'misc'] },
           slot: { type: ['string', 'null'], enum: [...CRAFTING_SLOTS, null] },
           damage: { type: ['string', 'null'] }, bonus: { type: ['number', 'null'] }, range: { type: ['string', 'null'], enum: ['melee', 'ranged', null] }, finesse: { type: ['boolean', 'null'] }, ac: { type: ['number', 'null'] },
           heavy: { type: ['boolean', 'null'] }, maxDex: { type: ['number', 'null'] },
@@ -55,7 +55,7 @@ export const setSchema = {
               type: 'object', additionalProperties: false,
               required: ['name', 'type', 'slot', 'damage', 'bonus', 'range', 'finesse', 'ac', 'heavy', 'maxDex', 'bonuses', 'label'],
               properties: {
-                name: { type: 'string' }, type: { type: 'string', enum: ['weapon', 'armor', 'magic'] },
+                name: { type: 'string' }, type: { type: 'string', enum: ['weapon', 'armor', 'clothing', 'magic'] },
                 slot: { type: ['string', 'null'], enum: [...CRAFTING_SLOTS, null] },
                 damage: { type: ['string', 'null'] }, bonus: { type: ['number', 'null'] }, range: { type: ['string', 'null'], enum: ['melee', 'ranged', null] }, finesse: { type: ['boolean', 'null'] }, ac: { type: ['number', 'null'] },
                 heavy: { type: ['boolean', 'null'] }, maxDex: { type: ['number', 'null'] },
@@ -119,7 +119,8 @@ UPGRADING FINISHED ITEMS — ADD OR IMPROVE, NEVER TRADE AWAY
 
 ITEM TYPE IS STRICT
 - weapon: wielded weapon.
-- armor: ONLY main chest/body armour. Its ac replaces base armour.
+- armor: actual protective main body armour. Its ac replaces base armour.
+- Use clothing/armor for actual unarmored body garments (robes, great kilts, dresses, tunics worn instead of armor, mundane or enchanted). Clothing never counts as armor and has no replacement base AC: ac, heavy, maxDex, damage and weapon bonus fields are null or omitted; put protection in bonuses as ac:N. Use armor/armor only for actual protective light, medium or heavy armor, even if made of cloth or hide. A garment's material alone does not determine its category. Armor and clothing compete for the same body slot.
 - magic: every other wearable magical item, including shields/foci.
 - consumable: one-use preparations.
 - construct: things the player owns/commands rather than wears or carries: golems, animated/bound entities, WAR MACHINES, VEHICLES, SHIPS, SPELLJAMMERS, mobile fortresses, and similar major machines. Vehicles and ships are construct, NOT misc.
@@ -127,14 +128,15 @@ ITEM TYPE IS STRICT
 - Do not use misc as an uncertainty/default bucket. Classify by what the result actually is.
 
 SLOTS
-Use only mainhand, offhand, armor, face, head, neck, shoulders, cloak, torso, arms, hands, waist, ring, feet. Ring items ALWAYS use ring, never ring1/ring2. Main chest armour is armor/armor; other wearables are magic. Shield/focus is magic/offhand. Constructs and misc have null slot.
+Use only mainhand, offhand, armor, face, head, neck, shoulders, cloak, torso, arms, hands, waist, ring, feet. Ring items ALWAYS use ring, never ring1/ring2. Main body slot uses armor/armor or clothing/armor; other wearables are magic. Shield/focus is magic/offhand. Constructs and misc have null slot.
 
 MECHANICS
-- bonuses is comma-separated calculable keys only: ac,str,dex,con,int,wis,cha,unarmedattack,unarmeddamage, or skill names. Example ac:2,con:1.
+- Permanent movement bonuses use speed:N (walking), swimspeed:N, climbspeed:N or flyspeed:N in feet; the latter three can grant a new movement mode. These are additive, not replacement speeds. Do not repeat numerical bonuses in label. Conditional flight, teleportation, temporary effects and terrain permissions belong in label.
+- bonuses is comma-separated calculable keys only: ac,str,dex,con,int,wis,cha,speed,swimspeed,climbspeed,flyspeed,unarmedattack,unarmeddamage, or skill names. Example ac:2,con:1.
 - ${UNARMED_EQUIPMENT_RULES}
 - INSTRUMENTS AND BARDIC FOCUSES: use the existing magic type for musical instruments, mundane or magical, including bardic spellcasting focuses. Do not introduce an instrument type. Use slot mainhand or offhand for the hand holding it. Put calculable ability/skill bonuses in bonuses (empty if none); describe its musical use, bardic spellcasting focus function, magical effects and limitations in label. Set damage, bonus, range and finesse to null; occupying a hand slot does not make it an attacking weapon. Preserve existing musical/focus capabilities when upgrading.
 - WEAPON MECHANICS: damage uses base dice plus DAMAGE-ONLY flat modifier and typed dice, e.g. "2d6+9 plus 3d8 necrotic plus 3d8 fire". The +9 NEVER changes attack rolls. bonus is the separate numeric enchantment added to BOTH attack and damage (0 if none); do not include it again in damage. range is "ranged" for pistols/bows and ranged arcane weapons, otherwise "melee". finesse is a boolean. Always return bonus, range and finesse for weapons; null for other types. Keep all rolled damage in damage, never only in label. Preserve existing enchantment bonuses separately when upgrading.
-- Resistances, immunities, senses, movement and narrative powers go in label, not fake bonus keys.
+- Resistances, immunities, senses and narrative powers go in label, not fake bonus keys.
 - Armour protection uses armor.ac, not bonuses.ac. Non-armour wearable protection may use ac:N.
 - WEAPON DAMAGE HAS ONE CANONICAL FORMAT. Before returning ANY weapon, normalize its damage field to: ONE untyped base dice expression with its modifier, followed by ZERO OR MORE typed bonus expressions, with EACH damage type appearing AT MOST ONCE. Canonical example: "7d8+14 plus 10d10 radiant plus 4d6 fire plus 3d6 cold". The base damage MUST be one dice size only: never "2d10+4d6+1d8+14"; convert mixed base dice to the closest single expression with approximately the same average, e.g. "7d8+14". NEVER put a damage type on the base expression: "7d8+14 piercing" is wrong. EVERY bonus expression MUST have a type: "plus 10d10" is wrong. COLLAPSE all bonus dice of the same type into one closest equivalent expression: "plus 10d10 radiant plus 6d6 radiant" is WRONG and must become one radiant group; "plus 1d4 force plus 1d6 force" is WRONG and should become approximately "plus 1d10 force". Preserve approximate average damage rather than exact dice distribution. When upgrading an existing weapon, first normalize all of its old base and bonus damage, then add the upgrade, then normalize again. FINAL SELF-CHECK: if the base contains more than one d-expression, or any damage type word appears more than once in the damage field, the answer is invalid and MUST be rewritten before output.
 - BASE DAMAGE MUST ALSO BE CONSOLIDATED into ONE untyped dice group plus its modifier. Never return mixed base dice such as "2d10+4d6+1d8+14". Convert them to the closest practical single dice expression with approximately the same average damage, e.g. "7d8+14".
@@ -162,7 +164,7 @@ const SET_RULES = `MATCHED SET RULES
 - PLAYER-REQUESTED PIECE COUNTS OVERRIDE THE DEFAULT. If the player asks for a specific set size — e.g. "make this a 10-piece set" — make each proposed set that many pieces when the available slots/materials plausibly support it. Do not force a requested 10-piece set back down to 6 pieces just because 3-6 is the normal default.
 - A requested larger set may use up to 20 pieces. If the requested count cannot be supported by available wearable/weapon slots or materials, make the largest coherent set you can and explain the limitation briefly in reason.
 - SET count means the number of COMPLETE SETS being crafted, never the number of pieces. Normally return count:1. A 9-piece set is pieces.length = 9 and count = 1, NOT count = 9. Only use count greater than 1 if the PLAYER REQUEST explicitly asks for multiple complete identical sets.
-- At most one armor chest piece; other wearables are magic; weapons may be included.
+- At most one body piece (armor or clothing); other wearables are magic; weapons may be included.
 - Legendary materials should make genuinely legendary pieces; do not arbitrarily dilute every piece.
 - Names share a coherent lineage/motif.
 - Existing finished set pieces are bases: consume and upgrade them. Every old mechanic, function and effect is a floor; add or improve, never remove or trade one away unless the player explicitly requests that replacement.`;

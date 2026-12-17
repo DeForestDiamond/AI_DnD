@@ -498,42 +498,103 @@ export const EXPANSION_CLASSES = {
     "cantrips": [
       "Acid Splash",
       "Poison Spray",
-      "Spare the Dying"
+      "Spare the Dying",
+      "Guidance",
+      "Mending",
+      "Infestation",
+      "Resistance",
+      "Thorn Whip",
+      "Frostbite",
+      "Magic Stone"
     ],
     "spells": {
       "1": [
         "Cure Wounds",
         "Ray of Sickness",
-        "Detect Magic"
+        "Detect Magic",
+        "Detect Poison and Disease",
+        "Purify Food and Drink",
+        "Healing Word",
+        "False Life",
+        "Identify",
+        "Goodberry",
+        "Grease",
+        "Longstrider",
+        "Fog Cloud",
+        "Absorb Elements"
       ],
       "2": [
         "Melf's Acid Arrow",
-        "Lesser Restoration"
+        "Lesser Restoration",
+        "Aid",
+        "Alter Self",
+        "Protection from Poison",
+        "Enhance Ability",
+        "Gentle Repose",
+        "Blindness/Deafness",
+        "Ray of Enfeeblement",
+        "Web",
+        "Enlarge/Reduce"
       ],
       "3": [
         "Vampiric Touch",
-        "Stinking Cloud"
+        "Stinking Cloud",
+        "Revivify",
+        "Feign Death",
+        "Remove Curse",
+        "Protection from Energy",
+        "Water Breathing",
+        "Dispel Magic",
+        "Gaseous Form",
+        "Create Food and Water",
+        "Erupting Earth"
       ],
       "4": [
         "Blight",
-        "Death Ward"
+        "Death Ward",
+        "Freedom of Movement",
+        "Polymorph",
+        "Stoneskin",
+        "Fabricate",
+        "Confusion",
+        "Elemental Bane",
+        "Giant Insect"
       ],
       "5": [
         "Cloudkill",
-        "Greater Restoration"
+        "Greater Restoration",
+        "Contagion",
+        "Mass Cure Wounds",
+        "Reincarnate",
+        "Awaken",
+        "Antilife Shell",
+        "Transmute Rock"
       ],
       "6": [
         "Heal",
-        "Harm"
+        "Harm",
+        "Heroes' Feast",
+        "Flesh to Stone",
+        "Circle of Death"
       ],
       "7": [
-        "Regenerate"
+        "Regenerate",
+        "Resurrection",
+        "Reverse Gravity",
+        "Fire Storm"
       ],
       "8": [
-        "Abi-Dalzim's Horrid Wilting"
+        "Abi-Dalzim's Horrid Wilting",
+        "Clone",
+        "Animal Shapes",
+        "Antimagic Field",
+        "Feeblemind"
       ],
       "9": [
-        "True Resurrection"
+        "True Resurrection",
+        "Mass Heal",
+        "Shapechange",
+        "Foresight"
       ]
     }
   },
@@ -704,47 +765,136 @@ export const EXPANSION_CLASSES = {
       "Chill Touch",
       "Minor Illusion",
       "Prestidigitation",
-      "Mage Hand"
+      "Mage Hand",
+      "Guidance",
+      "Druidcraft",
+      "Friends",
+      "Mind Sliver",
+      "Poison Spray",
+      "Toll the Dead",
+      "Thaumaturgy",
+      "Message",
+      "Frostbite",
+      "Create Bonfire",
+      "Vicious Mockery"
     ],
     "spells": {
       "1": [
         "Hex",
         "Charm Person",
         "Find Familiar",
-        "Sleep"
+        "Sleep",
+        "Bane",
+        "Cure Wounds",
+        "Detect Magic",
+        "Disguise Self",
+        "Dissonant Whispers",
+        "Faerie Fire",
+        "False Life",
+        "Illusory Script",
+        "Protection from Evil and Good",
+        "Speak with Animals",
+        "Tasha's Hideous Laughter",
+        "Unseen Servant",
+        "Cause Fear"
       ],
       "2": [
         "Invisibility",
         "Suggestion",
-        "Hold Person"
+        "Hold Person",
+        "Augury",
+        "Blindness/Deafness",
+        "Crown of Madness",
+        "Darkness",
+        "Detect Thoughts",
+        "Enhance Ability",
+        "Gentle Repose",
+        "Locate Object",
+        "Mirror Image",
+        "Phantasmal Force",
+        "Ray of Enfeeblement",
+        "Silence",
+        "Spider Climb",
+        "Web"
       ],
       "3": [
         "Bestow Curse",
         "Fear",
-        "Dispel Magic"
+        "Dispel Magic",
+        "Animate Dead",
+        "Clairvoyance",
+        "Feign Death",
+        "Gaseous Form",
+        "Hypnotic Pattern",
+        "Magic Circle",
+        "Major Image",
+        "Remove Curse",
+        "Sending",
+        "Speak with Dead",
+        "Speak with Plants",
+        "Vampiric Touch"
       ],
       "4": [
         "Polymorph",
-        "Greater Invisibility"
+        "Greater Invisibility",
+        "Banishment",
+        "Blight",
+        "Charm Monster",
+        "Confusion",
+        "Death Ward",
+        "Divination",
+        "Hallucinatory Terrain",
+        "Locate Creature",
+        "Phantasmal Killer"
       ],
       "5": [
         "Dream",
         "Geas",
-        "Scrying"
+        "Scrying",
+        "Antilife Shell",
+        "Awaken",
+        "Contact Other Plane",
+        "Contagion",
+        "Dominate Person",
+        "Greater Restoration",
+        "Hold Monster",
+        "Insect Plague",
+        "Legend Lore",
+        "Reincarnate"
       ],
       "6": [
         "Mass Suggestion",
-        "True Seeing"
+        "True Seeing",
+        "Circle of Death",
+        "Flesh to Stone",
+        "Forbiddance",
+        "Globe of Invulnerability",
+        "Harm",
+        "Heal"
       ],
       "7": [
         "Etherealness",
-        "Plane Shift"
+        "Plane Shift",
+        "Finger of Death",
+        "Mirage Arcane",
+        "Resurrection",
+        "Simulacrum"
       ],
       "8": [
-        "Dominate Monster"
+        "Dominate Monster",
+        "Antimagic Field",
+        "Demiplane",
+        "Feeblemind",
+        "Power Word Stun",
+        "Mind Blank"
       ],
       "9": [
-        "Foresight"
+        "Foresight",
+        "Astral Projection",
+        "Gate",
+        "Imprisonment",
+        "True Polymorph",
+        "Weird"
       ]
     }
   },
@@ -915,44 +1065,110 @@ export const EXPANSION_CLASSES = {
       "Chill Touch",
       "Toll the Dead",
       "Spare the Dying",
-      "Mage Hand"
+      "Mage Hand",
+      "Poison Spray",
+      "Mind Sliver",
+      "Minor Illusion",
+      "Prestidigitation",
+      "Message",
+      "Frostbite"
     ],
     "spells": {
       "1": [
         "False Life",
         "Inflict Wounds",
-        "Ray of Sickness"
+        "Ray of Sickness",
+        "Bane",
+        "Detect Magic",
+        "Detect Evil and Good",
+        "Find Familiar",
+        "Mage Armor",
+        "Protection from Evil and Good",
+        "Unseen Servant",
+        "Hex",
+        "Cause Fear"
       ],
       "2": [
         "Blindness/Deafness",
-        "Ray of Enfeeblement"
+        "Ray of Enfeeblement",
+        "Darkness",
+        "Gentle Repose",
+        "Hold Person",
+        "Invisibility",
+        "Melf's Acid Arrow",
+        "Mirror Image",
+        "Nystul's Magic Aura",
+        "See Invisibility",
+        "Wither and Bloom"
       ],
       "3": [
         "Animate Dead",
         "Speak with Dead",
-        "Vampiric Touch"
+        "Vampiric Touch",
+        "Bestow Curse",
+        "Counterspell",
+        "Dispel Magic",
+        "Fear",
+        "Feign Death",
+        "Gaseous Form",
+        "Magic Circle",
+        "Remove Curse",
+        "Summon Undead"
       ],
       "4": [
         "Blight",
-        "Death Ward"
+        "Death Ward",
+        "Banishment",
+        "Confusion",
+        "Dimension Door",
+        "Greater Invisibility",
+        "Phantasmal Killer",
+        "Shadow of Moil"
       ],
       "5": [
         "Danse Macabre",
-        "Cloudkill"
+        "Cloudkill",
+        "Antilife Shell",
+        "Contact Other Plane",
+        "Contagion",
+        "Enervation",
+        "Hold Monster",
+        "Negative Energy Flood",
+        "Raise Dead",
+        "Scrying"
       ],
       "6": [
         "Create Undead",
         "Circle of Death",
-        "Harm"
+        "Harm",
+        "Disintegrate",
+        "Flesh to Stone",
+        "Magic Jar",
+        "Soul Cage",
+        "True Seeing"
       ],
       "7": [
-        "Finger of Death"
+        "Finger of Death",
+        "Etherealness",
+        "Plane Shift",
+        "Resurrection",
+        "Simulacrum"
       ],
       "8": [
-        "Abi-Dalzim's Horrid Wilting"
+        "Abi-Dalzim's Horrid Wilting",
+        "Clone",
+        "Demiplane",
+        "Dominate Monster",
+        "Feeblemind",
+        "Power Word Stun"
       ],
       "9": [
-        "Power Word Kill"
+        "Power Word Kill",
+        "Astral Projection",
+        "Gate",
+        "Imprisonment",
+        "True Resurrection",
+        "True Polymorph"
       ]
     }
   },
@@ -1285,31 +1501,82 @@ export const EXPANSION_CLASSES = {
     "cantrips": [
       "Fire Bolt",
       "Mage Hand",
-      "Shocking Grasp"
+      "Shocking Grasp",
+      "Booming Blade",
+      "Green-Flame Blade",
+      "Blade Ward",
+      "Ray of Frost",
+      "True Strike",
+      "Sword Burst",
+      "Acid Splash",
+      "Lightning Lure",
+      "Mending",
+      "Message"
     ],
     "spells": {
       "1": [
         "Shield",
         "Magic Missile",
-        "Burning Hands"
+        "Burning Hands",
+        "Absorb Elements",
+        "Chromatic Orb",
+        "Expeditious Retreat",
+        "False Life",
+        "Ice Knife",
+        "Jump",
+        "Longstrider",
+        "Mage Armor",
+        "Thunderwave",
+        "Witch Bolt"
       ],
       "2": [
         "Mirror Image",
         "Misty Step",
-        "Magic Weapon"
+        "Magic Weapon",
+        "Blur",
+        "Darkvision",
+        "Enlarge/Reduce",
+        "Scorching Ray",
+        "Shadow Blade",
+        "Web",
+        "See Invisibility",
+        "Shatter",
+        "Spider Climb",
+        "Melf's Acid Arrow"
       ],
       "3": [
         "Counterspell",
         "Haste",
-        "Lightning Bolt"
+        "Lightning Bolt",
+        "Blink",
+        "Dispel Magic",
+        "Elemental Weapon",
+        "Fireball",
+        "Fly",
+        "Protection from Energy",
+        "Slow",
+        "Vampiric Touch"
       ],
       "4": [
         "Dimension Door",
-        "Fire Shield"
+        "Fire Shield",
+        "Banishment",
+        "Elemental Bane",
+        "Freedom of Movement",
+        "Greater Invisibility",
+        "Ice Storm",
+        "Stoneskin",
+        "Wall of Fire"
       ],
       "5": [
         "Steel Wind Strike",
-        "Hold Monster"
+        "Hold Monster",
+        "Bigby's Hand",
+        "Cone of Cold",
+        "Holy Weapon",
+        "Telekinesis",
+        "Wall of Force",
+        "Banishing Smite"
       ]
     }
   },
@@ -1490,7 +1757,26 @@ export const EXPANSION_CLASSES = {
       "Light",
       "Mending",
       "Message",
-      "Thunderclap"
+      "Thunderclap",
+      "Blade Ward",
+      "Booming Blade",
+      "Control Flames",
+      "Create Bonfire",
+      "Dancing Lights",
+      "Frostbite",
+      "Green-Flame Blade",
+      "Gust",
+      "Infestation",
+      "Lightning Lure",
+      "Magic Stone",
+      "Mind Sliver",
+      "Mold Earth",
+      "Produce Flame",
+      "Shape Water",
+      "Sword Burst",
+      "True Strike",
+      "Word of Radiance",
+      "Vicious Mockery"
     ],
     "spells": {}
   },
@@ -2327,29 +2613,73 @@ export const EXPANSION_CLASSES = {
     "cantrips": [
       "Sacred Flame",
       "Guidance",
-      "Spare the Dying"
+      "Spare the Dying",
+      "Light",
+      "Resistance",
+      "Thaumaturgy",
+      "Toll the Dead",
+      "Word of Radiance"
     ],
     "spells": {
       "1": [
         "Cure Wounds",
         "Bless",
-        "Shield of Faith"
+        "Shield of Faith",
+        "Bane",
+        "Command",
+        "Compelled Duel",
+        "Detect Evil and Good",
+        "Guiding Bolt",
+        "Healing Word",
+        "Heroism",
+        "Inflict Wounds",
+        "Protection from Evil and Good",
+        "Sanctuary",
+        "Searing Smite",
+        "Wrathful Smite",
+        "Divine Favor"
       ],
       "2": [
         "Lesser Restoration",
-        "Aid"
+        "Aid",
+        "Calm Emotions",
+        "Enhance Ability",
+        "Hold Person",
+        "Prayer of Healing",
+        "Protection from Poison",
+        "Spiritual Weapon",
+        "Warding Bond",
+        "Zone of Truth"
       ],
       "3": [
         "Revivify",
-        "Beacon of Hope"
+        "Beacon of Hope",
+        "Aura of Vitality",
+        "Blinding Smite",
+        "Crusader's Mantle",
+        "Dispel Magic",
+        "Mass Healing Word",
+        "Remove Curse",
+        "Spirit Guardians"
       ],
       "4": [
         "Death Ward",
-        "Guardian of Faith"
+        "Guardian of Faith",
+        "Aura of Life",
+        "Aura of Purity",
+        "Banishment",
+        "Freedom of Movement",
+        "Staggering Smite"
       ],
       "5": [
         "Greater Restoration",
-        "Mass Cure Wounds"
+        "Mass Cure Wounds",
+        "Circle of Power",
+        "Destructive Wave",
+        "Dispel Evil and Good",
+        "Flame Strike",
+        "Holy Weapon",
+        "Raise Dead"
       ]
     }
   },
@@ -2536,7 +2866,7 @@ export const EXPANSION_ABILITIES = Object.fromEntries(Object.entries(EXPANSION_C
   return [name,{cantrips:d.cantrips,spells:d.spells,martial,
     martialKnown:Object.fromEntries(Object.entries(martial).map(([level,names])=>[level,names.length])),
     cantripsKnown:Object.fromEntries([1,3,5,7,9].map((level,i)=>[level,Math.max(0,Math.min(i===0?2:1,d.cantrips.length-(i===0?0:i+1)))])),
-    spellsKnown:caster?Object.fromEntries(Object.entries(d.spells).map(([level,names])=>[level,Math.min(2,names.length)])):{}
+    spellsKnown:caster?Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,i===0?(Object.keys(d.spells).length>5?4:3):Object.keys(d.spells).length>5?2:(i%2===0?2:1)])):{}
   }];
 }));
 export const EXPANSION_ABILITY_INFO = Object.fromEntries(Object.values(EXPANSION_CLASSES).flatMap(d=>d.core.map(f=>[f.name,{role:f.role,desc:f.desc}])));
@@ -2545,3 +2875,7 @@ export const expansionClassContext = char => Object.entries(char?.classLevels ||
   const d=EXPANSION_CLASSES[name];
   return name+' '+level+': '+d.core.filter(f=>f.level<=level).map(f=>f.name+': '+f.desc).join('; ');
 }).join('\n');
+
+// Expansion class core features are automatic class-level entitlements, not
+// competing choices. A player may still select optional legacy techniques.
+export const expansionCoreTechniques = char => [...new Set(Object.entries(char?.classLevels || (char?.cls?.name?{[char.cls.name]:char.level}:{})).flatMap(([cls,level])=>(EXPANSION_CLASSES[cls]?.core||[]).filter(f=>f.level<=level).map(f=>f.name)))];

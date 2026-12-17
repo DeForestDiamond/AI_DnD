@@ -11,7 +11,8 @@ import { buildSystemPrompt, buildSystemPromptSonnet, buildSystemPromptSol, build
 
 const fixture=(extra={})=>({...structuredClone(EMPTY_CHAR),name:'Test',race:RACES.find(r=>r.name === 'Human'),cls:CLASSES.find(c=>c.name === 'Fighter'),stats:{str:16,dex:14,con:13,int:13,wis:12,cha:14},level:8,xp:3500,maxHp:60,hp:30,classLevels:{Fighter:8},...extra});
 test('catalog has unique complete options using 2014 feat features',()=>{
-  assert.equal(FEATS.length,35);assert.equal(new Set(FEATS.map(f=>f.name)).size,35);
+  assert.equal(FEATS.filter(f=>!f.homebrew).length,35);assert.equal(new Set(FEATS.map(f=>f.name)).size,FEATS.length);
+  assert.deepEqual(FEATS.filter(f=>f.homebrew).map(f=>f.name).sort(),['Cannibal','Devourer']);
   for(const feat of FEATS) {assert.ok(feat.category);assert.ok(feat.desc);}
   assert.equal(FEATS.find(f=>f.name === 'War Caster').abilityOptions,undefined);
 });
@@ -95,4 +96,12 @@ for(const build of [buildSystemPrompt,buildSystemPromptSonnet,buildSystemPromptS
   assert.equal(text.split('FEATS (2014-style').length-1,1);
   assert.ok(text.includes('Mage Hand, Fire Bolt; Shield'));assert.ok(text.includes('Already included in the app'));
   assert.ok(Object.values(build(fixture())).join('\n').includes('FEATS: None selected'));
+});
+
+test('homebrew feats are selectable and survive save migration',()=>{
+  let c=chooseFeat(fixture(),{name:'Cannibal',source:'Human:1'});
+  c=chooseFeat(c,{name:'Devourer',source:'Fighter:4'});
+  assert.deepEqual(migrateCharacter(c).char.feats,c.feats);
+  assert.match(featsContext(c),/Grisly Display/);
+  assert.match(featsContext(c),/once per creature/);
 });

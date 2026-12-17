@@ -1,3 +1,4 @@
+import { pendingSkillTraining } from './skillTraining.js';
 import { setBeastheartBond } from './beastheart.js';
 import { reconcileFeatSources } from './feats.js';
 import { EMPTY_CHAR } from '../hooks/character/defaults.js';
@@ -89,7 +90,7 @@ export const buildCharacterRevision = (source, options) => {
     next.classLevels = {[cls.name]:1};
     next.subclasses = {};
     next.feats = [];
-    next.abilities = structuredClone(EMPTY_CHAR.abilities);
+    next.abilities = {...structuredClone(EMPTY_CHAR.abilities),skillTraining:pendingSkillTraining()};
     next.maxHp = Math.max(1, calcMaxHp(cls.name, next.stats.con, 1));
     next.hp = effectiveMaxHp(next);
   } else {
