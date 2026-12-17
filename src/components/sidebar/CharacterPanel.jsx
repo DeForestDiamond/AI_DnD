@@ -1,3 +1,4 @@
+import { BindingsPanel } from './BindingsPanel.jsx';
 import { skillCheckProfile, skillTrainingMode } from '../../helpers/skillTraining.js';
 import { expansionCoreTechniques } from '../../constants/expansionClasses.js';
 import { grantedSubclassMagic } from '../../constants/abilities.js';
@@ -22,6 +23,8 @@ export function CharacterPanel({
   character,
   db,
   onAbilitiesClick,
+  onBindingChange,
+  bindingDisabled,
   onSlotClick,
   onCompanionSlotClick,
   onCompanionUnequip,
@@ -202,6 +205,7 @@ export function CharacterPanel({
       })}
     </CollapsibleSection>
 
+    <BindingsPanel character={character} onBindingChange={onBindingChange} disabled={bindingDisabled}/>
     {techniques.length>0 && <CollapsibleSection title="⚔️ TECHNIQUES" count={techniques.length} defaultOpen={false}>
       {techniques.map(name=><div key={name} style={{fontSize:12,color:colors.textFaint,padding:'2px 0'}}>· {name}</div>)}
     </CollapsibleSection>}

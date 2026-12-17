@@ -1,3 +1,4 @@
+import { armedBinding, bindingAttackProfile } from '../helpers/bindings.js';
 import { SKILL_LIST, SKILL_ABILITY } from '../constants/skillTraining.js';
 import { skillCheckProfile } from '../helpers/skillTraining.js';
 import { declaredNaturalAttack, resolveAttackProfile, parseFormAttack, needsFormAdjudication } from '../helpers/naturalAttacks.js';
@@ -44,14 +45,14 @@ export const performSkillCheck = (statValue, difficulty, addProfBonus = false, l
   return { d20, mod, prof, gearBonus, total, difficulty, hit };
 };
 
-export const performAttack = (weapon, stats, level) => {
+export const performAttack = (weapon, stats, level, binding = null) => {
   weapon = normalizeWeaponDamage(weapon);
   const profBonusValue = weapon.fixedAttackBonus == null ? profBonus(level) : 0;
   const atkRoll         = rollDie(20);
   const statBonus       = weapon.statBonus || 0;
   const weaponBonus     = weapon.bonus || 0;
   const statLabel       = (weapon.attackAbility || 'str').toUpperCase();
-  const atkBonus        = weapon.fixedAttackBonus ?? (statBonus + profBonusValue + weaponBonus + (weapon.attackOnlyBonus || 0));
+  const atkBonus        = (weapon.fixedAttackBonus ?? (statBonus + profBonusValue + weaponBonus + (weapon.attackOnlyBonus || 0))) + (binding?.attack||0);
   const totalAtk        = atkRoll + atkBonus;
   const dmgRoll         = rollDice(weapon.damage);
   const dmgBonus        = statBonus + weaponBonus + weapon.damageBonus;
@@ -60,7 +61,7 @@ export const performAttack = (weapon, stats, level) => {
   // Extra damage dice of another type (1d4 radiant, 2d6 fire...). Rolled
   // separately so the DM can narrate the damage types, and — per 5e — the dice
   // double on a critical hit just like the base weapon dice.
-  const extras = (weapon.extras || []).map(e => {
+  const extras = [...(weapon.extras || []),...(binding?.extras||[]).map(e=>({...e,binding:true}))].map(e => {
     const roll = rollDice(e.dice) + (crit ? rollDice(e.dice) : 0);
     return { ...e, roll };
   });
@@ -477,7 +478,7 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
       const hands = natural ? [natural] : declaredAttackHands(userMsg,char);
       for (const hand of hands) {
         const explicitlyArmed = /\b(?:main[- ]?hand|off[- ]?hand|both weapons|both blades)\b/i.test(userMsg) || ['mainhand','offhand'].some(h=>char.slots?.[h] && userMsg.toLowerCase().includes(char.slots[h].toLowerCase()));
-        const weapon = needsFormAdjudication(char) && !explicitlyArmed ? null : resolveAttackProfile(char,hand,{automatic:true});
+        const weapon = armedBinding(char) || (needsFormAdjudication(char) && !explicitlyArmed) ? null : resolveAttackProfile(char,hand,{automatic:true});
         if (!weapon) log?.(`[ATTACK] No weapon definition in ${hand} — no automated roll made for that hand`);
         if (weapon) {
           const result = performAttack(weapon, char.stats, char.level);
@@ -522,6 +523,7 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
           });
         }
       }
+      if(armedBinding(char))context += '\n\n[BINDING: An established gift is armed. Request a named attack ROLL for the declared qualifying attack so the app can apply its bonus and spend only on a confirmed hit. Do not add the bonus yourself.]';
       const equipment = ['mainhand','offhand'].map(hand=>`${hand}: ${char.slots?.[hand] || 'empty'}`).join('; ');
       context += `\n\n[ATTACK ROLL COVERAGE — Equipped hands: ${equipment}. Declared attack hands: ${hands.join(', ')}. App rolls above cover only ${rolls.map(r=>`${r.hand} (${r.weapon})`).join(', ') || 'none of these attacks'}. Each listed result resolves one attack only, not every attack in a declared sequence. Missing automated data does NOT prohibit an offhand attack or another established capability. For genuinely uncertain unrolled attacks use the appropriate hand or named natural attack ROLL; when form-capable, confirm the currently established body and use the form attack ROLL if transformed. Do not substitute an equipped weapon for a declared natural attack. Do not reroll attacks already resolved above or add attacks the player did not declare. Judge legal attack counts, action economy, and offhand bonus-attack ability-damage restrictions from established rules/features; do not treat this automation as their limit.]`;
       rollResult = rolls.length > 1 ? {...rolls[0],attacks:rolls} : rolls[0] || null;
@@ -539,10 +541,11 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
     const form = parseFormAttack(dmText);
     if (form) {
       const {weapon,dc}=form;
-      const result=performAttack(weapon,char.stats,char.level);
+      const binding=bindingAttackProfile(char,weapon);
+      const result=performAttack(weapon,char.stats,char.level,binding);
       const hit=result.crit||(!result.fumble&&result.totalAtk>=dc);
       log?.(`[ROLL] Form attack: ${result.totalAtk} vs ${dc}; ${hit?'HIT':'MISS'}`);
-      return {resultText:`[ROLL RESULT: form attack — d20 ${result.atkRoll} + form attack bonus ${result.atkBonus} = ${result.totalAtk} vs difficulty ${dc} — ${hit?'HIT':'MISS'}${hit?`; damage ${result.totalDmg} ${weapon.damageType}${result.crit?' (critical)':''}`:''}]`,rollResult:{label:'Form Attack',hand:'form',weapon:weapon.name,value:result.totalAtk,dc,dmg:hit?result.totalDmg:null,crit:result.crit,fumble:result.fumble}};
+      return {resultText:`[ROLL RESULT: form attack — d20 ${result.atkRoll} + form attack bonus ${result.atkBonus-(binding?.attack||0)}${binding?.attack?' + '+binding.attack+' binding':''} = ${result.totalAtk} vs difficulty ${dc} — ${hit?'HIT':'MISS'}${hit?`; damage ${result.totalDmg} total (${result.baseDmg} ${weapon.damageType}${result.extras.map(e=>` + ${e.roll} ${e.type}${e.binding?' binding':''}`).join('')})${result.crit?' (critical)':''}${binding?'; armed binding applied, app spends it on this hit':''}`:''}]`,rollResult:{label:'Form Attack',hand:'form',weapon:weapon.name,value:result.totalAtk,dc,dmg:hit?result.totalDmg:null,crit:result.crit,fumble:result.fumble,...(hit&&binding?{bindingUse:binding}:{})}};
     }
     if (/\[ROLL:\s*form attack\b/i.test(dmText)) return {resultText:'[ROLL RESULT: invalid temporary form attack specification. Use established form mechanics and the documented form attack syntax; do not treat this as an attack failure.]',rollResult:null};
     const rollMatch = dmText.match(/\[ROLL:\s*([a-z' -]+?)\s*(saving throw|save|check)?\s*(?:difficulty|dc)\s*(\d+)\s*(?:ac)?\s*\]/i);
@@ -564,11 +567,12 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
         rollResult: null,
       };
       const label=attackWeapon.name;
-      const result = performAttack(attackWeapon, char.stats, char.level);
+      const binding=bindingAttackProfile(char,attackWeapon);
+      const result = performAttack(attackWeapon, char.stats, char.level,binding);
       const hit = result.crit || (!result.fumble && result.totalAtk >= diff);
       log?.(`[ROLL] ${statLabel} with ${label}: d20=${result.atkRoll} + ${result.statLabel}(${result.statBonus}) + prof(${result.profBonus})${result.weaponBonus ? ` + weapon(${result.weaponBonus})` : ''}${attackWeapon.attackOnlyBonus ? ` + unarmed gear(${attackWeapon.attackOnlyBonus})` : ''} = ${result.totalAtk} vs DC${diff} — ${hit?'HIT':'MISS'}`);
       return {
-        resultText: `[ROLL RESULT: ${hand} attack with ${label} — d20 ${result.atkRoll} + ${result.statLabel} ${result.statBonus} + proficiency ${result.profBonus}${result.weaponBonus ? ` + equipment ${result.weaponBonus}` : ''}${attackWeapon.attackOnlyBonus ? ` + unarmed equipment ${attackWeapon.attackOnlyBonus}` : ''} = ${result.totalAtk} vs difficulty ${diff} — ${hit ? 'HIT' : 'MISS'}${hit ? `; damage ${result.totalDmg} total (${result.baseDmg}${attackWeapon.damageType?' '+attackWeapon.damageType:' base'}${result.extras.map(e=>` + ${e.roll} ${e.type}`).join('')})${result.crit?' (critical)':''}` : ''}]`,
+        resultText: `[ROLL RESULT: ${hand} attack with ${label} — d20 ${result.atkRoll} + ${result.statLabel} ${result.statBonus} + proficiency ${result.profBonus}${result.weaponBonus ? ` + equipment ${result.weaponBonus}` : ''}${attackWeapon.attackOnlyBonus ? ` + unarmed equipment ${attackWeapon.attackOnlyBonus}` : ''}${binding?.attack?' + '+binding.attack+' binding':''} = ${result.totalAtk} vs difficulty ${diff} — ${hit ? 'HIT' : 'MISS'}${hit ? `; damage ${result.totalDmg} total (${result.baseDmg}${attackWeapon.damageType?' '+attackWeapon.damageType:' base'}${result.extras.map(e=>` + ${e.roll} ${e.type}${e.binding?' binding':''}`).join('')})${result.crit?' (critical)':''}${binding?'; armed binding applied, app spends it on this hit':''}` : ''}]`,
         rollResult: {
           label: `${hand}: ${label}`,
           hand,
@@ -578,6 +582,7 @@ export function useGame({ charRef, apiKey, openAiApiKey, xAiApiKey, onRequestCap
           dmg: hit ? result.totalDmg : null,
           crit: result.crit,
           fumble: result.fumble,
+          ...(hit&&binding?{bindingUse:binding}:{}),
         },
       };
     }

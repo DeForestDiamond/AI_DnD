@@ -1,3 +1,4 @@
+import { normalizeBindings } from '../../helpers/bindings.js';
 import { normalizeBardTechniques } from '../../helpers/spellSelection.js';
 import { reviewSkillTraining } from '../../helpers/skillTraining.js';
 import { normalizeFeatRecords } from '../../helpers/feats.js';
@@ -291,6 +292,7 @@ export const migrateCharacter = (char) => {
   // the legacy mode; validated explicit selections survive import/export.
   if (c.abilities.skillTraining) c.abilities={...c.abilities,skillTraining:reviewSkillTraining(c,c.abilities.skillTraining)};
   if (v<23) notes.push('Skill training available; legacy check bonuses preserved until enabled');
+  if(c.bindings) c.bindings=normalizeBindings(c.bindings);
   c._v = SAVE_VERSION;
   return { char: c, notes };
 };

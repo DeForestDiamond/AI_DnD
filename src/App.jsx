@@ -1,3 +1,4 @@
+import { binderLevel, normalizeBindings, editBinding, consumeBindingAttack } from './helpers/bindings.js';
 import { abilityReviewNeeded } from './constants/abilities.js';
 import { BeastheartBondFields } from './components/BeastheartBondFields.jsx';
 import { bondedCompanion, setBeastheartBond, restoreFerocity } from './helpers/beastheart.js';
@@ -723,7 +724,8 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
 
     const bonded = bondedCompanion(charRef.current);
     addMessage({ role:'user', text:userMsg, id:Date.now(),
-      ...(bonded ? {beastheartBefore:{ name:bonded[0], ferocity:bonded[1].ferocity || 0 }} : {}) });
+      ...(bonded ? {beastheartBefore:{ name:bonded[0], ferocity:bonded[1].ferocity || 0 }} : {}),
+      ...(binderLevel(charRef.current)||charRef.current.bindings?{bindingsBefore:normalizeBindings(charRef.current.bindings)}:{}) });
 
     // Check if we should auto-summarize (based on full log length)
     const allMsgs = fullLogRef.current;
@@ -813,7 +815,8 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
         ? `${dmText.replace(/\[ROLL:[^\]]*\]/gi, '')}\n${finalText}`
         : finalText;
 
-      let newChar = applyEffects(effectsText, charRef.current, false, charRef.current.lootDestination === 'stash' ? 'stash' : 'inventory');
+      const afterBinding=consumeBindingAttack(charRef.current,skillRoll?.bindingUse);
+      let newChar = applyEffects(effectsText, afterBinding, false, charRef.current.lootDestination === 'stash' ? 'stash' : 'inventory');
       if (!isContinuousStory(newChar) && /\[ADVENTURE COMPLETE\]/i.test(effectsText) && newChar.adventure) {
         const completed = newChar.adventure;
         const finished = completed.title || 'Adventure';
@@ -859,7 +862,9 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
     const truncated = log.slice(0, idx);
     // Restore before summary persistence or handleSend can autosave/build a
     // prompt. Updates, newly created pressures, and END tags all rewind.
-    updateChar(restoreFerocity(restoreWorldPressuresForHistory(charRef.current,truncated), log[idx]?.beastheartBefore));
+    let rewound=restoreFerocity(restoreWorldPressuresForHistory(charRef.current,truncated), log[idx]?.beastheartBefore);
+    if(log[idx]?.bindingsBefore)rewound={...rewound,bindings:normalizeBindings(log[idx].bindingsBefore)};
+    updateChar(rewound);
     setFullLog(truncated);
     fullLogRef.current = truncated;
     initSummarizedAt(truncated.length, storySummaryRef.current, truncated);
@@ -1350,6 +1355,13 @@ Use the STARTING CONTEXT because it was chosen specifically for this premise; do
             onCompanionUnequip={unequipCompanionItem}
             onSaveClick={()=>setShowSave(true)}
             onAbilitiesClick={()=>setShowAbilitiesModal(true)}
+            bindingDisabled={loading}
+            onBindingChange={action=>{
+              if(loading)return {error:'Wait for the current turn to resolve.'};
+              const result=editBinding(charRef.current,action);
+              if(!result.error){updateChar(result.char);void save.autoSave(result.char,fullLogRef.current);}
+              return result;
+            }}
             onClose={isMobile ? ()=>setSidebarOpen(false) : null}
             onMoveToStash={moveToStash}
             onMoveToInventory={moveToInventory}

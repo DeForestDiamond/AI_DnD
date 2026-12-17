@@ -53,6 +53,8 @@ export function Sidebar(props) {
       {activeTab==='character' && <CharacterPanel
         character={character} db={db}
         onAbilitiesClick={props.onAbilitiesClick}
+        bindingDisabled={props.bindingDisabled}
+        onBindingChange={props.onBindingChange}
         onSlotClick={props.onSlotClick}
         onCompanionSlotClick={props.onCompanionSlotClick}
         onCompanionUnequip={props.onCompanionUnequip}

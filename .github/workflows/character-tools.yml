@@ -19,6 +19,10 @@ on:
       - 'src/components/modals/AbilitiesModal.jsx'
       - 'tests/abilityExpansion.test.mjs'
       - 'tests/skillTraining.test.mjs'
+      - 'src/helpers/bindings.js'
+      - 'src/components/sidebar/BindingsPanel.jsx'
+      - 'tests/bindings.test.mjs'
+      - 'tests/bindings.browser.mjs'
       - 'src/constants/skillTraining.js'
       - 'src/helpers/skillTraining.js'
       - 'src/hooks/useGame.js'
@@ -50,6 +54,10 @@ on:
       - 'src/components/modals/AbilitiesModal.jsx'
       - 'tests/abilityExpansion.test.mjs'
       - 'tests/skillTraining.test.mjs'
+      - 'src/helpers/bindings.js'
+      - 'src/components/sidebar/BindingsPanel.jsx'
+      - 'tests/bindings.test.mjs'
+      - 'tests/bindings.browser.mjs'
       - 'src/constants/skillTraining.js'
       - 'src/helpers/skillTraining.js'
       - 'src/hooks/useGame.js'
@@ -75,7 +83,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/skillTraining.test.mjs tests/abilityExpansion.test.mjs tests/classExpansion.test.mjs tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
+      - run: node --test tests/bindings.test.mjs tests/skillTraining.test.mjs tests/abilityExpansion.test.mjs tests/classExpansion.test.mjs tests/subclassExpansion.test.mjs tests/raceAncestry.test.mjs tests/characterTools.test.mjs tests/browserSave.test.mjs tests/pressureRewind.test.mjs tests/deities.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Mobile and desktop character workflows
@@ -89,6 +97,7 @@ jobs:
             sleep 1
           done
           node tests/characterTools.browser.mjs
+          node tests/bindings.browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

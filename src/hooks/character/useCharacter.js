@@ -1,3 +1,4 @@
+import { applyBindingTags } from '../../helpers/bindings.js';
 import { pendingSkillTraining } from '../../helpers/skillTraining.js';
 import { setBeastheartBond, applyFerocity } from '../../helpers/beastheart.js';
 import { hasFeat } from '../../constants/feats.js';
@@ -52,6 +53,7 @@ export function useCharacter(log) {
     let c = { ...currentChar, items:{ ...(currentChar.items||{}) }, inventory:normalizeStacks(currentChar.inventory), stash:normalizeStacks(currentChar.stash), slots:{ ...(currentChar.slots||EMPTY_SLOTS) } };
 
     c = applyFerocity(text, c);
+    c = applyBindingTags(text,c,log);
     c.worldPressures = applyWorldPressures(text, c.worldPressures);
 
     // Coins — [GOLD:] and [COIN:]/[COINS:] both accepted; bare numbers are gp,
