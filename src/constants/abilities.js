@@ -117,7 +117,7 @@ export const CLASS_ABILITIES = {
   Fighter: {
     cantrips: [],
     martial: {
-      1: ['Fighting Style - Archery', 'Fighting Style - Defense', 'Fighting Style - Dueling', 'Fighting Style - Great Weapon Fighting', 'Fighting Style - Protection', 'Fighting Style - Two-Weapon Fighting', 'Second Wind', 'Action Surge'],
+      1: ['Fighting Style - Archery', 'Fighting Style - Defense', 'Fighting Style - Dueling', 'Fighting Style - Great Weapon Fighting', 'Fighting Style - Protection', 'Fighting Style - Two-Weapon Fighting', 'Fighting Style - Unarmed Fighting', 'Second Wind', 'Action Surge'],
       2: ['Martial Adept', 'Improved Critical'],
       3: ['Extra Attack', 'Remarkable Athlete'],
       4: ['Indomitable'],

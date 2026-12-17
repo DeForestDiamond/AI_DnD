@@ -1,3 +1,4 @@
+import { naturalAttackLine } from '../helpers/naturalAttacks.js';
 import { beastheartContext } from '../helpers/beastheart.js';
 import { grantedSubclassMagic } from '../constants/abilities.js';
 import { featsContext } from '../constants/feats.js';
@@ -53,7 +54,8 @@ export const buildSystemPrompt = (char) => {
     .filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`).join(', ') || 'nothing';
   const weaponLine   = weapon
     ? `${weapon.name} (${weapon.damage}${weapon.bonus ? `+${weapon.bonus}` : ''}${(weapon.extras||[]).map(e=>` plus ${e.dice} ${e.type}`).join('')}, Attack bonus +${weapon.statBonus + pb + (weapon.bonus||0)}, ${weapon.finesse ? 'finesse/DEX' : 'STR'}${weapon.label ? ', ' + weapon.label : ''})`
-    : 'Unarmed (1 damage)';
+    : 'No equipped weapon';
+  const naturalLine = naturalAttackLine(char);
 
   // Stack inventory for display in prompt
   const stackedInv = stackCounts(char.inventory);
@@ -222,7 +224,7 @@ When the player resolves the central threat, honor that ending and give room for
   const dynamicPart = `── CURRENT STATE (changes every message) ──
 CHARACTER: ${char.name} | ${char.race?.name} ${classDesc} | Total Level ${char.level} | ${char.xp||0} XP
 STATS: STR ${effStats.str}(${modStr(effStats.str)}) DEX ${effStats.dex}(${modStr(effStats.dex)}) CON ${effStats.con}(${modStr(effStats.con)}) INT ${effStats.int}(${modStr(effStats.int)}) WIS ${effStats.wis}(${modStr(effStats.wis)}) CHA ${effStats.cha}(${modStr(effStats.cha)})
-COMBAT: Hit Points ${char.hp}/${effectiveMaxHp(char)} | Armor Class ${ac} | Proficiency Bonus +${pb} | Weapon: ${weaponLine}${sneakLine}${focusLine}
+COMBAT: Hit Points ${char.hp}/${effectiveMaxHp(char)} | Armor Class ${ac} | Proficiency Bonus +${pb} | Weapon: ${weaponLine}${naturalLine ? ` | Natural: ${naturalLine}` : ''}${sneakLine}${focusLine}
 COINS: ${coinsToString(char.coins)}  (equipped gear, inventory and item descriptions are listed above)${char.currentLocation ? `\nLocation: ${char.currentLocation}` : ''}${playstyle}${beastheartContext(char)}${clericDeity}${raceContext}${subclassPromptLines(char)}${worldPressureContext(char)}${arcContext(char)}
 
 ${directivesBlock(char)}

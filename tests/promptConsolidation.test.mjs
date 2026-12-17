@@ -1,3 +1,5 @@
+import { UNARMED_EQUIPMENT_RULES, UNARMED_ITEM_TAG_EXAMPLE } from '../src/helpers/unarmedEquipmentRules.js';
+import { naturalAttackLine } from '../src/helpers/naturalAttacks.js';
 import { featsContext } from '../src/constants/feats.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -64,9 +66,13 @@ for(const [build,choices,before] of cases) {
     // Measure the consolidation against its old baseline, excluding the
     // deliberately restored roll safeguards and new behavioral rules added
     // after that cleanup. Their single inclusion is checked above.
+    // Unarmed equipment mechanics and their example are deliberate new content;
+    // test their presence separately, but exclude them from the historical cleanup budget.
+    assert.equal(copies(p.static,UNARMED_EQUIPMENT_RULES),1);
+    assert.equal(copies(p.static,UNARMED_ITEM_TAG_EXAMPLE),1);
     // Restore the old opening for this historical size comparison; dmRole tests
     // separately verify the expanded referee policy remains first and present.
-    assert.ok(Object.values(p).join('').replace(featsContext(character()),'').replace(DM_ROLE_BLOCK,originalOpening).replace(`${WEAPON_ATTACK_RULES}\n`,'').replace(`\n\n${MORALIZING_RULES}`,'').replace(`\n\n${PRACTICAL_DECISION_RULES}`,'').replace(`\n\n${fullDelegation}`,'').replace(`\n\n${leanDelegation}`,'').replace(`${FIRST_CONTACT_ROLL_RULES}\n`,'').replace(`${ROLL_RESOLUTION_RULES}\n`,'').length < before);
+    assert.ok(Object.values(p).join('').replace(featsContext(character()),'').replace(' | Natural: '+naturalAttackLine(character()),'').replace(`\n- ${UNARMED_EQUIPMENT_RULES}\n${UNARMED_ITEM_TAG_EXAMPLE}`,'').replace('; explicit unarmed-only modifiers: unarmedattack:N, unarmeddamage:N','').replace(' and supported typed unarmed dice keys','').replace(DM_ROLE_BLOCK,originalOpening).replace(`${WEAPON_ATTACK_RULES}\n`,'').replace(`\n\n${MORALIZING_RULES}`,'').replace(`\n\n${PRACTICAL_DECISION_RULES}`,'').replace(`\n\n${fullDelegation}`,'').replace(`\n\n${leanDelegation}`,'').replace(`${FIRST_CONTACT_ROLL_RULES}\n`,'').replace(`${ROLL_RESOLUTION_RULES}\n`,'').length < before);
   });
 }
 

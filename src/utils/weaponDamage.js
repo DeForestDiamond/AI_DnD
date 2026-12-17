@@ -1,4 +1,5 @@
-const TYPES = 'acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder';
+export const DAMAGE_TYPES = Object.freeze(['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder']);
+const TYPES = DAMAGE_TYPES.join('|');
 
 // Accept older comma-separated saves as well as the crafting "plus" format.
 // Flat terms in damage are damage-only; bonus remains the enchantment to hit

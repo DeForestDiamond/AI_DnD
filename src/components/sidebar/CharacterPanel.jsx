@@ -1,3 +1,4 @@
+import { getNaturalAttacks, describeAttackDamage, attackToHit } from '../../helpers/naturalAttacks.js';
 import { useState } from 'react';
 import { colors, fonts, btn } from '../../styles/theme.js';
 import { SLOTS } from '../../constants/items.js';
@@ -40,6 +41,7 @@ export function CharacterPanel({
   const ac = character.stats.dex ? calcAC(character.slots, character.stats, character.items||{}) : '—';
   const weapon = character.stats.dex ? getMainWeapon(character.slots, character.stats, character.items||{}) : null;
   const pb = profBonus(character.level);
+  const naturalAttacks = getNaturalAttacks(character);
 
   const sectionLabel = (text) => (
     <div style={{fontFamily:fonts.display,fontSize:13,color:colors.textGhost,letterSpacing:3,marginBottom:4}}>{text}</div>
@@ -96,6 +98,15 @@ export function CharacterPanel({
         {weapon.finesse && <div style={{fontSize:12,color:colors.textDead}}>finesse · using DEX</div>}
       </div>
     )}
+
+    {naturalAttacks.length>0 && <div style={{background:colors.bgDark,border:`1px solid ${colors.borderDim}`,borderRadius:4,padding:'6px 8px'}}>
+      {sectionLabel('UNARMED / NATURAL')}
+      {naturalAttacks.map(a=><div key={a.id} style={{marginBottom:4}}>
+        <div style={{fontSize:13,color:colors.gold,fontFamily:fonts.display}}>{a.name}</div>
+        <div style={{fontSize:12,color:colors.textFaint}}>Dmg: {describeAttackDamage(a)} · Atk: {attackToHit(a,character.level)>=0?'+':''}{attackToHit(a,character.level)}</div>
+        <div style={{fontSize:11,color:colors.textDead}}>{a.attackAbility.toUpperCase()} · {a.source}</div>
+      </div>)}
+    </div>}
 
     <div>
       {sectionLabel('STATS')}
