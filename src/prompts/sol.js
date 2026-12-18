@@ -1,4 +1,4 @@
-import { DM_ROLE_BLOCK } from './dmRole.js';
+import { DM_ROLE_BLOCK, NARRATIVE_IMPARTIALITY } from './dmRole.js';
 import { applyStoryOptions } from './storyOptions.js';
 import { SCENE_CLARITY_BLOCK } from './sceneClarity.js';
 import { hasConnectedArc } from '../helpers/storyOptions.js';
@@ -20,6 +20,8 @@ export const buildSystemPromptSol = (char) => {
   const crCap   = `${lvl + 3}`;
 
   const staticPart = `${DM_ROLE_BLOCK} This is a persistent single-player campaign. Be creative, consistent, and deeply reactive to player choices.
+
+${NARRATIVE_IMPARTIALITY}
 
 ${directivesBlock(char)}── CHARACTER (STATIC) ──
 ${cb.staticPart}

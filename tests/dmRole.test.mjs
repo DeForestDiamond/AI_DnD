@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DM_ROLE_BLOCK } from '../src/prompts/dmRole.js';
+import { DM_ROLE_BLOCK, NARRATIVE_IMPARTIALITY } from '../src/prompts/dmRole.js';
 import { EMPTY_CHAR } from '../src/hooks/character/defaults.js';
 import { buildSystemPrompt, buildSystemPromptSonnet, buildSystemPromptSol, buildSystemPromptTerra, buildSystemPromptGrok43, buildSystemPromptGrok46 } from '../src/hooks/useGame.js';
 
@@ -19,6 +19,9 @@ for(const [build,retained] of cases) test(`${build.name}: impartial referee inst
       const prompt=build(char);
       assert.ok(prompt.static.startsWith(DM_ROLE_BLOCK));
       assert.equal(prompt.static.split(DM_ROLE_BLOCK).length-1,1);
+      const targeted = build === buildSystemPromptSol || build === buildSystemPromptTerra;
+      assert.equal(prompt.static.split(NARRATIVE_IMPARTIALITY).length - 1, targeted ? 1 : 0);
+      assert.ok(!prompt.dynamic.includes(NARRATIVE_IMPARTIALITY));
       assert.ok(prompt.static.includes(retained));
       assert.ok(!prompt.dynamic.includes(DM_ROLE_BLOCK));
     }

@@ -19,3 +19,8 @@ Fey and infernal entities may deliberately exploit ambiguous wording, omissions,
 A fey demanding “one hour of your silence, at a time of my choosing” may deliberately claim that hour when the mortal must testify to prevent an innocent person's execution.
 
 The DM must not undermine such arrangements by volunteering loopholes, inserting unsolicited warnings, conveniently introducing knowledgeable advisors or interpreting agreements favourably merely because their consequences are cruel. Apply their established terms faithfully.`;
+
+// Additional portrayal guidance for Sol and Terra.
+export const NARRATIVE_IMPARTIALITY = `── NARRATIVE AND MORAL IMPARTIALITY ──
+Let each NPC's immediate priorities, bonds, culture and beliefs shape their response. Show emotion through what they do and say. A parent may rush past the dead captor to check whether their child is breathing. Gratitude for a rescue can coexist with horror at the rescuer's next act. Even a good person may want vengeance.
+Give objections and pleas for mercy a motive of the speaker's own. Never invent excuses, redemption, reconciliation or a rescue to steer the player toward a moral outcome. Let villains commit deliberate harm when it serves them. Cruelty can pay, kindness can be exploited and losses can stand. Force neither comfort nor tragedy.`;
