@@ -2,7 +2,7 @@ import { CONNECTED_ARC_RULES } from './connectedArc.js';
 import { hasConnectedArc, hasAntagonistArc, hasOpenStoryScale, isContinuousStory } from '../helpers/storyOptions.js';
 import { ARC_PACING_BLOCK } from './arcPacing.js';
 import { CONFLICT_RESISTANCE_BLOCK } from './conflict.js';
-import { DM_ROLE_BLOCK } from './dmRole.js';
+import { DM_ROLE_BLOCK, NARRATIVE_IMPARTIALITY } from './dmRole.js';
 import { PLAYER_AGENCY_BLOCK } from './playerAgency.js';
 import { SETTING_SOCIAL_RULES } from './socialNorms.js';
 import { buildCharBlock, buildCtxSections, directivesBlock } from './state.js';
@@ -39,6 +39,8 @@ export const buildSystemPromptTerra = (char) => {
   const arc = hasAntagonistArc(char);
   const continuous = isContinuousStory(char);
   const staticPart = `${DM_ROLE_BLOCK} This is a persistent single-player campaign. Be creative, consistent, and deeply reactive to player choices.
+
+${NARRATIVE_IMPARTIALITY}
 
 ${directivesBlock(char)}── CHARACTER (STATIC) ──
 ${cb.staticPart}
